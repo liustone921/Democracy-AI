@@ -223,5 +223,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Data
-.csv
-.xlsx
+*.csv
+*.xlsx
