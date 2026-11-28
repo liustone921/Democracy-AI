@@ -152,7 +152,10 @@ Exclude confirmed placeholders from substantive research and emotion-label gener
 
 ## 5. Separate what was not said: speaker prefixes and stage directions
 
-`text_spoken` is the text a member actually said. Build it from `text_for_model` by cutting the speaker prefix and the stage directions, and keep both as evidence columns. Models and emotion measures of speech read `text_spoken`; the stage directions become their own features. Patterns are in `scripts/text_rules.py` (`PREFIX`, `PASSAGE`, `MARKERS`).
+`text_spoken` is the text a member actually said. Build it from `text_for_model` by cutting the speaker prefix and the stage directions, and keep both as evidence columns. Keep both texts in every model view, because the two tasks need different inputs:
+
+- **Research (comparing parliaments):** read `text_spoken`. It measures the members, not the stenographer, and it does not jump at a transcription break.
+- **Prediction (the leaderboard):** the goal is to reproduce the organizers' scorer, which most likely read the transcript as supplied, stage directions included. Compare `text_for_model` (raw, repaired), `text_spoken`, and `text_spoken` with the stage directions as a separate segment, and keep the one that validates best. A transcription break does not hurt here, since the official test is a random draw of the same chamber-years. Patterns are in `scripts/text_rules.py` (`PREFIX`, `PASSAGE`, `MARKERS`).
 
 - **US speaker prefix:** nearly every Congress text opens with the speaker, for example `Mr. BOEHNER.`. Extract it as `speaker_prefix`, with `is_presiding_officer` when it names the chair. No row of this release opens with a presiding-officer title: the chair's turns were removed upstream. The prefix is a usable speaker identifier; it is never part of the spoken text.
 - **Italian prefix:** from April 2018, about 35 % of Italian texts open with the speaker's role, name or group in parentheses (`(FDI).`). Treat it like the US prefix.
