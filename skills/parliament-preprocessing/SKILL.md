@@ -5,7 +5,7 @@ description: Preprocess the Hi!ckathon 2026 parliamentary speech datasets for Co
 
 # Parliamentary speech preprocessing
 
-Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The validated rule tables and text rules ship in `scripts/` beside this file.
+Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The runnable pipeline ships beside this file: `notebook/01_clean_data.ipynb` and its library `notebook/lib/` (identity, dates, text rules, splits, masks, views, objects), and the validated procedural rules in `scripts/procedural/`. Set `HICKATHON_DATA` to the folder holding the competition files (default `~/Downloads/hackathon`).
 
 ## Agreed defaults
 
@@ -129,7 +129,7 @@ The no-letter check used in the audit is absence of `r"[^\W\d_]"` under Python's
 
 URL detection uses `r"https?://|www\."`, case-insensitively. Keep URLs by default and flag incomplete addresses separately if encountered. Do not delete the entire speech or guess a broken URL. Any URL removal for a particular model must be a documented derived-text variant.
 
-Supplied precomputed features still describe the original text. Do not claim they were recalculated after repairs. Newly fitted TF-IDF/embedding features should consistently use the chosen processed-text column. `scripts/text_rules.py` holds these repairs, flags and keys.
+Supplied precomputed features still describe the original text. Do not claim they were recalculated after repairs. Newly fitted TF-IDF/embedding features should consistently use the chosen processed-text column. `notebook/lib/text_rules.py` holds these repairs, flags and keys.
 
 ### Video-only placeholders
 
@@ -155,7 +155,7 @@ Exclude confirmed placeholders from substantive research and emotion-label gener
 `text_spoken` is the text a member actually said. Build it from `text_for_model` by cutting the speaker prefix and the stage directions, and keep both as evidence columns. Keep both texts in every model view, because the two tasks need different inputs:
 
 - **Research (comparing parliaments):** read `text_spoken`. It measures the members, not the stenographer, and it does not jump at a transcription break.
-- **Prediction (the leaderboard):** the goal is to reproduce the organizers' scorer, which most likely read the transcript as supplied, stage directions included. Compare `text_for_model` (raw, repaired), `text_spoken`, and `text_spoken` with the stage directions as a separate segment, and keep the one that validates best. A transcription break does not hurt here, since the official test is a random draw of the same chamber-years. Patterns are in `scripts/text_rules.py` (`PREFIX`, `PASSAGE`, `MARKERS`).
+- **Prediction (the leaderboard):** the goal is to reproduce the organizers' scorer, which most likely read the transcript as supplied, stage directions included. Compare `text_for_model` (raw, repaired), `text_spoken`, and `text_spoken` with the stage directions as a separate segment, and keep the one that validates best. A transcription break does not hurt here, since the official test is a random draw of the same chamber-years. Patterns are in `notebook/lib/text_rules.py` (`PREFIX`, `PASSAGE`, `MARKERS`).
 
 - **US speaker prefix:** nearly every Congress text opens with the speaker, for example `Mr. BOEHNER.`. Extract it as `speaker_prefix`, with `is_presiding_officer` when it names the chair. No row of this release opens with a presiding-officer title: the chair's turns were removed upstream. The prefix is a usable speaker identifier; it is never part of the spoken text.
 - **Italian prefix:** from April 2018, about 35 % of Italian texts open with the speaker's role, name or group in parentheses (`(FDI).`). Treat it like the US prefix.
@@ -234,7 +234,7 @@ Removing neutral turns changes what a mean measures. On train rows minus dev, As
 
 ## 7. Detect transcription breaks from the data
 
-Conventions change inside one chamber's record; a measure built on stage cues or punctuation then changes without any change in behaviour. Detect breaks rather than hard-coding dates. `scripts/breaks.py` does this:
+Conventions change inside one chamber's record; a measure built on stage cues or punctuation then changes without any change in behaviour. Detect breaks rather than hard-coding dates. `notebook/lib/breaks.py` does this:
 - the series are monthly marker counts per chamber and marker type;
 - binary segmentation keeps a split where a two-rate Poisson model beats one rate by 50 in log-likelihood, with at least 6 months on each side, rates at least 3 times apart and 30 markers on the higher side.
 
