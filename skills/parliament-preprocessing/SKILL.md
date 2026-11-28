@@ -18,8 +18,6 @@ Produce reproducible preprocessing code, processed data, and an audit for the te
 
 ## 1. Discover inputs and establish identity
 
-Resolve paths relative to the project, normally `data/`; accept another supplied raw-data directory. Use Python 3.11. Expected packages are `pandas`, `numpy`, `pyarrow`, `openpyxl`, and `scikit-learn`. Read large CSVs in chunks or otherwise demonstrate bounded memory use. Reuse or create a local project environment; a project `requirement.txt` may supply dependencies. Do not copy another person's virtual environment.
-
 | Input | Role |
 | --- | --- |
 | `x_train_final.csv` | Training speech records; contains `id`, `clean_text`, `date`, `source` and supplied features |
