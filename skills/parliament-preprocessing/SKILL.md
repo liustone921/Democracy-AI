@@ -5,7 +5,7 @@ description: Preprocess the Hi!ckathon 2026 parliamentary speech datasets for Co
 
 # Parliamentary speech preprocessing
 
-Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The runnable pipeline ships beside this file: `notebook/01_clean_data.ipynb` and its library `notebook/lib/` (identity, dates, text rules, splits, masks, views, objects), and the validated procedural rules in `scripts/procedural/`. Set `HICKATHON_DATA` to the folder holding the competition files (default `~/Downloads/hackathon`).
+Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The runnable pipeline ships beside this file: `notebook/01_clean_data.ipynb` and its library `notebook/lib/` (identity, dates, text rules, splits, masks, views, objects), and the validated procedural rules in `scripts/procedural/`. Set `HICKATHON_DATA` to the folder holding the competition files (default `~/Downloads/hackathon`), and `HICKATHON_DB` to write the database elsewhere than `$HICKATHON_DATA/clean.duckdb`; `notebook/lib/config.py` reads both.
 
 ## Agreed defaults
 
@@ -95,10 +95,7 @@ Italy's 226 missing dates occupied raw indices 438168-438393 in this release. Th
 For the first analysis window:
 
 ```python
-in_analysis_window = (
-    date_parsed.ge("2008-01-01")
-    & date_parsed.lt("2020-01-01")
-)
+in_analysis_window = date_parsed.ge("2008-01-01") & date_parsed.lt("2020-01-01")
 ```
 
 Retain missing/invalid-date records in the full processed tables and a separate review table. Exclude them from date-dependent research views. Their valid text remains eligible for tasks that do not require dates. Do not automatically apply the research date window to leaderboard training or the full official test table.
@@ -174,7 +171,7 @@ Exclude confirmed placeholders from substantive research and emotion-label gener
 
 ## 6. Classify procedural turns with the validated detector
 
-`scripts/procedural/rules.py` exposes `classify(text, source)`. It returns the category, the rule id, a `candidate` flag, the speaker prefix and the stage directions. The rule tables (id, kind, scope, pattern) are in `ruleset.py`.
+`scripts/procedural/rules.py` exposes `classify(text, source)`. It returns the category, the rule id, a `candidate` flag, the speaker prefix and the stage directions. The rule tables are in `ruleset/`, one module per language, each rule typed (`Rule`, `Lead`: id, kind, scope, pattern).
 
 The detector reads the spoken words, normalized (NFKC, casefold, one space). A lead rule decides a row that opens on an unambiguous chair formula (`La parole est à`, `Je mets aux voix`, `Ne ha facoltà`, `Order.`), within a length limit. Otherwise the row is a chain of pieces, each fully matching one rule of its chamber. One unmatched piece makes the row substantive: precision is chosen over recall.
 
