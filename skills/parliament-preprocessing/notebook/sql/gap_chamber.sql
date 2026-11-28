@@ -1,0 +1,1 @@
+SELECT gap_id, unnest(CASE WHEN contrast_type = 'Assemblée moins Sénat' THEN ['assemblee','senat'] WHEN starts_with(gap_id, 'france-apres-avant-senat-') THEN ['senat'] ELSE ['assemblee'] END) AS chamber_id FROM main.emotion_gap
