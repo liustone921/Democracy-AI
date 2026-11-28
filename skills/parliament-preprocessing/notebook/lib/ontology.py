@@ -53,7 +53,7 @@ KEYS = {
 
 
 def reference_sql(name: str) -> str:
-    return (TRANSFORMS / f"{name}.sql").read_text().strip()
+    return (TRANSFORMS / f"{name}.sql").read_text(encoding="utf-8").strip()
 
 
 def shown(name: str) -> str:

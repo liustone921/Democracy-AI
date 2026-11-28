@@ -1,24 +1,77 @@
-"""The validated procedural detector's flags, joined to every record and spot-checked against `rules.classify`."""
+"""The validated procedural detector's flags: built over every row, joined to every record, spot-checked."""
 
+import hashlib
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 
+from . import text_rules as T
 from .config import PROCEDURAL, PROCEDURAL_FLAGS
-from .db import Connection, scalar, sql_list
-from .inputs import record_id
+from .db import Connection, WorkFile, copy_parquet, scalar, sql_list
+from .inputs import csv_digests, parquet_copy, record_id
 
 # The validated detector lives beside the notebook, in scripts/procedural, and imports its ruleset by that path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "procedural"))
+DETECTOR = Path(__file__).resolve().parents[2] / "scripts" / "procedural"
+sys.path.insert(0, str(DETECTOR))
 import rules
 
 CATEGORIES = rules.CATEGORIES
 CLASSIFIED_AGAIN = 100  # one record in 100 goes through the detector again to prove the join
+# A flag file is rebuilt whenever a rule changes: its tag digests the detector's code.
+RULES_DIGEST = hashlib.sha256(b"".join(f.read_bytes() for f in sorted(DETECTOR.rglob("*.py")))).hexdigest()
+FLAG_KEY = {  # the key join_procedural reads: the official id, or italia-<row_index_raw>
+    "x_train_final.csv": ("id", "source"),
+    "x_test_final.csv": ("id", "source"),
+    "x_Italia.csv": ("'italia-' || file_row_number", "'italia'"),
+}
+CHUNK = 20_000  # rows per task of the worker pool
 FLAGS = " UNION ALL ".join(
     f"SELECT '{d}' AS dataset, key::VARCHAR AS key, category, rule_id, candidate FROM read_parquet('{PROCEDURAL / f}')"
     for d, f in PROCEDURAL_FLAGS.items()
 )
+
+
+def classify_chunk(rows: tuple[list[str], list[str]]) -> list[tuple[str, str | None, bool, str | None, str | None]]:
+    """rules.classify on one chunk of texts and sources; runs in a worker process."""
+    return [(v.category.value, v.rule_id, v.candidate, v.prefix, v.stage) for v in map(rules.classify, *rows)]
+
+
+def classify_copy(con: Connection, dataset: str) -> pd.DataFrame:
+    """The detector's verdict on every row of a Parquet copy, in file order, over all cores."""
+    key, source = FLAG_KEY[dataset]
+    df = con.execute(f"""SELECT {key} AS key, {source} AS source, coalesce(clean_text, '') AS text
+        FROM read_parquet('{parquet_copy(dataset)}', file_row_number = true) ORDER BY file_row_number""").df()
+    chunks = [(list(df.text[i : i + CHUNK]), list(df.source[i : i + CHUNK])) for i in range(0, len(df), CHUNK)]
+    with ProcessPoolExecutor() as pool:
+        verdicts = [v for part in pool.map(classify_chunk, chunks) for v in part]
+    out = pd.DataFrame(verdicts, columns=["category", "rule_id", "candidate", "speaker_prefix", "stage_directions"])
+    out.insert(0, "key", df.key)
+    return out
+
+
+def write_flags(con: Connection, dataset: str, path: Path, tag: str) -> None:
+    con.register("_flags", classify_copy(con, dataset))
+    copy_parquet(
+        con,
+        """SELECT key, category::VARCHAR AS category, rule_id::VARCHAR AS rule_id, candidate::BOOLEAN AS candidate,
+        speaker_prefix::VARCHAR AS speaker_prefix, stage_directions::VARCHAR AS stage_directions FROM _flags""",
+        path,
+        tag,
+    )
+    con.unregister("_flags")
+
+
+def flag_files(con: Connection) -> list[WorkFile]:
+    """procedural/flags_<corpus>.parquet: rules.classify over every row of each speech CSV, keyed as the join reads."""
+    sha = csv_digests(con)
+
+    def file(dataset: str, name: str) -> WorkFile:
+        path, tag = PROCEDURAL / name, T.digest(f"{sha[dataset]}\n{RULES_DIGEST}")
+        return WorkFile(path, tag, lambda: write_flags(con, dataset, path, tag))
+
+    return [file(d, name) for d, name in PROCEDURAL_FLAGS.items()]
 
 
 def join_procedural(con: Connection) -> pd.DataFrame:

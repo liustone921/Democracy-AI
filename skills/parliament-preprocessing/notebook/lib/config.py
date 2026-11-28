@@ -1,7 +1,9 @@
-"""The run configuration: where the data lives (HICKATHON_DATA, HICKATHON_DB) and the rules every step shares."""
+"""The run configuration: the raw data (HICKATHON_DATA), the database (HICKATHON_DB), the work files (HICKATHON_WORK)
+and the rules every step shares."""
 
 import os
 from dataclasses import dataclass, fields
+from datetime import date, timedelta
 from enum import StrEnum
 from pathlib import Path
 
@@ -10,9 +12,11 @@ from .db import sql_list
 
 ROOT = Path(os.environ.get("HICKATHON_DATA", "~/Downloads/hackathon")).expanduser()
 DATABASE = Path(os.environ.get("HICKATHON_DB", ROOT / "clean.duckdb")).expanduser()
-SPLITS = ROOT / "splits"
-PARQUET = ROOT / "parquet"
-PROCEDURAL = ROOT / "procedural"
+# The rebuildable work files stay out of the raw folder, which other jobs read, unless HICKATHON_WORK points there.
+WORK = Path(os.environ.get("HICKATHON_WORK", "~/.cache/hickathon")).expanduser()
+SPLITS = WORK / "splits"
+PARQUET = WORK / "parquet"
+PROCEDURAL = WORK / "procedural"
 TEMPLATE = ROOT / "y_test_zero.csv"
 FEATURE_DICTIONARY = ROOT / "Features_dictionary_EN_FR.xlsx"
 THEME_DICTIONARY = ROOT / "dictionnaire_thematiques_parlement.xlsx"
@@ -29,7 +33,14 @@ PROCEDURAL_FLAGS = {
     "x_test_final.csv": "flags_test.parquet",
     "x_Italia.csv": "flags_italia.parquet",
 }
-ITALIA_HOLDOUT_FROM = "2021-01-01"
+HOLDOUT_FROM = {  # skill section 11: holdout_time is each chamber's latest period, from this day on
+    "assemblee": "2023-01-01",
+    "us_congress": "2023-01-01",
+    "senat": "2024-01-01",
+    "uk_commons": "2018-01-01",
+    "italia": "2021-01-01",
+}
+DEV_SALT = "hickathon7"  # dev is hash(key || DEV_SALT) % 10 = 0 among the rows before the holdout
 
 
 class Split(StrEnum):
@@ -48,6 +59,10 @@ class Window:
 
     def contains(self, column: str) -> str:
         return f"{column} >= DATE '{self.start}' AND {column} < DATE '{self.end}'"
+
+    @property
+    def last_day(self) -> str:
+        return (date.fromisoformat(self.end) - timedelta(days=1)).isoformat()
 
     def __str__(self) -> str:
         return f"{self.start} <= date_parsed < {self.end}"
@@ -75,10 +90,12 @@ class RunConfig:
     """What run_config records of this build's configuration."""
 
     database: Path = DATABASE
+    work: Path = WORK
     analysis_window: Window = ANALYSIS_WINDOW
     research_rows: str = RESEARCH
     procedural_flags: str = ", ".join(PROCEDURAL_FLAGS.values())
-    italia_holdout_from: str = ITALIA_HOLDOUT_FROM
+    holdout_from: str = ", ".join(f"{source} {day}" for source, day in HOLDOUT_FROM.items())
+    dev_salt: str = DEV_SALT
     video_pattern: str = text_rules.VIDEO
     video_parenthesized_pattern: str = text_rules.VIDEO_PAREN
 

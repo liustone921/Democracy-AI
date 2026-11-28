@@ -5,7 +5,7 @@ description: Preprocess the Hi!ckathon 2026 parliamentary speech datasets for Co
 
 # Parliamentary speech preprocessing
 
-Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The runnable pipeline ships beside this file: `notebook/01_clean_data.ipynb` and its library `notebook/lib/` (identity, dates, text rules, splits, masks, views, objects), and the validated procedural rules in `scripts/procedural/`. Set `HICKATHON_DATA` to the folder holding the competition files (default `~/Downloads/hackathon`), and `HICKATHON_DB` to write the database elsewhere than `$HICKATHON_DATA/clean.duckdb`; `notebook/lib/config.py` reads both.
+Produce reproducible preprocessing code, processed data, and an audit for the team's project: main Track 2, Comparing Parliaments; supporting Tracks 1 and 3. This skill is a standalone handoff. Do not depend on the original conversation, another agent's temporary files, or an existing notebook. The runnable pipeline ships beside this file: `notebook/01_clean_data.ipynb` and its library `notebook/lib/` (identity, dates, text rules, splits, masks, views, objects), and the validated procedural rules in `scripts/procedural/`. Set `HICKATHON_DATA` to the folder holding the competition files (default `~/Downloads/hackathon`, only read), `HICKATHON_DB` to write the database elsewhere than `$HICKATHON_DATA/clean.duckdb`, and `HICKATHON_WORK` for the 12 work files the notebook builds when they are missing or were built from other inputs or rules: Parquet copies of the three CSVs, the split files, the procedural flags (default `~/.cache/hickathon`, never the data folder unless it points there). `notebook/lib/config.py` reads all three; `notebook/requirements.txt` pins the packages (Python 3.11 to 3.14).
 
 ## Agreed defaults
 
@@ -173,7 +173,7 @@ Exclude confirmed placeholders from substantive research and emotion-label gener
 
 `scripts/procedural/rules.py` exposes `classify(text, source)`. It returns the category, the rule id, a `candidate` flag, the speaker prefix and the stage directions. The rule tables are in `ruleset/`, one module per language, each rule typed (`Rule`, `Lead`: id, kind, scope, pattern).
 
-The detector reads the spoken words, normalized (NFKC, casefold, one space). A lead rule decides a row that opens on an unambiguous chair formula (`La parole est à`, `Je mets aux voix`, `Ne ha facoltà`, `Order.`), within a length limit. Otherwise the row is a chain of pieces, each fully matching one rule of its chamber. One unmatched piece makes the row substantive: precision is chosen over recall.
+The detector reads the spoken words, normalized (NFKC, casefold, one space). A lead rule decides a row that opens on an unambiguous chair formula (`La parole est à`, `Je mets aux voix`, `Ne ha facoltà`, `Order.`), within a length limit. Otherwise the row is a chain of pieces, each fully matching one rule of its chamber. One unmatched piece makes the row substantive: precision is chosen over recall. A chair verb decides only with a procedural object (`je suis saisi d'un amendement`, `nous en venons aux questions`, `prendo atto che...`), so « Je suis saisi d'indignation » or « nous en sommes à 1,7 % » stays substantive.
 
 | Category | What it holds |
 | --- | --- |
@@ -328,7 +328,7 @@ The team's splits of `x_train_final`, kept as id lists:
 | Split | Rows | Definition |
 | --- | ---: | --- |
 | `holdout_time` | 70,192 | The latest period of each chamber: Assemblée and Congress from 2023-01-01, Sénat from 2024-01-01, Commons from 2018-01-01. Italy from 2021-01-01 (`italia_holdout_time`) |
-| `dev` | 79,789 | A random 10 % of every remaining chamber-year: `hash(id \|\| 'hickathon7') % 10 = 0` in DuckDB. Same shape as the official test, a random 30 % of each chamber-year |
+| `dev` | 79,789 | A random 10 % of every remaining chamber-year: `hash(id \|\| 'hickathon7') % 10 = 0` in DuckDB; Italy, without ids, hashes `clean_text`, so every copy of a text shares a split. Same shape as the official test, a random 30 % of each chamber-year |
 | `dev_unseen` | 63,189 | Dev rows whose `validation_group_key` never occurs in `fit`: the selection set |
 | `fit` | 719,915 | The rest |
 
@@ -349,9 +349,9 @@ Build these reference objects from the cleaned tables; each keeps its keys and t
 
 - **Sitting:** chamber and date, with the count of each turn type and stage-direction type. A sitting-level feature for one speech leaves that speech out.
 - **Speaker:** from the US prefix (1,856 distinct speakers in this release), and from the Italian prefix where present. Speaker baselines are fitted on `fit` only, cross-fitted.
-- **Theme:** the organizers' 10 themes, tagged by keywords from the multilingual dictionary on the spoken text, with matched-term counts and the dictionary's ambiguity flags. No theme matched for 70 % (Commons) to 87 % (Camera) of speeches: report untagged shares and never treat them as a theme. Keep the many-to-many link `speech_theme`.
+- **Theme:** the organizers' 10 themes, tagged by keywords from the multilingual dictionary on the spoken text, with matched-term counts (every occurrence, adjacent ones included) and the dictionary's ambiguity flags. No theme matched for 70 % (Commons) to 87 % (Camera) of speeches: report untagged shares and never treat them as a theme. Keep the many-to-many link `speech_theme`.
 - **Record break and style period:** section 7.
-- **Emotion gaps between chambers:** computed under the variants of section 6, never on the filtered rows alone.
+- **Emotion gaps between chambers:** computed under the variants of section 6, never on the filtered rows alone, over the event periods and the analysis window, all named in `gap_period`. A contrast resting on one sitting day gets no interval, and `interval_note` says why.
 
 ## 13. Produce separate views and a reviewable handoff
 

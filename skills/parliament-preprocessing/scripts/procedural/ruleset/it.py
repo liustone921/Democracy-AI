@@ -12,6 +12,14 @@ OPT_IT = (
     rf"(?:gli |i |l'|il |la |le )?(?:sub)?(?:emendament[oi]|ordin[ei] del giorno|articol[oi]|proposte emendative|mozion[ei]){a(80)}))*"
 )
 
+# What the chair takes note of: that someone acts, or what a member just said; a member takes note of the government's
+# position too, then argues (« prendo atto del parere contrario, non ritiro l'ordine del giorno »).
+NOTED_IT = (
+    r"(?:,? (?:quindi|dunque|pertanto|altres[iì]|infine|inoltre|anche),?)*"
+    r"(?:,? che\b| (?:della|delle|del|dei|di) (?:sua|sue|suo|vostri|vostre|vostra|tale)\b| di quanto da lei\b"
+    r"| della precisazione\b| della posizione della questione di fiducia\b"
+    r"| (?:il |la |i |le |gli |l')(?:deputat|rappresentant|onorevol|presentator|relat|sottosegretari|ministr)\w*)"
+)
 IT_REACTIONS = alts(
     "bravo",
     "brava",
@@ -78,7 +86,7 @@ IT = [
         "it_vote",
         Kind.CHAIR,
         Scope.IT,
-        rf"passiamo (?:a|ai|al|alla|alle|all'|agli|allo)\b{a(300)}|(?:indico|ìndico|indìco) la votazione{a(400)}|dichiaro (?:aperta|chiusa) la votazione|comunico il risultato della votazione{a(80)}|la camera (?:approva|respinge|non approva)|(?:presenti|votanti|astenuti|maggioranza|hanno votato s[iì]|hanno votato no),? \d+|(?:pongo|metto) in votazione{a(300)}|prendo atto{a(300)}|avverto che{a(400)}|la votazione (?:e|è) (?:aperta|chiusa)|l'ordine del giorno reca{a(800)}|si riprende la discussione|la parola (?:prima |ora |adesso )?(?:al|alla|all'|ai) {a(100)}|(?:mi )?scusi,? (?:onorevole|deputat[oa]|collega|ministr[oa]|sottosegretari[oa])(?: [\w'\-]+){{0,3}}|(?:mi )?scusate,? colleghi",
+        rf"passiamo (?:a|ai|al|alla|alle|all'|agli|allo)\b{a(300)}|(?:indico|ìndico|indìco) la votazione{a(400)}|dichiaro (?:aperta|chiusa) la votazione|comunico il risultato della votazione{a(80)}|la camera (?:approva|respinge|non approva)|(?:presenti|votanti|astenuti|maggioranza|hanno votato s[iì]|hanno votato no),? \d+|(?:pongo|metto) in votazione{a(300)}|prendo atto(?={NOTED_IT}){a(300)}|avverto che{a(400)}|la votazione (?:e|è) (?:aperta|chiusa)|l'ordine del giorno reca{a(800)}|si riprende la discussione|la parola (?:prima |ora |adesso )?(?:al|alla|all'|ai) {a(100)}|(?:mi )?scusi,? (?:onorevole|deputat[oa]|collega|ministr[oa]|sottosegretari[oa])(?: [\w'\-]+){{0,3}}|(?:mi )?scusate,? colleghi",
     ),
     Rule(
         "it_item",

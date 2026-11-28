@@ -4,8 +4,8 @@ from typing import NamedTuple
 
 import pandas as pd
 
-from .config import RESEARCH
-from .db import Connection, sql_list, sql_strings
+from .config import ANALYSIS_WINDOW, RESEARCH, Window
+from .db import Connection, sql_list, sql_strings, write
 from .ontology import adapted
 from .views import EXCLUDED_PROCEDURAL
 
@@ -22,9 +22,13 @@ class Selection(NamedTuple):
 
 
 class Period(NamedTuple):
+    """A span the gaps compare over; `before` names the period an « Après moins avant » gap sets it against."""
+
     name: str
-    first: str
-    last: str
+    label: str
+    days: Window
+    before: str | None = None
+    contrast_label: str | None = None
 
 
 SELECTIONS = {
@@ -37,29 +41,51 @@ SELECTIONS = {
         "procedural_category = 'substantive'", "parole de fond seule : ni présidence, ni formule, ni réaction"
     ),
 }
-PERIODS = (  # the reference periods of emotion_gap.sql
-    Period("2007-2021", "2007-07-01", "2021-12-31"),
-    Period("2022-2024", "2022-01-01", "2024-06-07"),
-    Period("2019-2024", "2019-01-01", "2024-06-07"),
+# The event periods of the team's first gaps: from the 13th legislature (July 2007) to 2021, against 2022 to 7 June
+# 2024, which holds the Assemblée elected in June 2022 up to its dissolution on 9 June 2024; and 2019 to that day.
+EVENTS = (
+    Period("2007-2021", "juillet 2007-2021", Window("2007-07-01", "2022-01-01")),
+    Period("2022-2024", "2022-7 juin 2024", Window("2022-01-01", "2024-06-08"), "2007-2021", "2022 contre avant"),
+    Period("2019-2024", "2019-7 juin 2024", Window("2019-01-01", "2024-06-08")),
 )
+WINDOW = Period(  # the analysis window of the views, so that one gap covers exactly the rows they keep
+    f"{ANALYSIS_WINDOW.start[:4]}-{ANALYSIS_WINDOW.last_day[:4]}",
+    f"{ANALYSIS_WINDOW.start[:4]}-{ANALYSIS_WINDOW.last_day[:4]}, fenêtre d'analyse",
+    ANALYSIS_WINDOW,
+)
+PERIODS = (*EVENTS, WINDOW)
 PERIOD_NAMES = f"[{sql_strings(p.name for p in PERIODS)}]"
-FIRST_DAYS = ", ".join(f"DATE '{p.first}'" for p in PERIODS)
-LAST_DAYS = ", ".join(f"DATE '{p.last}'" for p in PERIODS)
-PERIOD_TABLE = f"SELECT unnest({PERIOD_NAMES}) AS period, unnest([{FIRST_DAYS}]) AS d0, unnest([{LAST_DAYS}]) AS d1"
+
+
+def write_periods(con: Connection) -> pd.DataFrame:
+    """gap_period: one row per period of PERIODS, its days inclusive as emotion_gap.sql reads them."""
+    rows = [(p.name, p.label, p.days.start, p.days.last_day, p.before, p.contrast_label) for p in PERIODS]
+    columns = ["period_id", "period_label", "first_day", "last_day", "before_period", "contrast_label"]
+    write(con, "_periods", pd.DataFrame(rows, columns=columns))
+    con.execute("""CREATE OR REPLACE TABLE gap_period AS SELECT period_id, period_label, first_day::DATE AS first_day,
+        last_day::DATE AS last_day, before_period, contrast_label FROM _periods""")
+    con.execute("DROP TABLE _periods")
+    return con.execute("SELECT * FROM gap_period").df()
+
+
+def gap_sql(speech: str, selection: Selection) -> str:
+    """The reference emotion_gap SQL over `speech`, a query of speech rows, its scope said as `selection`'s."""
+    return adapted(
+        "emotion_gap",
+        {
+            "FROM main.speech": f"FROM ({speech})",
+            REFERENCE_ROWS: RESEARCH_ROWS,
+            REFERENCE_SCOPE: selection.scope.replace("'", "''"),
+        },
+    )
 
 
 def build_emotion_gap(con: Connection) -> pd.DataFrame:
-    """emotion_gap from the reference SQL on research rows, once per selection; gap_chamber over them all."""
+    """gap_period, then emotion_gap from the reference SQL on research rows, once per selection; gap_chamber."""
+    write_periods(con)
     parts = []
     for name, selection in SELECTIONS.items():
-        sql = adapted(
-            "emotion_gap",
-            {
-                "FROM main.speech": f"FROM (SELECT * FROM speech WHERE {RESEARCH} AND {selection.rows})",
-                REFERENCE_ROWS: RESEARCH_ROWS,
-                REFERENCE_SCOPE: selection.scope.replace("'", "''"),
-            },
-        )
+        sql = gap_sql(f"SELECT * FROM speech WHERE {RESEARCH} AND {selection.rows}", selection)
         suffix = "" if name == "all_rows" else f" REPLACE (gap_id || '-{name}' AS gap_id)"
         parts.append(f"SELECT *{suffix}, '{name}' AS speech_selection FROM ({sql})")
     con.execute(f"CREATE OR REPLACE TABLE emotion_gap AS {' UNION ALL '.join(parts)}")
@@ -77,7 +103,7 @@ def gap_decomposition(con: Connection) -> pd.DataFrame:
     Composition is the part due to the chambers' shares of turn types, within the part due to their rates inside each
     type; the two sum to the gap, all speech lengths together.
     """
-    return con.execute(f"""WITH p AS ({PERIOD_TABLE}),
+    return con.execute(f"""WITH p AS (SELECT period_id AS period, first_day AS d0, last_day AS d1 FROM gap_period),
         a AS (SELECT p.period, s.chamber_id, s.procedural_category AS turn, count(*)::DOUBLE AS n,
             sum(s.matched_word_count)::DOUBLE AS w, sum(s.anger_share::DOUBLE) AS sn,
             sum(s.anger_share::DOUBLE * s.matched_word_count) AS sw
@@ -95,3 +121,17 @@ def gap_decomposition(con: Connection) -> pd.DataFrame:
             round(100 * sum((share_a - share_s) * (rate_a + rate_s) / 2), 3) AS composition_points,
             round(100 * sum((rate_a - rate_s) * (share_a + share_s) / 2), 3) AS within_points
         FROM x GROUP BY period, weighting ORDER BY list_position({PERIOD_NAMES}, period), weighting""").df()
+
+
+ONE_DAY = """SELECT * FROM (VALUES ('assemblee', DATE '2010-03-02', 0.02, 10, 20), ('assemblee', DATE '2010-03-02', 0.03, 12, 25),
+    ('senat', DATE '2010-03-02', 0.01, 8, 30)) t(chamber_id, spoken_date, anger_share, matched_word_count, word_count)"""
+
+
+def missing_intervals(con: Connection) -> pd.DataFrame:
+    """Gaps without an interval per selection; raises unless a contrast on one sitting day gets none, and says why."""
+    one_day = con.execute(
+        f"SELECT gap_id, gap_value, interval_low, interval_note FROM ({gap_sql(ONE_DAY, SELECTIONS['all_rows'])})"
+    ).df()
+    assert len(one_day) and one_day.interval_low.isna().all() and one_day.interval_note.notna().all(), one_day
+    return con.execute("""SELECT speech_selection, count(*) AS gaps, count(*) FILTER (WHERE interval_low IS NULL)
+        AS without_interval, min(day_count) AS fewest_days FROM emotion_gap GROUP BY ALL ORDER BY ALL""").df()

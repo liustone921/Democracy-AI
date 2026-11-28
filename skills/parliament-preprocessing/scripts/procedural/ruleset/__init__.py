@@ -1,4 +1,5 @@
-"""The procedural rule set: piece rules and lead rules, one module per language, each rule typed (`Rule`, `Lead`).
+"""The procedural rule set: piece rules and lead rules, one module per language, each rule typed (`Rule`, `Lead`);
+fr_objects holds the objects a French chair verb takes.
 
 Patterns read normalized text (rules.normalize) and match one piece; within a chamber the list order is the
 alternation order, so specific rules come first.

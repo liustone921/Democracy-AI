@@ -1,6 +1,7 @@
 """The rules of the Assemblée and the Sénat."""
 
 from .common import EXCL, NO, NUM, NUMS, QUESTION, TAIL, Kind, Lead, Rule, Scope, a, alts
+from .fr_objects import ADVERB_FR, ITEM_FR, SEIZED_OF
 
 VOC_FR = (
     r"(?:(?:monsieur|madame|messieurs|mesdames|mademoiselle)(?: (?:le|la|les|et))?(?: [\w'\-]+){0,4}"
@@ -165,7 +166,7 @@ FR = [
         "fr_seized",
         Kind.CHAIR,
         Scope.FR,
-        rf"(?:je suis (?:à nouveau )?saisie? |j'ai été saisie? |je n'ai été saisie? d'aucune|nous sommes saisis |sur (?:l'|le |la |les |ces |cet ){a(150)}, je suis saisie? ){a(500)}",
+        rf"(?:(?:je suis (?:à nouveau )?saisie? |j'ai été saisie? |nous sommes saisis |sur (?:l'|le |la |les |ces |cet ){a(150)}, je suis saisie? )(?={SEIZED_OF})|je n'ai été saisie? d'aucune(?= {ITEM_FR})){a(500)}",
     ),
     Rule(
         "fr_amendment_read",
@@ -201,7 +202,7 @@ FR = [
         "fr_agenda",
         Kind.CHAIR,
         Scope.FR,
-        rf"(?:l'ordre du jour appelle{a(800)}|prochaine séance{a(1500)}|(?:la suite de|la discussion){a(60)} est renvoyée{a(150)}|nous (?:en )?(?:venons|passons|arrivons|abordons|reprenons|poursuivons|revenons) (?:à|au|aux|maintenant|à présent|la discussion|l'examen|le débat|nos travaux|la séance|les questions)\b{a(400)}|nous allons (?:maintenant |à présent )?(?:aborder|examiner|passer|procéder|poursuivre|reprendre|en venir|lever|interrompre|suspendre)\b{a(300)}|(?:le sénat|l'assemblée) va (?:maintenant )?(?:examiner|procéder|aborder){a(300)}|nous (?:en )?avons (?:terminé|achevé|fini)\b{a(200)}|la discussion générale(?: commune)? est close{a(150)}|(?:le débat|la discussion) est clos(?:e)?|(?:la commission|le gouvernement) n'ayant pas {a(150)}|j'appelle (?:maintenant|à présent|donc|ensuite)?,? ?(?:dans le texte {a(60)}, )?(?:l'article|les articles|l'amendement|les amendements|les crédits|le titre|la mission|la motion|la question|la discussion|le chapitre|l'état|en discussion|dans le texte){a(400)}|aucun orateur n'est inscrit{a(150)}|(?:sur l'article {NUM}, )?(?:de nombreux|plusieurs|\d+|deux|trois|quatre|cinq|six|sept|huit) orateurs? (?:sont|est) inscrits?{a(150)}|(?:cet après-midi|ce matin|ce soir|hier),? l'assemblée a {a(800)}|le compte rendu (?:analytique |intégral )*de la précédente séance{a(300)}|le procès-verbal (?:est|de la){a(200)}|il n'y a pas d'(?:observation|opposition){a(60)}|il en est ainsi décidé|personne ne demande (?:plus )?la parole{a(120)}|la parole n'est plus demandée{a(60)}|l'ordre du jour est épuisé|j'ai reçu,? (?:de|du) (?:m\. le |mme la )?(?:premier ministre|président|présidente|gouvernement){a(600)}|le vote (?:sur {a(100)})?est réservé|la réserve est de droit|nous en sommes (?:à|au|aux) {a(150)})",
+        rf"(?:l'ordre du jour appelle{a(800)}|prochaine séance{a(1500)}|(?:la suite de|la discussion){a(60)} est renvoyée{a(150)}|nous (?:en )?(?:venons|passons|arrivons|abordons|reprenons|poursuivons|revenons) (?={ADVERB_FR}{ITEM_FR})(?:à|au|aux|maintenant|à présent|la discussion|l'examen|le débat|nos travaux|la séance|les questions)\b{a(400)}|nous allons (?:maintenant |à présent )?(?:aborder|examiner|passer|procéder|poursuivre|reprendre|en venir|lever|interrompre|suspendre)\b(?=,? sur le rapport|(?: un instant)? {ITEM_FR}){a(300)}|(?:le sénat|l'assemblée) va (?:maintenant )?(?:examiner|procéder|aborder){a(300)}|nous (?:en )?avons (?:terminé|achevé|fini)\b{a(200)}|la discussion générale(?: commune)? est close{a(150)}|(?:le débat|la discussion) est clos(?:e)?|(?:la commission|le gouvernement) n'ayant pas {a(150)}|j'appelle (?:maintenant|à présent|donc|ensuite)?,? ?(?:dans le texte {a(60)}, )?(?:l'article|les articles|l'amendement|les amendements|les crédits|le titre|la mission|la motion|la question|la discussion|le chapitre|l'état|en discussion|dans le texte){a(400)}|aucun orateur n'est inscrit{a(150)}|(?:sur l'article {NUM}, )?(?:de nombreux|plusieurs|\d+|deux|trois|quatre|cinq|six|sept|huit) orateurs? (?:sont|est) inscrits?{a(150)}|(?:cet après-midi|ce matin|ce soir|hier),? l'assemblée a {a(800)}|le compte rendu (?:analytique |intégral )*de la précédente séance{a(300)}|le procès-verbal (?:est|de la){a(200)}|il n'y a pas d'(?:observation|opposition){a(60)}|il en est ainsi décidé|personne ne demande (?:plus )?la parole{a(120)}|la parole n'est plus demandée{a(60)}|l'ordre du jour est épuisé|j'ai reçu,? (?:de|du) (?:m\. le |mme la )?(?:premier ministre|président|présidente|gouvernement){a(600)}|le vote (?:sur {a(100)})?est réservé|la réserve est de droit|nous en sommes (?=(?:à|au|aux) ?{ITEM_FR})(?:à|au|aux) {a(150)})",
     ),
     Rule(
         "fr_chapter", Kind.CHAIR, Scope.FR, rf"(?:titre|chapitre|section) (?:[ivxlc]+|premier|préliminaire)\b{a(150)}"
@@ -314,7 +315,7 @@ LEADS = [
         "fr_chair_opener",
         Kind.CHAIR,
         Scope.FR,
-        r"(?:la parole est (?:à|a)\b|je (?:vais (?:maintenant )?)?mets? aux voix|je vais (?:maintenant |donc )?mettre aux voix|je suis saisie? d|la séance est (?:ouverte|suspendue|reprise|levée)|l'ordre du jour appelle|voici,? (?:donc )?le résultat du scrutin|personne ne demande (?:plus )?la parole|la discussion générale est close|je donne (?:maintenant )?la parole)",
+        rf"(?:la parole est (?:à|a)\b|je (?:vais (?:maintenant )?)?mets? aux voix|je vais (?:maintenant |donc )?mettre aux voix|je suis saisie? (?=d){ITEM_FR}|la séance est (?:ouverte|suspendue|reprise|levée)|l'ordre du jour appelle|voici,? (?:donc )?le résultat du scrutin|personne ne demande (?:plus )?la parole|la discussion générale est close|je donne (?:maintenant )?la parole)",
         120,
     ),
     Lead(

@@ -1,7 +1,11 @@
-"""The DuckDB helpers every step shares: the connection, frame writes, scalar reads, SQL lists, checks, profiles."""
+"""The DuckDB helpers every step shares: the connection, frame writes, work files, scalar reads, SQL lists, checks,
+profiles."""
 
+import os
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import NamedTuple
 
 import duckdb
 import pandas as pd
@@ -24,6 +28,45 @@ def write(con: Connection, table: str, df: pd.DataFrame) -> None:
     con.register("_frame", df)
     con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM _frame")
     con.unregister("_frame")
+
+
+class WorkFile(NamedTuple):
+    """A Parquet file the notebook builds when missing; `tag` digests its inputs and rule, `build` writes it."""
+
+    path: Path
+    tag: str
+    build: Callable[[], None]
+
+
+def copy_parquet(con: Connection, select: str, path: Path, tag: str) -> None:
+    """Writes the query to `path` with `tag` in its metadata, through a temporary file so a crash leaves no half file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + ".partial")
+    con.execute(f"COPY ({select}) TO '{partial}' (FORMAT parquet, KV_METADATA {{tag: '{tag}'}})")
+    os.replace(partial, path)
+
+
+def tag_of(con: Connection, path: Path) -> str | None:
+    """The tag a work file was written with; None when the file is missing or untagged."""
+    if not path.exists():
+        return None
+    row = con.execute(f"""SELECT decode(value) FROM parquet_kv_metadata('{path}')
+        WHERE decode(key) = 'tag'""").fetchone()
+    return row[0] if row else None
+
+
+def refresh(con: Connection, files: Iterable[WorkFile]) -> pd.DataFrame:
+    """Builds, in order, each work file missing or tagged by other inputs; one row per file, kept or built."""
+    rows = []
+    for f in files:
+        t0, kept = time.time(), tag_of(con, f.path) == f.tag
+        if not kept:
+            f.build()
+        n = scalar(con, f"SELECT count(*) FROM read_parquet('{f.path}')")
+        rows.append(
+            (f"{f.path.parent.name}/{f.path.name}", n, "kept" if kept else f"built in {time.time() - t0:.0f} s")
+        )
+    return pd.DataFrame(rows, columns=["file", "n_rows", "status"])
 
 
 def scalar(con: Connection, sql: str, params: Sequence[object] = ()) -> object:

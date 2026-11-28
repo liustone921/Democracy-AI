@@ -1,21 +1,24 @@
-"""Inputs of 01_clean_data.ipynb: the run record, the manifest, identity, the raw audit and the dates."""
+"""Inputs of 01_clean_data.ipynb: the run record, the manifest, the Parquet copies, identity, the raw audit and the
+dates."""
 
 import hashlib
 import platform
 from datetime import UTC, datetime
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import pandas as pd
 
 from . import text_rules as T
 from .config import INPUTS, PARQUET, ROOT, SPEECH, TEMPLATE, RunConfig
-from .db import Connection, column_profile, scalar, verify, write
+from .db import Connection, WorkFile, column_profile, copy_parquet, scalar, verify, write
 from .features import Bounds
 
 IDENTITY = ("id", "clean_text", "date", "source")
 NEVER_NULL = "__never_null__"
-PACKAGES = ("duckdb", "pandas", "pyarrow", "numpy", "openpyxl", "scikit-learn", "nbformat", "ipykernel", "ipywidgets")
+REQUIREMENTS = Path(__file__).resolve().parent.parent / "requirements.txt"
+# The team's Parquet copies typed each column over the whole file: a single 2015-00-26 keeps the train dates VARCHAR.
+CSV_TO_PARQUET = "sample_size = -1"
 DATE_RULE = "regexp_full_match({c}, '[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}') AND try_strptime({c}, '%Y-%m-%d') IS NOT NULL"
 CHAMBER_ID = "CASE source WHEN 'italia' THEN 'italie' ELSE source END"  # the ontology names the Italian chamber
 
@@ -28,13 +31,27 @@ def record_id(italian_prefix: str) -> str:
 SPEECH_ID = record_id("italie")
 
 
+def installed(package: str) -> str:
+    """The installed version of a package, or why there is none: run_config records the environment, it needs none."""
+    try:
+        return version(package)
+    except PackageNotFoundError:
+        return "not installed"
+
+
+def packages() -> list[str]:
+    """The packages requirements.txt pins, in its order."""
+    lines = REQUIREMENTS.read_text(encoding="utf-8").splitlines()
+    return [line.split("==")[0].strip() for line in lines if line.strip() and not line.startswith("#")]
+
+
 def record_config(con: Connection, config: RunConfig) -> pd.DataFrame:
     """run_config: the configuration, the interpreter and the package versions of this build."""
     rows = {
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "platform": platform.platform(),
-        **{f"package.{p}": version(p) for p in PACKAGES},
+        **{f"package.{p}": installed(p) for p in packages()},
         **{f"config.{k}": v for k, v in config.items().items()},
     }
     write(con, "run_config", pd.DataFrame(rows.items(), columns=["key", "value"]))
@@ -53,6 +70,27 @@ def hash_inputs(con: Connection) -> pd.DataFrame:
     rows = [(name, role, (ROOT / name).stat().st_size, sha256(ROOT / name)) for name, role in INPUTS.items()]
     con.executemany("INSERT INTO input_file VALUES (?, ?, ?, ?, NULL, NULL)", rows)
     return con.execute("SELECT * FROM input_file").df()
+
+
+def parquet_copy(dataset: str) -> Path:
+    return PARQUET / dataset.replace(".csv", ".parquet")
+
+
+def csv_digests(con: Connection) -> dict[str, str]:
+    """The SHA-256 of each speech CSV, as hash_inputs recorded it."""
+    return dict(con.execute("SELECT dataset, sha256 FROM input_file").fetchall())
+
+
+def parquet_files(con: Connection) -> list[WorkFile]:
+    """parquet/<file>.parquet: each speech CSV with every column, row and text, typed by DuckDB as the team's copies."""
+    sha = csv_digests(con)
+
+    def file(dataset: str) -> WorkFile:
+        path, select = parquet_copy(dataset), f"SELECT * FROM read_csv('{ROOT / dataset}', {CSV_TO_PARQUET})"
+        tag = T.digest(f"{sha[dataset]}\n{CSV_TO_PARQUET}")
+        return WorkFile(path, tag, lambda: copy_parquet(con, select, path, tag))
+
+    return [file(d) for d in SPEECH]
 
 
 def read_raw(con: Connection, dataset: str) -> pd.DataFrame:
@@ -147,7 +185,7 @@ def identity_checks(con: Connection) -> pd.DataFrame:
     for dataset in SPEECH:
         checks[f"parquet copy of {dataset} in CSV order"] = f"""SELECT count(*) = (SELECT count(*) FROM speech_raw
             WHERE dataset = '{dataset}') AND bool_and(p.clean_text = s.clean_text) FROM speech_raw s
-            JOIN read_parquet('{PARQUET}/{dataset.replace(".csv", ".parquet")}', file_row_number = true) p
+            JOIN read_parquet('{parquet_copy(dataset)}', file_row_number = true) p
             ON p.file_row_number = s.row_index_raw WHERE s.dataset = '{dataset}'"""
     return verify(con, checks)
 

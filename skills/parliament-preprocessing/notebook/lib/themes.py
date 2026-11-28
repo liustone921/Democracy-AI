@@ -4,7 +4,6 @@ The team's tagger (first written for the EDA figures), with matched-term counts 
 lib/theme_cache/ keeps its first assignments, computed on clean_text, as a point of comparison.
 """
 
-import re
 from pathlib import Path
 from typing import NamedTuple
 
@@ -75,25 +74,61 @@ def terms() -> dict[str, ThemeTerms]:
     return out
 
 
+# RE2 has no lookaround, so a match consumes the boundary after it and the next word loses its own: « budget budget »
+# counted 1. Doubling every non-alphanumeric character gives each match a boundary of its own on both sides.
+DOUBLED = r"regexp_replace({}, '([^\pL\pN])', '\1\1', 'g')"
+
+
+def literal(word: str) -> str:
+    """A term as a regex over the doubled text: letters and digits as they are, every other character twice."""
+    one = {"'": "['’]", **{c: "\\" + c for c in ".+*?()[]{}|^$\\-"}}
+    return "".join(c if c.isalnum() else 2 * one.get(c, c) for c in word)
+
+
 def pattern(words: set[str]) -> str:
-    """A SQL regex literal matching any of the words between non-alphanumeric boundaries, longest first."""
-    alt = "|".join(
-        re.sub(r"([.+*?()\[\]{}|^$\\-])", r"\\\1", w).replace("'", "['’]") for w in sorted(words, key=len, reverse=True)
-    )
+    """A SQL regex literal matching any of the words between non-alphanumeric boundaries of the doubled text."""
+    alt = "|".join(literal(w) for w in sorted(words, key=len, reverse=True))
     return rf"(?:^|[^\pL\pN])(?:{alt})(?:[^\pL\pN]|$)".replace("'", "''")
 
 
-def counts_sql(column: str) -> str:
-    """Per theme, SQL counts of firm matches (strict terms, acronyms) and polysemous matches in a text column."""
+def counts_sql(text: str, lowered: str) -> str:
+    """Per theme, SQL counts of firm matches (strict terms, acronyms) and polysemous matches; both columns doubled."""
     cols = []
     for th, t in terms().items():
-        firm = [f"len(regexp_extract_all(lower({column}), '{pattern(t.strict)}'))"]
+        firm = [f"len(regexp_extract_all({lowered}, '{pattern(t.strict)}'))"]
         if t.acronyms:
-            firm.append(f"len(regexp_extract_all({column}, '{pattern(t.acronyms)}'))")
+            firm.append(f"len(regexp_extract_all({text}, '{pattern(t.acronyms)}'))")
         cols.append(f"({' + '.join(firm)}) AS {th}_firm")
-        poly = f"len(regexp_extract_all(lower({column}), '{pattern(t.polysemous)}'))" if t.polysemous else "0"
+        poly = f"len(regexp_extract_all({lowered}, '{pattern(t.polysemous)}'))" if t.polysemous else "0"
         cols.append(f"{poly} AS {th}_poly")
     return ", ".join(cols)
+
+
+def counts_query(source_sql: str, key: str, column: str) -> str:
+    """Per row of `source_sql`, its key as k and the counts of counts_sql on its doubled text."""
+    doubled = f"SELECT {key} AS k, {DOUBLED.format(column)} AS d, {DOUBLED.format(f'lower({column})')} AS ld"
+    return f"SELECT k, {counts_sql('d', 'ld')} FROM ({doubled} FROM ({source_sql}))"
+
+
+ADJACENT = {  # text: its finances_publiques matches, every occurrence counted
+    "budget budget": 2,
+    "Le budget, le budget.": 2,
+    "dette publique dette publique": 2,
+    "l'ISF, l'ISF": 2,
+    "budgets": 0,
+}
+
+
+def adjacent_counts(con: Connection) -> pd.DataFrame:
+    """finances_publiques matches of hand-written texts through the tagger's SQL; raises unless each one counts."""
+    quoted = [t.replace("'", "''") for t in ADJACENT]
+    texts = " UNION ALL ".join(f"SELECT {i} AS i, '{t}' AS t" for i, t in enumerate(quoted))
+    df = con.execute(f"""SELECT finances_publiques_firm + finances_publiques_poly AS counted
+        FROM ({counts_query(texts, "i", "t")}) ORDER BY k""").df()
+    df.insert(0, "text", list(ADJACENT))
+    df.insert(1, "expected", list(ADJACENT.values()))
+    assert (df.counted == df.expected).all(), df
+    return df
 
 
 def assign(con: Connection, source_sql: str, key: str, column: str) -> None:
@@ -102,9 +137,7 @@ def assign(con: Connection, source_sql: str, key: str, column: str) -> None:
     The primary theme is 'none' under a score of 1, the first of THEMES on a tie; a tie means several themes share
     the top score; polysemous-only means the top theme rests on polysemous terms alone.
     """
-    con.execute(
-        f"CREATE OR REPLACE TEMP TABLE _theme_counts AS SELECT {key} AS k, {counts_sql(column)} FROM ({source_sql})"
-    )
+    con.execute(f"CREATE OR REPLACE TEMP TABLE _theme_counts AS {counts_query(source_sql, key, column)}")
     score = {th: f"({th}_firm + 0.5 * {th}_poly)" for th in THEMES}
     top = f"greatest({', '.join(score.values())})"
     first = "CASE " + " ".join(f"WHEN {s} = {top} THEN '{th}'" for th, s in score.items()) + " END"

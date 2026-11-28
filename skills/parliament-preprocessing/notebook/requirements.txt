@@ -1,0 +1,12 @@
+# What 01_clean_data.ipynb imports, pinned; Python 3.11 to 3.14, numpy 2.4 being the last on 3.11.
+duckdb==2.0.1
+pandas==3.1.1
+numpy==2.4.6
+pyarrow==26.0.1
+openpyxl==3.1.5
+ipython==9.19.1
+ipykernel==7.4.0
+# DuckDB refuses, in Jupyter, any change to its progress bar (db.connect turns it off) without ipywidgets
+ipywidgets==8.1.9
+# Runs the notebook headless: jupyter nbconvert --to notebook --execute 01_clean_data.ipynb
+nbconvert==7.17.2
