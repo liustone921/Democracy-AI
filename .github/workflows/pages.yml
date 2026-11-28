@@ -1,0 +1,51 @@
+name: Deploy Beyond Congress to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/dist/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check static assets
+        run: |
+          test -s web/dist/index.html
+          test -s web/dist/styles.css
+          test -s web/dist/data.js
+          test -s web/dist/app.js
+          test -s web/dist/favicon.svg
+          test -s web/dist/methods.md
+          node --check web/dist/app.js
+          node --check web/dist/data.js
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5

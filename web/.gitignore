@@ -1,0 +1,3 @@
+# This buildless site's dist directory contains the editable source assets.
+!dist/
+!dist/**
