@@ -226,3 +226,12 @@ __marimo__/
 # Data
 *.csv
 *.xlsx
+/data/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.arrow
+*.feather
+
+# Unused Sites hosting identity; this project publishes with GitHub Pages.
+/web/.openai/

@@ -1,5 +1,7 @@
-/* Illustrative data only. Replace through the JSON importer with reviewed aggregates.
-   No raw competition speeches or official-test records are included. */
+/* SPDX-License-Identifier: MIT. See LICENSE.txt.
+   The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+   Synthetic interface fixture only. No competition records are included.
+   Publication is pinned to this generator's reviewed SHA-256; no data imports. */
 (() => {
   const sourceEffects = [0.013, -0.008, 0.006, -0.017, 0.021];
   const sources = ['assemblee', 'senat', 'italia', 'uk_commons', 'us_congress'];
@@ -26,11 +28,13 @@
       }
     }
   }
-  window.BC_DATA = {
+  const dataset = {
     version: 1,
     status: 'demo',
-    period: {start: 2008, end: 2019},
+    synthetic: true,
+    period: Object.freeze({start: 2008, end: 2019}),
     provenance: 'Deterministic synthetic strata for interface testing. These values are not estimates from parliamentary speech.',
-    rows
+    rows: Object.freeze(rows.map(row => Object.freeze(row)))
   };
+  Object.defineProperty(window, 'BC_DEMO_DATA', {value: Object.freeze(dataset), writable: false, configurable: false});
 })();

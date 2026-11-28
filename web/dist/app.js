@@ -1,5 +1,6 @@
-/* Dependency-free, file:// compatible explorer. All HTML values come from fixed
-   UI dictionaries; imported provenance and file names are written as text only. */
+/* SPDX-License-Identifier: MIT. See LICENSE.txt.
+   The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+   Dependency-free synthetic-data explorer. No competition-data import path. */
 (() => {
   'use strict';
   const SOURCES = [
@@ -31,9 +32,15 @@
   const state = {metric: 'arousal', start: 2008, end: 2019, sources: new Set(SOURCES.map(s => s.id)),
     topic: null, inspectTopic: 'immigration', inspectSource: 'assemblee', excludeProcedural: false,
     excludeShort: false, robustSource: 'assemblee', profile: 0};
-  let data = window.BC_DATA;
+  const data = window.BC_DEMO_DATA;
+  if (!data || data.status !== 'demo' || data.synthetic !== true || !Object.isFrozen(data)
+      || !Array.isArray(data.rows) || !data.rows.length || !Object.isFrozen(data.rows)
+      || data.period?.start !== 2008 || data.period?.end !== 2019) {
+    $('data-status').textContent = 'Interactive demo unavailable: the reviewed synthetic dataset is missing.';
+    document.querySelectorAll('main button, main select').forEach(control => { control.disabled = true; });
+    return;
+  }
   let toastTimer;
-  const demo = () => data.status === 'demo';
   const sourceOf = id => SOURCES.find(s => s.id === id);
   const topicOf = id => TOPICS.find(t => t.id === id);
   const number = value => value == null ? '—' : value.toFixed(3);
@@ -103,7 +110,7 @@
     if (lo === hi) {lo = Math.max(0,lo-.01);hi = Math.min(1,hi+.01);}
     const x = year => m.left + (state.start === state.end ? plotW / 2 : (year-state.start)/(state.end-state.start)*plotW);
     const y = value => m.top + plotH - (value-lo)/(hi-lo)*plotH;
-    let markup = `<title id="trajectory-svg-title">${METRICS[state.metric].name}: parliamentary trajectories, ${state.start} to ${state.end}</title><desc id="trajectory-svg-desc">${demo() ? 'Illustrative data, not research findings.' : 'Imported aggregates, not independently verified.'} Common axis across corpora; scale shown on the left. The data table contains every plotted value.</desc>`;
+    let markup = `<title id="trajectory-svg-title">${METRICS[state.metric].name}: synthetic trajectories, ${state.start} to ${state.end}</title><desc id="trajectory-svg-desc">Invented demo values, not research findings. Common axis across corpora; scale shown on the left. The data table contains every plotted value.</desc>`;
     for (let i = 0; i <= 4; i++) {
       const value = lo + (hi-lo)*i/4, yy = y(value);
       markup += `<line x1="${m.left}" x2="${W-m.right}" y1="${yy}" y2="${yy}" stroke="#e4e8ee"${i ? ' stroke-dasharray="3 5"' : ''}/><text x="${m.left-14}" y="${yy+4}" text-anchor="end">${value.toFixed(3)}</text>`;
@@ -120,7 +127,7 @@
       }
       markup += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
       for (const p of s.points.filter(p => p.value !== null)) {
-        markup += `<circle cx="${x(p.year)}" cy="${y(p.value)}" r="3.5" fill="white" stroke="${s.color}" stroke-width="2" tabindex="0" data-source="${s.id}" data-year="${p.year}" data-value="${p.value}" data-n="${p.n}" data-measured="${p.measured}" aria-label="${s.name}, ${p.year}, ${METRICS[state.metric].name} ${number(p.value)}, ${p.measured} measured of ${p.n} speeches${demo() ? ', illustrative' : ', imported'}"><title>${s.short} · ${p.year}: ${number(p.value)}</title></circle>`;
+        markup += `<circle cx="${x(p.year)}" cy="${y(p.value)}" r="3.5" fill="white" stroke="${s.color}" stroke-width="2" tabindex="0" data-source="${s.id}" data-year="${p.year}" data-value="${p.value}" data-n="${p.n}" data-measured="${p.measured}" aria-label="${s.name}, ${p.year}, ${METRICS[state.metric].name} ${number(p.value)}, ${p.measured} measured of ${p.n} synthetic speeches, invented values"><title>${s.short} · ${p.year}: ${number(p.value)} (synthetic)</title></circle>`;
       }
     }
     svg.innerHTML = markup;
@@ -132,7 +139,7 @@
     const head = ['Year',...groups.map(s => s.short)];
     $('trajectory-table').querySelector('thead').innerHTML = '<tr>' + head.map(h => `<th scope="col">${h}</th>`).join('') + '</tr>';
     $('trajectory-table').querySelector('tbody').innerHTML = Array.from({length:state.end-state.start+1},(_,i) => `<tr><th scope="row">${state.start+i}</th>${groups.map(s => `<td>${number(s.points[i].value)}</td>`).join('')}</tr>`).join('');
-    $('trajectory-table').querySelector('caption').textContent = `${demo() ? 'Illustrative' : 'Imported'} ${METRICS[state.metric].name} means for the current selection (0–1 scale)`;
+    $('trajectory-table').querySelector('caption').textContent = `Synthetic ${METRICS[state.metric].name} means for the current selection (0–1 scale)`;
     $('chart-tooltip').hidden = true;
     for (const circle of svg.querySelectorAll('circle')) {
       const show = () => showTooltip(circle);
@@ -143,7 +150,7 @@
   function hideTooltip() {$('chart-tooltip').hidden = true;}
   function showTooltip(circle) {
     const s = sourceOf(circle.dataset.source), tip = $('chart-tooltip');
-    tip.innerHTML = `<strong>${s.name} · ${circle.dataset.year}</strong>${METRICS[state.metric].name}: ${number(+circle.dataset.value)}<br>${count(+circle.dataset.measured)} measured / ${count(+circle.dataset.n)} speeches<br>${demo() ? 'Illustrative data' : 'Imported aggregates'}`;
+    tip.innerHTML = `<strong>${s.name} · ${circle.dataset.year}</strong>${METRICS[state.metric].name}: ${number(+circle.dataset.value)}<br>${count(+circle.dataset.measured)} measured / ${count(+circle.dataset.n)} synthetic speeches<br>Invented demo values`;
     tip.hidden = false;
     const rect = circle.getBoundingClientRect(), wrap = circle.closest('.chart-wrap').getBoundingClientRect();
     if (window.matchMedia('(max-width:800px)').matches) {
@@ -158,7 +165,7 @@
     const cells = TOPICS.map(topic => ({topic, cells:SOURCES.map(s => ({s,...aggregate({source:s.id,topic:topic.id})}))}));
     const values = cells.flatMap(r => r.cells.map(c => c.value)).filter(v => v !== null);
     const min = values.length ? Math.min(...values) : 0, max = values.length ? Math.max(...values) : 1;
-    let html = `<table class="heatmap-table"><caption class="sr-only">${demo() ? 'Illustrative' : 'Imported'} ${METRICS[state.metric].name} by topic and corpus</caption><thead><tr><th scope="col">Policy topic</th>${SOURCES.map(s=>`<th scope="col">${s.short}</th>`).join('')}</tr></thead><tbody>`;
+    let html = `<table class="heatmap-table"><caption class="sr-only">Synthetic ${METRICS[state.metric].name} by topic and corpus</caption><thead><tr><th scope="col">Policy topic</th>${SOURCES.map(s=>`<th scope="col">${s.short}</th>`).join('')}</tr></thead><tbody>`;
     for (const r of cells) {
       html += `<tr><th class="topic-label" scope="row">${r.topic.name}</th>`;
       for (const c of r.cells) {
@@ -183,8 +190,8 @@
     $('topic-detail-title').textContent = topic.name;
     $('topic-detail-source').textContent = `${source.name} · ${source.country}`;
     $('topic-detail-value').textContent = number(a.value);
-    $('topic-detail-unit').textContent = `${METRICS[state.metric].name} · ${demo() ? 'illustrative' : 'imported'} mean`;
-    $('topic-detail-description').textContent = `${count(a.measured)} measured of ${count(a.n)} ${demo() ? 'synthetic' : 'reported'} speeches in ${state.start}–${state.end}. Compare this topic over time using the same selection across corpora.`;
+    $('topic-detail-unit').textContent = `${METRICS[state.metric].name} · synthetic mean`;
+    $('topic-detail-description').textContent = `${count(a.measured)} measured of ${count(a.n)} synthetic speeches in ${state.start}–${state.end}. Both counts and scores are invented. Compare the same topic selection across corpora.`;
   }
   function renderProfiles() {
     const selected = PROFILES[state.profile];
@@ -215,18 +222,18 @@
     $('robust-result-title').textContent=sourceOf(state.robustSource).name;
     $('robust-measure').textContent=`${METRICS[state.metric].name} · ${state.start}–${state.end}${state.topic ? ' · '+topicOf(state.topic).name : ' · all topics'}`;
     const max=Math.max(baseline.value||0,selection.value||0,.001)*1.15;
-    $('robust-bars').innerHTML=[['All measured speeches',baseline],['Your selection',selection]].map(([label,a])=>`<div class="robust-bar-row"><div><span>${label}</span><strong>${number(a.value)}</strong></div><div class="robust-track"><span class="robust-fill" style="width:${a.value === null ? 0 : a.value/max*100}%"></span></div><small class="small-note">${count(a.measured)} measured / ${count(a.n)} ${demo()?'synthetic':'reported'} speeches</small></div>`).join('');
+    $('robust-bars').innerHTML=[['All measured demo speeches',baseline],['Your demo selection',selection]].map(([label,a])=>`<div class="robust-bar-row"><div><span>${label}</span><strong>${number(a.value)}</strong></div><div class="robust-track"><span class="robust-fill" style="width:${a.value === null ? 0 : a.value/max*100}%"></span></div><small class="small-note">${count(a.measured)} measured / ${count(a.n)} synthetic speeches</small></div>`).join('');
     if(baseline.value===null||selection.value===null) $('robust-summary').textContent='No measured speeches remain in this selection. Try relaxing a filter.';
     else {
       const difference=selection.value-baseline.value;
-      $('robust-summary').innerHTML=`<strong>${difference>=0?'+':''}${difference.toFixed(3)} score units</strong> after selection.${!state.excludeProcedural&&!state.excludeShort?' Toggle a control to explore sensitivity.':''} ${demo()?'This change comes from the illustrative dataset.':'This change describes the imported aggregates.'}`;
+      $('robust-summary').innerHTML=`<strong>${difference>=0?'+':''}${difference.toFixed(3)} score units</strong> after selection.${!state.excludeProcedural&&!state.excludeShort?' Toggle a control to explore sensitivity.':''} This change comes from invented demo values.`;
     }
   }
   function renderStatus() {
-    $('data-status').textContent=demo()?'Interactive charts use illustrative data. Research findings are not yet available.':'Imported aggregates loaded. Provenance is supplied by the uploader and has not been independently verified.';
-    document.querySelectorAll('[data-data-label]').forEach(el=>{el.textContent=demo()?'ILLUSTRATIVE DATA':'IMPORTED AGGREGATES';el.classList.toggle('imported',!demo());});
-    $('comparison-note').textContent=demo()?'Demo values show how the interface works. They are not estimates from the speech data.':`Imported provenance: ${data.provenance}. The profile map remains a concept demo.`;
-    $('download-data').textContent=demo()?'Download demo dataset':'Download imported dataset';
+    $('data-status').textContent='Invented values for an experimental, educational prototype. No competition records are published here.';
+    document.querySelectorAll('[data-data-label]').forEach(el=>{el.textContent='ILLUSTRATIVE DATA';});
+    $('comparison-note').textContent='Synthetic demo only. Scores and counts are invented, not estimates or judgments about people or institutions.';
+    $('download-data').textContent='Download synthetic demo';
   }
   function renderAll() {renderChart();renderHeatmap();renderRobustness();renderStatus();}
   function download(name,content,type) {
@@ -241,30 +248,7 @@
     const rows=[['dataset_status','source','year','topic','metric','observed_mean','speech_count','measured_count','exclude_procedural','exclude_short']];
     for(const s of groups) for(const p of s.points) rows.push([data.status,s.id,p.year,state.topic||'all',state.metric,p.value===null?'':p.value,p.n,p.measured,state.excludeProcedural,state.excludeShort]);
     download(`beyond-congress-${data.status}-${state.metric}-${state.start}-${state.end}.csv`,'\ufeff'+rows.map(r=>r.map(escape).join(',')).join('\r\n'),'text/csv;charset=utf-8');
-    notify(`${demo()?'Illustrative':'Imported'} selection exported.`);
-  }
-  function validateImport(candidate) {
-    if(!candidate||candidate.version!==1||!['demo','research'].includes(candidate.status)) throw new Error('Expected schema version 1 and status demo or research.');
-    if(candidate.period?.start!==2008||candidate.period?.end!==2019) throw new Error('The study window must be 2008–2019.');
-    if(typeof candidate.provenance!=='string'||!candidate.provenance.trim()||candidate.provenance.length>2000) throw new Error('Provide a non-empty provenance string of at most 2,000 characters.');
-    if(!Array.isArray(candidate.rows)||!candidate.rows.length||candidate.rows.length>100000) throw new Error('Provide between 1 and 100,000 aggregate rows.');
-    const seen=new Set();
-    for(let i=0;i<candidate.rows.length;i++) {
-      const r=candidate.rows[i],at=`Row ${i+1}: `;
-      if(!r||!sourceOf(r.source)||!topicOf(r.topic)) throw new Error(at+'unknown source or topic.');
-      if(!Number.isInteger(r.year)||r.year<2008||r.year>2019) throw new Error(at+'year is outside 2008–2019.');
-      if(typeof r.procedural!=='boolean'||!['short','long'].includes(r.length)) throw new Error(at+'provide procedural (boolean) and length (short or long).');
-      if(!Number.isSafeInteger(r.n)||!Number.isSafeInteger(r.measured)||r.n<0||r.measured<0||r.measured>r.n) throw new Error(at+'counts must be non-negative integers with measured ≤ n.');
-      for(const key of Object.keys(METRICS)) {
-        if(r.measured===0){if(r[key]!==null)throw new Error(at+'zero measured speeches requires null scores.');}
-        else if(typeof r[key]!=='number'||!Number.isFinite(r[key])||r[key]<0||r[key]>1) throw new Error(at+key+' must be a finite observed mean between 0 and 1.');
-      }
-      const key=[r.source,r.year,r.topic,r.procedural,r.length].join('|');
-      if(seen.has(key))throw new Error(at+'duplicate stratum would double-count speeches.');
-      seen.add(key);
-    }
-    // Round-trip strips prototypes and unneeded runtime object properties.
-    return JSON.parse(JSON.stringify(candidate));
+    notify('Synthetic demo selection exported. No competition records are included.');
   }
   function reset() {
     Object.assign(state,{metric:'arousal',start:2008,end:2019,sources:new Set(SOURCES.map(s=>s.id)),topic:null,excludeProcedural:false,excludeShort:false});
@@ -286,17 +270,6 @@
   $('robust-source').addEventListener('change',e=>{state.robustSource=e.target.value;renderRobustness();});
   $('download-selection').addEventListener('click',exportSelection);
   $('download-data').addEventListener('click',()=>{download(`beyond-congress-${data.status}-aggregates.json`,JSON.stringify(data,null,2),'application/json');notify('Aggregate dataset exported with provenance.');});
-  $('import-data').addEventListener('change',async e=>{
-    const file=e.target.files[0];if(!file)return;
-    try {
-      if(file.size>10*1024*1024)throw new Error('Please use a JSON file smaller than 10 MB.');
-      const candidate=validateImport(JSON.parse(await file.text()));
-      data=candidate;reset();
-      $('import-status').textContent=`Loaded ${file.name}: ${count(data.rows.length)} aggregate strata. ${demo()?'Illustrative dataset.':'User-supplied research provenance; not independently verified.'}`;
-      notify('Aggregates loaded successfully. No file was uploaded to a server.');
-    }catch(error){$('import-status').textContent='Import rejected: '+error.message;notify('Import rejected. Your previous dataset is unchanged.');}
-    e.target.value='';
-  });
   const menu=document.querySelector('.menu-toggle');
   menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));$('main-nav').classList.toggle('open',open);});
   $('main-nav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');$('main-nav').classList.remove('open');}));
