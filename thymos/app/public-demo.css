@@ -1,17 +1,11 @@
 /* Public wrapper; retain Thymos branding and layouts. */
-body { grid-template-rows:auto var(--bar-h) minmax(0,1fr); }
-.public-banner { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1rem; padding:.65rem 1rem;
-  background:#edf0ff; border-bottom:1px solid #cbd3ff; color:#252c66; font:14px/1.4 system-ui,sans-serif; }
-.public-banner strong { font-weight:750; text-transform:uppercase; letter-spacing:.04em; }
-.public-banner span { flex:1; min-width:260px; }
-.public-banner a { color:#303f99; text-underline-offset:3px; white-space:nowrap; }
 .public-scoring { padding:20px; font-size:14px; line-height:1.65; max-width:900px; }
 .public-scoring h2 { font-size:18px; margin-bottom:8px; }
 .public-scoring p + p { margin-top:10px; }
 .public-scoring pre { padding:12px; background:#f3f4fa; border-radius:6px; overflow:auto; margin:12px 0; }
 .public-scoring a { color:#4554b7; text-underline-offset:3px; }
 .ph { font-family:system-ui,sans-serif; display:inline-grid; place-items:center; width:1.15em; font-style:normal; }
-.vsub::after { content:" · simulation only"; color:#4554b7; }
+.vsub::after { content:" · simulated decision"; color:#4554b7; }
 .wcred { max-width:95%; }
 @media(max-width:1000px) {
   :root { --side-w:192px; }
@@ -35,7 +29,6 @@ body { grid-template-rows:auto var(--bar-h) minmax(0,1fr); }
   .whh { font-size:20px; }
   #hemis { grid-template-columns:1fr !important; }
   .drawer { position:fixed; inset:0; width:100%; max-width:100%; z-index:20; overflow:auto; }
-  .public-banner { font-size:13px; }
-  .nmask,.vmask { padding:8px !important; }
+    .nmask,.vmask { padding:8px !important; }
   .card svg { max-width:100%; height:auto; }
 }

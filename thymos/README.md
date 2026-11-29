@@ -8,7 +8,7 @@ Thymos is a foresight prototype built around a CAPS-inspired use case: compare e
 
 [Open Thymos on GitHub Pages](https://liustone921.github.io/Democracy-AI/).
 
-The deployed interface uses deterministic, invented fixtures from `scripts/build_public_site.py`. All figures, quotations, seats and scenarios are labelled synthetic; they are not research results. Interactions are simulations, nothing is sent to an institution, and state disappears on reload. Live speech scoring requires a local Python service and is unavailable on GitHub Pages.
+The deployed interface shows our real aggregate results: `scripts/build_public_site.py` computes every model figure from the tables in `results/` (see `results/README.md`). Example quotes, hemicycle seats, the replay's dots, the 2027 scenarios and the decisions are illustrative and labelled so. Interactions are simulations, nothing is sent to an institution, and state disappears on reload. Live speech scoring requires a local Python service and is unavailable on GitHub Pages.
 
 Preview a public release from the repository root:
 
@@ -24,7 +24,8 @@ The [GitHub Actions workflow](../.github/workflows/pages.yml) automatically publ
 | Folder | What it holds |
 | --- | --- |
 | `app/` | Thymos interface, logos and private data/scoring builders; public-only style and runtime adaptation |
-| `scripts/` | synthetic release builder and JavaScript validation, using only Python/Node standard libraries |
+| `results/` | aggregate result tables the public site is built from |
+| `scripts/` | public release builder and JavaScript validation, using only Python/Node standard libraries |
 | `tests/` | public/private deployment-boundary checks, run by GitHub Actions |
 | `cas-usage/` | The use case as a one-page use case overview (`fiche-cas-usage.html`), the validated brief (`CAS-USAGE.md`) and the screen spec (`ECRANS.md`: one question, one visual answer, one decision per screen). |
 | `analyses/` | The analyses behind the figures: trends, parties and opposition effect, foresight tests, government falls, bond spreads, bill fate, decision cases, forward tests. |

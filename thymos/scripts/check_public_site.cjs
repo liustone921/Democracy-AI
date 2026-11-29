@@ -21,12 +21,13 @@ for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
 assert(scripts >= 2);
 assert(!/\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bsendBeacon\b/.test(html));
 assert(!/https?:\/\/[^"'\s<>]+\.(?:css|js)/.test(html), 'No external script or stylesheet dependencies');
-assert(html.includes('Synthetic demo'));
+assert(!/Synthetic demo|invented values/i.test(html), 'No synthetic-demo banner');
 assert(html.includes("connect-src 'none'"));
 // Replay coordinates and topic grids must stay finite and fully populated.
 const data = context.window.THYMOS;
 for (const chamber of data.chambers) {
-  assert.equal(data.yearly.data[chamber.id].length,12);
+  assert(data.yearly.data[chamber.id].length >= 10);
+  assert(Number.isFinite(data.trends.data[chamber.id].w.slope));
   assert.equal(data.horizon.data.filter(row=>row.s===chamber.id).length,10);
 }
 // Exercise the renderers using a minimal DOM, without launching a browser.
@@ -68,7 +69,7 @@ for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
 }
 const routes = [
   ['0','Welcome back'],['r','How did the tone'],['a/courbes','anger'],
-  ['p/regime','gap'],['p/groupes/italia/2020','group'],['p/groupes/assemblee/2011','group'],
+  ['p/regime','relative majority'],['p/groupes/italia/2020','group'],['p/groupes/assemblee/2011','group'],
   ['t/att','theme'],['t/anger','theme'],['5/00','2027'],['5/11','2027'],
   ['7','Can we trust'],['8','Speech scoring'],
 ];
@@ -77,7 +78,7 @@ for (const [route,expected] of routes) {
   vm.runInContext('LASTPATH=null;route();',context,{timeout:5000});
   const rendered = get('#view').innerHTML;
   assert(rendered.toLowerCase().includes(expected.toLowerCase()),'Missing screen content: '+route);
-  assert(!rendered.includes('NaN'),'Invalid chart number: '+route);
+  assert(!rendered.includes('NaN'),'Invalid chart number: '+route+' '+rendered.slice(Math.max(0,rendered.indexOf('NaN')-200),rendered.indexOf('NaN')+40));
 }
 console.log('Public release verified: '+scripts+' inline scripts; '+routes.length+
-  ' screen renderers; 5 chambers, 10 topics; synthetic data only. Layout and animations need browser QA.');
+  ' screen renderers; 5 chambers, 10 topics; aggregate results only. Layout and animations need browser QA.');
