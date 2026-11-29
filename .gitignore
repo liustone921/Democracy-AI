@@ -36,3 +36,6 @@ htmlcov/
 
 # Unused Sites hosting identity; this project publishes with GitHub Pages.
 /web/.openai/
+
+# Aggregate results the public site reads: no speech text, id or name
+!/thymos/results/*.csv
