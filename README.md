@@ -65,7 +65,7 @@ The install is editable (`-e`) because the package imports the cleaning code fro
 | `artifacts/` | the trained model |
 | `skills/parliament-preprocessing/` | the cleaning pipeline: its rules (`SKILL.md`), the notebook that builds `clean.duckdb` from the competition files, the procedural-turn detector |
 | `tests/` | the end-to-end test of `predict` |
-| `docs/` | [scientific paper](docs/scientific_paper.pdf), [white book](docs/white_book.pdf), and the preserved `hickathon-eda.html` |
+| `docs/` | [scientific paper](docs/paper_final.pdf), [white book](docs/white_book.pdf), and the preserved `hickathon-eda.html` |
 | `thymos/` | foresight use case, research interface, analyses, ontology and synthetic public deployment ([documentation](thymos/README.md)) |
 | `.github/workflows/pages.yml` | checks and deploys the public Thymos app |
 
