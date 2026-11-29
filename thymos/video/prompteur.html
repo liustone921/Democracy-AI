@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thymos prompter</title>
+<style>
+:root{--bg:#000;--ink:#f5f5f5;--mute:#7a7a80;--acc:#9b8bf0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+#view{position:absolute;inset:0;overflow:hidden}
+#text{position:absolute;left:0;right:0;margin:0 auto;max-width:1100px;padding:0 48px;font:500 52px/1.45 Inter,system-ui,-apple-system,sans-serif;will-change:transform}
+#text h2{font:500 18px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:80px 0 24px}
+#text p{margin:0 0 34px}
+#line{position:fixed;left:0;right:0;top:33%;height:0;border-top:2px solid rgba(155,139,240,.35);pointer-events:none}
+#fadeT,#fadeB{position:fixed;left:0;right:0;height:18%;pointer-events:none}
+#fadeT{top:0;background:linear-gradient(#000,rgba(0,0,0,0))}
+#fadeB{bottom:0;background:linear-gradient(rgba(0,0,0,0),#000)}
+#bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(30,30,34,.85);padding:10px 14px;border-radius:14px;font:500 15px Inter,system-ui,sans-serif;color:#ddd;transition:opacity .4s}
+#bar button{font:inherit;color:#fff;background:#2c2c32;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+#bar button.main{background:var(--acc);color:#111;min-width:110px}
+#clock{font-variant-numeric:tabular-nums;min-width:110px;text-align:center}
+#count{position:fixed;inset:0;display:none;place-items:center;font:500 220px Inter,system-ui,sans-serif;color:var(--acc)}
+body.run #bar{opacity:.15}body.run #bar:hover{opacity:1}
+body.mirror #text{transform-origin:center;}
+</style></head><body>
+<div id="view"><div id="text"><h2>Part 1 · What we found</h2>
+<p>Yann Algan showed that anger in the United States Congress rose by half in twelve years. He left one question open: do other democracies follow?</p>
+<p>We read four more chambers: the Assemblée nationale, the Sénat, the House of Commons and the Italian Camera.</p>
+<p>Only one rose at the American pace. The Assemblée nationale. Plus sixty percent in ten years.</p>
+<p>It was flat, then it jumped when the government lost its absolute majority. The Sénat, debating the same bills, did not rise.</p>
+<p>Topics do not explain it. Same subjects, debated more angrily.</p>
+<p>And the room rewards anger. An angry speech draws more applause, just as anger draws more retweets online.</p>
+<p>So a parliament does not only mirror anger. It can make it.</p>
+
+<h2>Part 2 · Who uses it</h2>
+<p>Who needs to know this? Meet Emmanuel. He works in foresight at the French foreign ministry.</p>
+<p>He chooses which signals go into the early-warning exercise, which themes go on the programme, and which hypotheses to keep for the next election.</p>
+<p>Thymos gives him one screen per decision: the question, the evidence, the answer, and one click to act.</p>
+<p>Is the French jump a lasting regime, or a spike? A spike fades within weeks. This gap has held for years. He keeps it as a finding.</p>
+<p>What if the next Assembly again has no majority? Then expect more anger. He keeps the hypothesis.</p>
+<p>He validates. Thymos checks the sources, writes the decision and logs it. No number leaves without its proof.</p>
+
+<h2>Part 3 · How we built it</h2>
+<p>To measure this, we needed a score for every speech. But no training speech carries a label, and pretrained models are forbidden.</p>
+<p>So we built our own emotion model, from scratch, on one laptop.</p>
+<p>It blends twelve small readers. Most learn from public human ratings. Three of them are small language models that we trained ourselves, from zero, on parliamentary debates.</p>
+<p>It agrees with the organisers' labels far better than the standard word lists, especially on arousal.</p>
+<p>And the French rise holds with each family of readers taken alone.</p>
+<p>Chambers transcribe differently, so we never compare levels. Each chamber is compared with itself.</p>
+<p>In Thymos, every result traces back to its source speeches, by chamber, topic and date. Never a person.</p>
+<p>Anger is not only brought to parliament. It is also made there. Thymos measures it, so we can act on it.</p>
+<p style="height:70vh"></p></div></div>
+<div id="fadeT"></div><div id="fadeB"></div><div id="line"></div>
+<div id="count"></div>
+<div id="bar">
+ <button id="back" title="Restart (R)">⟲</button>
+ <button id="slow" title="Slower (↓)">−</button>
+ <button id="go" class="main" title="Start / pause (space)">Start</button>
+ <button id="fast" title="Faster (↑)">+</button>
+ <span id="clock">0:00 / 3:00</span>
+ <button id="dur" title="Total duration">3 min</button>
+</div>
+<script>
+const text=document.getElementById('text'),go=document.getElementById('go'),clock=document.getElementById('clock'),count=document.getElementById('count'),dur=document.getElementById('dur');
+let total=180, y=0, run=false, last=0, elapsed=0, factor=1;
+const startY=()=>innerHeight*0.33;              // first line under the reading line
+const endY=()=>-(text.scrollHeight-innerHeight*0.7-innerHeight*0.33); // last line reaches the reading line
+function place(){text.style.transform='translateY('+(startY()+y)+'px)';}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function speed(){return (text.scrollHeight-innerHeight*0.7)/total*factor;} // px per second
+function tick(t){ if(!run)return; const dt=(t-last)/1000; last=t; elapsed+=dt;
+  y-=speed()*dt; const lim=endY()-startY(); if(y<=lim){y=lim;pause();}
+  place(); clock.textContent=fmt(elapsed)+' / '+fmt(total); requestAnimationFrame(tick);}
+function start(){ if(run)return; let n=3; count.style.display='grid'; count.textContent=n;
+  const iv=setInterval(()=>{n--; if(n>0){count.textContent=n;}else{clearInterval(iv);count.style.display='none';
+   run=true;document.body.classList.add('run');go.textContent='Pause';last=performance.now();requestAnimationFrame(tick);}},800);}
+function pause(){run=false;document.body.classList.remove('run');go.textContent='Start';}
+function reset(){pause();y=0;elapsed=0;factor=1;place();clock.textContent='0:00 / '+fmt(total);}
+go.onclick=()=>run?pause():start();
+document.getElementById('back').onclick=reset;
+document.getElementById('slow').onclick=()=>{factor=Math.max(.5,factor-.1)};
+document.getElementById('fast').onclick=()=>{factor=Math.min(2,factor+.1)};
+dur.onclick=()=>{const v=prompt('Total duration in seconds',total);if(v&&+v>30){total=+v;dur.textContent=fmt(total)+' min';reset();}};
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();run?pause():start();}
+ if(e.key==='ArrowUp'){factor=Math.min(2,factor+.1)} if(e.key==='ArrowDown'){factor=Math.max(.5,factor-.1)}
+ if(e.key==='r'||e.key==='R')reset();
+ if(e.key==='ArrowLeft'){y=Math.min(0,y+120);place()} if(e.key==='ArrowRight'){y-=120;place()}});
+addEventListener('resize',place); addEventListener('wheel',e=>{y=Math.min(0,y-e.deltaY);place()},{passive:true});
+place();
+</script></body></html>
