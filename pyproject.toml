@@ -42,7 +42,7 @@ include = ["affect", "affect.*"]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["web"]  # the website keeps its own toolchain and licence
+extend-exclude = ["thymos"]  # the Thymos app keeps its own toolchain
 
 [tool.ruff.lint]
 extend-select = ["I"]

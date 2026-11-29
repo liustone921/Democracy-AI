@@ -42,8 +42,8 @@ The install is editable (`-e`) because the package imports the cleaning code fro
 | `artifacts/` | the trained model |
 | `skills/parliament-preprocessing/` | the cleaning pipeline: its rules (`SKILL.md`), the notebook that builds `clean.duckdb` from the competition files, the procedural-turn detector |
 | `tests/` | the end-to-end test of `predict` |
-| `docs/` | the exploratory analysis of the competition files |
-| `web/` | the public web demonstration, on synthetic data only ([documentation](web/README.md)) |
+| `docs/` | the scientific paper (`scientific_paper.pdf`), the White Book (`white_book.pdf`) and the exploratory analysis of the competition files |
+| `thymos/` | Thymos, the use case and app built on the pipeline ([documentation](thymos/README.md)) |
 
 ## Train
 
@@ -80,4 +80,4 @@ Scopes were shared; each member led one part.
 
 Copyright (C) 2026 the Democracy-AI team.
 
-The code is free software under the GNU Lesser General Public License, version 3 or any later version, in [COPYING.LESSER](COPYING.LESSER). The LGPL adds its permissions to the GNU General Public License, whose text is in [COPYING](COPYING). The `web/` folder keeps its own MIT licence ([web/dist/LICENSE.txt](web/dist/LICENSE.txt)). Neither licence covers the competition data or third-party material.
+The code is free software under the GNU Lesser General Public License, version 3 or any later version, in [COPYING.LESSER](COPYING.LESSER). The LGPL adds its permissions to the GNU General Public License, whose text is in [COPYING](COPYING). Neither licence covers the competition data or third-party material.
