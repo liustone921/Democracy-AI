@@ -1,0 +1,25 @@
+Revue de parliament-preprocessing — problèmes prioritaires
+Date : 28 novembre 2026
+
+Priorité | Problème confirmé
+---------|-----------------------------------------------------------------------
+P1       | Le pipeline exige 12 fichiers Parquet intermédiaires absents, sans
+         | les générer. Les dépendances ne sont pas fournies ; ipywidgets bloque
+         | aussi le démarrage dans le venv actuel.
+---------|-----------------------------------------------------------------------
+P1       | Le chargement SQL échoue avec l'encodage Windows par défaut :
+         | read_text() doit préciser UTF-8.
+---------|-----------------------------------------------------------------------
+P1       | Des phrases de fond sont classées comme procédurales, par exemple
+         | « Je suis saisi d'indignation devant cette politique. », puis exclues
+         | des analyses filtrées.
+---------|-----------------------------------------------------------------------
+P2       | Les thèmes sous-comptent les mots-clés adjacents : budget budget
+         | donne 1 correspondance au lieu de 2.
+---------|-----------------------------------------------------------------------
+P2       | Les vues respectent 2008–2019, mais les écarts d'émotion utilisent
+         | d'autres périodes codées en dur. Aucun résultat ne couvre exactement
+         | la fenêtre demandée.
+---------|-----------------------------------------------------------------------
+P2       | Le calcul des intervalles d'émotion plante lorsqu'un contraste
+         | repose sur une seule journée.

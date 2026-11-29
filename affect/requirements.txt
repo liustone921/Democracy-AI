@@ -1,0 +1,17 @@
+# The affect package on Python 3.11 (Windows, macOS, Linux): every pin has a binary wheel on all three.
+# The legacy venv ran numpy 2.5.5 and torch 2.15.0 on Python 3.12: numpy 2.4 is the last for 3.11, torch 2.11 the last
+# with a macOS wheel for 3.11.
+numpy==2.4.6
+pandas==3.1.1
+pyarrow==26.0.1
+duckdb==2.0.1
+# imported by the preprocessing skill's lib.features, which speeches.py reads its NRC masks from
+openpyxl==3.1.5
+scipy==1.17.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+# word2vec training only: the readers load plain .npy vectors
+gensim==4.4.0
+torch==2.11.0
+tokenizers==0.23.3
+pytest==9.2.0
