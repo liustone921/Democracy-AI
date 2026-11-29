@@ -1,0 +1,52 @@
+name: Deploy Thymos to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "thymos/app/**"
+      - "thymos/scripts/**"
+      - "thymos/tests/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check the public release boundary
+        run: |
+          python3 -B -m unittest discover -s thymos/tests -v
+
+      - name: Stage Thymos with synthetic data only
+        run: python3 -B thymos/scripts/build_public_site.py --output "${{ runner.temp }}/pages-site"
+
+      - name: Validate bundled JavaScript
+        run: node thymos/scripts/check_public_site.cjs "${{ runner.temp }}/pages-site"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5
