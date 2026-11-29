@@ -55,7 +55,7 @@ jupyter nbconvert --to notebook --execute skills/parliament-preprocessing/notebo
 python -m affect.train all
 ```
 
-The [training section](affect/README.md#train) of the package's documentation gives each step's inputs and duration.
+The [training section](affect/README.md#train) of the package's documentation gives each step's inputs and duration. `python -m affect.datasets` fetches the public rating sets into `AFFECT_PUBLIC` and checks them ([data](affect/README.md#data)).
 
 ## Test
 

@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from affect import blend_fit, paths, speeches
+from affect.core import Chamber
 from affect.predict import predict
 from affect.speeches import Split
 
@@ -45,6 +46,7 @@ def index() -> pd.DataFrame:
     frame = pd.concat(parts, ignore_index=True)
     frame["date"] = pd.to_datetime(frame.date_parsed).dt.date
     frame["year"] = pd.to_datetime(frame.date_parsed).dt.year
+    frame = frame[frame.source.isin([c.value for c in Chamber])]  # the four chambers the model reads; Italy has none
     return frame.drop(columns="date_parsed").dropna(subset=["year"])
 
 
@@ -53,7 +55,8 @@ def sample_speeches(frame: pd.DataFrame, per_group: int) -> set[int]:
     if per_group <= 0:
         return set()
     drawn = frame.groupby(["source", "year"], group_keys=False).apply(
-        lambda g: g.sample(min(len(g), per_group), random_state=SEED))
+        lambda g: g.sample(min(len(g), per_group), random_state=SEED)
+    )
     return set(drawn.id)
 
 
@@ -78,9 +81,12 @@ def write_parquet(frame: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
+    """Draws both samples, predicts them split by split in resumable chunks, then writes predictions_all.parquet."""
     cli = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     cli.add_argument("--per-group", type=int, default=5000, help="sample A: speeches per chamber and year (0 = none)")
-    cli.add_argument("--days-per-year", type=int, default=10, help="sample B: sitting days per chamber and year (0 = none)")
+    cli.add_argument(
+        "--days-per-year", type=int, default=10, help="sample B: sitting days per chamber and year (0 = none)"
+    )
     cli.add_argument("--out", type=Path, default=None, help="output folder (default: predictions_g<N>_d<K>)")
     args = cli.parse_args()
     out_dir = args.out or Path(f"predictions_g{args.per_group}_d{args.days_per_year}")
@@ -105,8 +111,8 @@ def main() -> None:
             path = out_dir / f"part-{split.value}-{first // CHUNK:04d}.parquet"
             if path.exists():
                 continue
-            part = frame.iloc[first:first + CHUNK].reset_index(drop=True)
-            meta = info.iloc[first:first + CHUNK].reset_index(drop=True)
+            part = frame.iloc[first : first + CHUNK].reset_index(drop=True)
+            meta = info.iloc[first : first + CHUNK].reset_index(drop=True)
             scores = predict(part, paths.ARTIFACTS, blend_fit.MODEL)
             themes = [c for c in part.columns if c.startswith("theme_")]
             out = part[["id", "source", "procedural_category", "words", *themes]].copy()

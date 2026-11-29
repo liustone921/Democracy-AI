@@ -61,6 +61,16 @@ cd ~/Downloads/hackathon/models/src
 
 Training rebuilds every artifact from `clean.duckdb`, the public sets and the pseudo labels of record (next sections). Copying a filled artifacts folder to another machine works too.
 
+## Data
+
+`affect/datasets/` catalogues the fifteen public sets behind training: for each file, its path under `AFFECT_PUBLIC`, its official source, its licence as that source states it, the citation and the SHA-256 of the copy the shipped model was trained on. The files never enter this repository, because their licences stay with their owners.
+
+```sh
+python -m affect.datasets
+```
+
+The command downloads every missing file that has a direct link, extracts the NRC and Europarl files from their archives, and checks each file against its SHA-256. It never overwrites a file already in place: a file that differs is reported, and a download that differs stays beside its target as `<file>.part`. Three files come from no download, because the team made them: Cochrane's French alignment, the EMONORM table parsed from its PDF and the FEEL sheet exported to CSV. The command prints what to do for each, and exits with code 1 while any file is missing or differs.
+
 ## Predict
 
 ```sh
