@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thymos script</title>
+<style>
+:root{--bg:#0d0d0f;--ink:#f2f2f2;--mute:#8a8a90;--acc:#9b8bf0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 34px/1.55 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:60px 32px 40vh}
+h2{font:500 15px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:64px 0 18px}
+.t{color:var(--mute);font-size:15px;margin-left:10px;letter-spacing:0;text-transform:none}
+p{margin:0 0 22px}
+.shot{display:block;font-size:15px;color:var(--mute);margin:-8px 0 26px}
+</style></head><body><main>
+<h2>Part 1 · What we found</h2>
+<p>Yann Algan showed that anger in the United States Congress rose by half in twelve years. He left one question open: do other democracies follow?</p>
+<p>We read four more chambers: the Assemblée nationale, the Sénat, the House of Commons and the Italian Camera.</p>
+<p>Only one rose at the American pace. The Assemblée nationale. Plus sixty percent in ten years.</p>
+<p>It was flat, then it jumped when the government lost its absolute majority. The Sénat, debating the same bills, did not rise.</p>
+<p>Topics do not explain it. Same subjects, debated more angrily.</p>
+<p>And the room rewards anger. An angry speech draws more applause, just as anger draws more retweets online.</p>
+<p>So a parliament does not only mirror anger. It can make it.</p>
+
+<h2>Part 2 · Who uses it</h2>
+<p>Who needs to know this? Meet Emmanuel. He works in foresight at the French foreign ministry.</p>
+<p>He chooses which signals go into the early-warning exercise, which themes go on the programme, and which hypotheses to keep for the next election.</p>
+<p>Thymos gives him one screen per decision: the question, the evidence, the answer, and one click to act.</p>
+<p>Is the French jump a lasting regime, or a spike? A spike fades within weeks. This gap has held for years. He keeps it as a finding.</p>
+<p>What if the next Assembly again has no majority? Then expect more anger. He keeps the hypothesis.</p>
+<p>He validates. Thymos checks the sources, writes the decision and logs it. No number leaves without its proof.</p>
+
+<h2>Part 3 · How we built it</h2>
+<p>To measure this, we needed a score for every speech. But no training speech carries a label, and pretrained models are forbidden.</p>
+<p>So we built our own emotion model, from scratch, on one laptop.</p>
+<p>It blends twelve small readers. Most learn from public human ratings. Three of them are small language models that we trained ourselves, from zero, on parliamentary debates.</p>
+<p>It agrees with the organisers' labels far better than the standard word lists, especially on arousal.</p>
+<p>And the French rise holds with each family of readers taken alone.</p>
+<p>Chambers transcribe differently, so we never compare levels. Each chamber is compared with itself.</p>
+<p>In Thymos, every result traces back to its source speeches, by chamber, topic and date. Never a person.</p>
+<p>Anger is not only brought to parliament. It is also made there. Thymos measures it, so we can act on it.</p>
+</main></body></html>
