@@ -50,7 +50,7 @@ button{background:none;border:0;cursor:pointer}
 .nav .n{margin-left:auto;font:510 11px/18px var(--sans);min-width:18px;padding:0 5px;border-radius:4px;background:var(--hover);color:var(--t3);text-align:center}
 .nav .lbl{overflow:hidden;text-overflow:ellipsis}
 .sec{display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;margin-top:14px;color:#747476;font:510 12px/1 var(--sans)}
-.main{display:flex;min-width:0;overflow:hidden}
+.main{display:flex;min-width:0;overflow:hidden;position:relative}
 .view{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
 /* ---- page header (F layout: largest text = question) ---- */
 .ph-head{padding:22px 32px 14px;border-bottom:1px solid var(--line)}
@@ -154,7 +154,7 @@ svg .hit:hover{stroke:var(--t1)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--t3);font-size:12px;align-items:center}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 /* ---- drawer (in flow, never an overlay) ---- */
-.drawer{width:372px;flex:none;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 24px -18px rgba(0,0,0,.18)}
+.drawer{position:absolute;right:0;top:0;bottom:0;z-index:6;width:372px;flex:none;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 24px -18px rgba(0,0,0,.18)}
 .drawer[hidden]{display:none}
 .dh{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);font-weight:510}
 .dh .x{margin-left:auto}
@@ -223,7 +223,7 @@ mark{background:#fde3e3;color:#7f1d21;border-radius:3px;padding:0 2px}
 .dotw{width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:2px}
 .more{position:relative}.menu{position:absolute;left:0;bottom:36px;background:#fff;border-radius:7px;box-shadow:0 0 0 1px var(--line),0 8px 24px -8px rgba(0,0,0,.2);padding:4px;min-width:160px;z-index:5}
 .menu button{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--t2)}.menu button:hover{background:var(--hover)}
-.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 32px}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;padding:16px 32px}
 .qcard{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:#fff}
 .qcard:hover{border-color:#c9c9d6;box-shadow:0 6px 20px -10px rgba(0,0,0,.18)}
 .qcard .cq{font:510 16px/1.3 var(--sans);margin-top:4px}.qcard .cf{font:510 20px var(--sans);letter-spacing:-.01em;margin-top:4px}.qcard .cf span{font:400 12px var(--sans);color:var(--t3)}.qcard .ca{color:var(--t2);font-size:13px;margin-top:2px}
@@ -315,7 +315,7 @@ border-radius:16px;background:#f3f2ef;border:1px solid #eeebe3;padding:26px 26px
 .vic.primary{background:#ecedfb;color:#3d47b5}.vic.success{background:#e3f5ec;color:#1d7f50}.vic.warning{background:#fdf0e1;color:#a35a0a}
 .vt{font:590 20px/1.35 var(--sans);letter-spacing:-.24px}.vsub{color:var(--t3);font-size:13px}
 .vbody{padding:4px 20px 6px;display:flex;flex-direction:column;gap:10px}
-.vobj{font:510 14px/1.45 var(--sans);color:var(--t1);background:#fafafb;border:1px solid #efeff2;border-radius:10px;padding:10px 12px}
+.vobj{white-space:pre-line;font:510 14px/1.45 var(--sans);color:var(--t1);background:#fafafb;border:1px solid #efeff2;border-radius:10px;padding:10px 12px}
 .vfigs{display:flex;gap:18px;flex-wrap:wrap}.vfigs b{display:block;font:510 20px var(--sans);letter-spacing:-.01em}.vfigs small{color:var(--t3);font-size:12px}
 .vsrc,.vrow{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--t3)}.vrow{font-size:13px;color:var(--t2)}.vrow b{font-weight:510;color:var(--t1)}
 .vlab{font:510 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;letter-spacing:.06em;color:var(--t4);margin-top:4px}
@@ -350,7 +350,7 @@ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
 .nstat{display:flex;align-items:center;gap:14px;padding:14px 0 6px}.nsl{font-size:13px;color:var(--t2);white-space:nowrap}
 .nbar{flex:1;height:6px;border-radius:3px;background:#efeff2;overflow:hidden}.nbar i{display:block;height:100%;background:#5e6ad2}
 .nfind{padding:16px 0;border-bottom:1px solid #f2f2f4}.nf-t{display:flex;gap:10px;align-items:baseline;font:510 14px/1.4 var(--sans)}
-.nnum{font:400 16px 'Instrument Serif',Georgia,serif;color:var(--t4)}
+.nnum{font:510 13px var(--sans);color:var(--t4);font-variant-numeric:tabular-nums}
 .nf-b{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:center;margin:10px 0 6px 22px}.nf-l{font-size:13px;color:var(--t1)}
 .nf-s{display:flex;align-items:center;gap:10px;margin-left:22px}
 .schip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:#f2f2f5;color:var(--t2);font:510 12px var(--sans)}.schip.off{background:transparent;box-shadow:inset 0 0 0 1px #e6e6ea;color:var(--t3)}
@@ -366,6 +366,30 @@ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
 .backl{font:510 12px var(--sans);color:var(--accent);padding:2px 6px 2px 0;margin-right:6px}.backl:hover{text-decoration:underline}
 .lang{display:inline-block;font:510 11px var(--sans);letter-spacing:.04em;color:var(--t3);background:#f1f1f4;border-radius:4px;padding:0 5px;margin-left:6px}
 abbr{text-decoration:none;border-bottom:1px dotted currentColor;cursor:help}
+.tgrid{display:flex;flex-direction:column;gap:4px;margin:24px 0}
+.trow2{display:grid;grid-template-columns:300px repeat(5,minmax(64px,1fr));gap:4px;align-items:center;border-radius:7px;padding:3px 6px;cursor:pointer}
+.trow2.thead{cursor:default;padding-bottom:2px}.trow2.thead .top{text-align:center;font:510 12px var(--sans);color:var(--t3)}
+.trow2:not(.thead):not(.in):hover{background:#f4f4f8}.trow2.on{background:var(--sel-list)}.trow2.in{cursor:default}
+.trow2:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tname{display:flex;align-items:center;gap:8px;font-weight:510;color:var(--t1);min-width:0}.tname input{accent-color:#5e6ad2;width:15px;height:15px;pointer-events:none}
+.rchip{font:510 11px var(--sans);color:#3d47b5;background:#ecedfb;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mcard{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhead .ct{display:flex;align-items:center;gap:8px}
+.mcard textarea{width:100%;border:0;box-shadow:0 0 0 1px var(--line);border-radius:8px;padding:10px 12px;font:13px/1.5 var(--sans);resize:none;overflow:auto;min-height:calc(4 * 1.5em + 20px)}
+.mcard textarea:focus{outline:0;box-shadow:0 0 0 1.5px var(--accent)}
+.mctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mctl select{height:30px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:0 8px;background:#fff}
+.merr{font-size:12px;color:var(--t2)}.merr code{font:11px ui-monospace,Menlo,monospace;background:#f4f4f6;padding:2px 5px;border-radius:4px;user-select:all}
+.mres{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;border-top:1px solid #f0f0f2;padding-top:12px}
+.mact{display:flex;align-items:center;gap:8px}.mact .res{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:510}
+.avmenu{position:absolute;right:12px;top:50px;background:#fff;color:var(--t1);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 12px 30px -10px rgba(0,0,0,.25);padding:6px;min-width:220px;z-index:30}
+.avmenu .avwho{font-size:12px;color:var(--t3);padding:6px 10px 8px;border-bottom:1px solid #f0f0f2;margin-bottom:4px}
+.avmenu button{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--t1)}.avmenu button:hover{background:var(--hover)}
+.bar .av{cursor:pointer;border:0;background:transparent}
+.notei .ph{font-size:13px;color:var(--t3)}
+.dsrc{display:flex;gap:6px;align-items:center;padding:12px 16px 16px;font:400 12px var(--sans);color:var(--t3)}
+.vmask.stacked{backdrop-filter:none;background:rgba(20,20,26,.18)}
+.nsent{display:flex;align-items:center;gap:10px}
+.nfoot{flex-wrap:wrap}.nmotif{flex-basis:100%;font-size:12px;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.nmotif.open{display:block;-webkit-line-clamp:unset;max-height:30vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -383,11 +407,9 @@ abbr{text-decoration:none;border-bottom:1px dotted currentColor;cursor:help}
   <span class="mark"><svg width="26" height="26"><use href="#thymos"/></svg></span>
   <span class="sp"></span>
   <span class="sep"></span><span class="name">Thymos</span><span class="sep"></span>
-  <button class="ib" title="Palette (⌘K)"><i class="ph ph-command"></i></button>
-  <button class="ib" title="Access requests"><i class="ph ph-bell"></i></button>
   <button class="ib" title="Reload" onclick="location.reload()"><i class="ph ph-arrow-clockwise"></i></button>
   <button class="ib" title="Theme"><i class="ph ph-moon"></i></button>
-  <span class="av" title="Thomas, foresight analyst">TH</span>
+  <button class="av" id="avbtn" title="Thomas, foresight analyst" aria-haspopup="menu">TH</button><div class="avmenu" id="avmenu" hidden role="menu"><div class="avwho">Thomas, foresight analyst</div><button role="menuitem" id="resetdemo"><i class="ph ph-arrow-counter-clockwise"></i>Reset demo</button></div>
 </header>
 <div class="frame">
   <nav class="side" id="side"></nav>
@@ -413,6 +435,7 @@ const st=id=>`<svg class="st"><use href="#st-${id}"/></svg>`;
 const chip=s=>`<span class="chip"><i style="background:${COL[s]}"></i>${CH[s].short}</span>`;
 const icon=n=>`<i class="ph ph-${n}"></i>`;
 const MV=T.model_version||'k4_v3_fixed';
+const SHORT={assemblee:'AN',senat:'Sén.',uk_commons:'Com.',us_congress:'Cong.',italia:'Cam.'};
 const LANG={assemblee:'FR',senat:'FR',italia:'IT',uk_commons:'EN',us_congress:'EN'};
 // sentence guard: no speaker names, no forms of address, no procedure
 const HONR="(?:Mr|Mrs|Ms|Mx|Dr|Sen|Senator|Rep|Representative|Chairman|Chairwoman|Chair|Speaker|President|Lady|Lord|Sir|Dame|hon|Hon|Gentleman|Gentlewoman|M|MM|Mme|Mmes|Monsieur|Madame|Messieurs|Mesdames|Président|Présidente|ministre|député|députée|sénateur|sénatrice|collègue|on|On|Onorevole|onorevole|ministro|ministra|sottosegretario|Presidente|signor|signora|senatore|senatrice|deputato|deputata)";
@@ -428,7 +451,7 @@ const S0={log:[
 d3:'prog',d4:'todo',d5:'todo',d6:'prog',d7:'hot'},programme:[],note:null,hyp:null,src:{}};
 let ST;try{ST=JSON.parse(localStorage.getItem('thymos-en-v1'))}catch(e){}
 if(!ST||!ST.status)ST=JSON.parse(JSON.stringify(S0));
-const save=()=>{try{localStorage.setItem('thymos-en-v1',JSON.stringify(ST))}catch(e){}};
+let NOSAVE=false;const save=()=>{if(NOSAVE)return;try{localStorage.setItem('thymos-en-v1',JSON.stringify(ST))}catch(e){}};
 const now=()=>{const d=new Date();return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function act(what,eff,k='go',d){ST.log.push({who:'Thomas',what,eff,t:now(),k,d});save();toast(what.charAt(0).toUpperCase()+what.slice(1)+(eff?' · '+eff:''))}
 function toast(m){const t=$('#toast');t.innerHTML=icon('check-circle')+esc(m);t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
@@ -441,8 +464,8 @@ const meter=(r)=>`<span class="meter">${[.2,.4,.6,.75,.9].map(t=>`<b class="${r>
 
 /* plain charts (no interval glyphs): bars from zero, values written, margin as grey text */
 const CLS=(v,ci)=>Math.abs(v)<=ci?'flat':v>0?'up':'down';const CCOL={up:'#5e6ad2',flat:'#c4c4c8',down:'#e5806f'};
-function hBars(rows,{W=420,lw=86,max,rh=26,unit=' per decade',chips=true,fmtv=v=>fr(v,2,true)}={}){max=max||Math.max(...rows.map(r=>Math.abs(r.v)))*1.05;
-  const neg=rows.some(r=>r.v<0),vw=chips?190:120,z=neg?lw+(W-lw-vw)*.32:lw,sc=(W-vw-z)/max,H=rows.length*rh+4;
+function hBars(rows,{W=420,lw=86,max,rh=26,unit=' per decade',chips=true,fmtv=v=>fr(v,2,true),vw:VW}={}){max=max||Math.max(...rows.map(r=>Math.abs(r.v)))*1.05;
+  const neg=rows.some(r=>r.v<0),vw=VW||(chips?190:120),z=neg?lw+(W-lw-vw)*.32:lw,sc=(W-vw-z)/max,H=rows.length*rh+4;
   let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><line x1="${z}" x2="${z}" y1="0" y2="${H}" stroke="#e6e6e8"/>`;
   rows.forEach((r,i)=>{const y=i*rh+4,c=r.cls||CLS(r.v,r.ci||0),w=Math.abs(r.v)*sc,x0=r.v>=0?z:z-w,xe=r.v>=0?z+w:z;
     g+=`<text class="lbl" x="0" y="${y+rh/2+1}">${esc(r.label)}</text><rect x="${x0.toFixed(1)}" y="${y+4}" width="${Math.max(w,1.5).toFixed(1)}" height="${rh-12}" rx="3" fill="${CCOL[c]}"/>
@@ -456,8 +479,8 @@ function oppBars({W=420,H=200,keys=['assemblee','senat','italia'],mini=false}={}
       g+=`<rect x="${x}" y="${y0-h}" width="${bw}" height="${h}" rx="3" fill="${c}"/>`;if(!mini)g+=`<text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" class="val">${fr(v,2)}</text><text x="${x+bw/2}" y="${y0+14}" text-anchor="middle" style="font-size:12px">${l}</text>`});
     if(!mini)g+=`<text x="${cx}" y="${y0+28}" text-anchor="middle" class="lbl">${CH[k].short}</text><text x="${cx}" y="16" text-anchor="middle" style="font:510 12px var(--sans);fill:${clear?'#3d47b5':'#929294'}">${clear?fr(eff.eff,2,true)+' point':'no effect'}</text>`});
   return g+'</svg>'}
-function scenBars({W=420,rh=28,lw=150,rows}={}){rows=rows||[[false,false,'No absolute majority'],[false,true,'A group moves to the opposition'],[true,false,'Majority restored']];
-  return hBars(rows.map(([mj,gp,l])=>{const [m,lo,hi]=scEffect(mj,gp),pc=v=>Math.abs(v/SB*100)<.5?'0%':fr(v/SB*100,0,true)+'%';return {label:l,v:m/SB*100,cls:Math.abs(m)<(hi-m)?'flat':m>0?'up':'down',txt:`${pc(m)} (between ${pc(lo)} and ${pc(hi)})`}}),{W,lw,rh,unit:'',chips:false,max:40})}
+function scenBars({W=420,rh=28,lw=150,rows,vw}={}){rows=rows||[[false,false,'No absolute majority'],[false,true,'A group moves to the opposition'],[true,false,'Majority restored']];
+  return hBars(rows.map(([mj,gp,l])=>{const [m,lo,hi]=scEffect(mj,gp),pc=v=>Math.abs(v/SB*100)<.5?'0%':fr(v/SB*100,0,true)+'%';return {label:l,v:m/SB*100,cls:Math.abs(m)<(hi-m)?'flat':m>0?'up':'down',txt:`${pc(m)} (between ${pc(lo)} and ${pc(hi)})`}}),{W,lw,rh,unit:'',chips:false,max:40,vw})}
 function miniOpp(){return oppBars({W:170,H:48,keys:['assemblee','italia'],mini:true})}
 
 function gapSteps({W=560,H=170,mini=false}={}){const S=T.juin2022.sem,pad=mini?16:44,x=i=>pad+i*(W-pad*2)/(S.length-1),mn=-0.3,mx=0.75,y=v=>H-22-(v-mn)/(mx-mn)*(H-34);
@@ -488,7 +511,7 @@ function drawer({title,ic='chart-line-up',metrics=[],sents=[],srcLabel,pick}){co
   <div class="srch">${icon('quotes')}Source sentences <span class="tag">${sents.length}</span></div>
   ${sents.length?sents.map((s,i)=>`<div class="src ${pick?'pick':''}" data-i="${i}"><div class="who"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s.ch]||'#999'}"></i><b>${CH[s.ch]?CH[s.ch].name:''}</b><span>${s.d?new Date(s.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}</span><span class="lang">${LANG[s.ch]||''}</span></div><q>“${esc(s.t)}”</q>
    <div class="foot">${icon('fire')}<span class="abar"><i style="width:${Math.min(100,s.g/12*100)}%"></i></span><span>${fr(s.g,1)}% anger words</span><span style="margin-left:auto" class="vchip">${icon('cpu')}${MV.split(' ')[0].replace('_v3_fixed','')}</span></div>${pick?`<div class="foot"><span class="btn sm">${icon('link')}Attach to the figure</span></div>`:''}</div>`).join(''):'<div class="src"><q>No substantive sentence without a name in this cell.</q></div>'}
-  <div style="padding:12px 16px 16px" class="mono">${esc(srcLabel||'')}</div>`;
+  <div class="dsrc">${icon('database')}Source: contest corpus, substantive speeches, model k4</div>`;
   if(pick)d.querySelectorAll('.src.pick').forEach(e=>e.onclick=()=>pick(sents[+e.dataset.i]))}
 function closeDrawer(){$('#drawer').hidden=true}
 
@@ -528,7 +551,7 @@ function rTick(t){if(!RS.play||!$('#rrange'))return;const dt=(t-RS.last)/1000;RS
 function rWin(){const e=Math.floor(RS.cur);return [e-11,e]}
 function rPaint(f){const i=Math.floor(RS.cur);$('#rmonth').textContent=mLabel(i);
   document.querySelectorAll('.hemi').forEach(h=>{const s=h.dataset.s,cv=h.querySelector('canvas');drawHemi(cv,s,i,f);const e=RP.ch[s][i];
-    h.querySelector('.mv').textContent=e?fr(e[0],3):'–';h.querySelector('.ma').textContent=e?fr(e[1],3):'–';h.querySelector('.nn').textContent=e?nfmt(e[2])+' speeches':'no data';
+    h.querySelector('.mv').textContent=e?fr(e[0],3):'–';h.querySelector('.ma').textContent=e?fr(e[1],3):'–';h.querySelector('.nn').textContent=e?nfmt(e[2])+' sp.':'no data';
     h.querySelector('.cur').setAttribute('x1',(RS.cur/(MN-1)*200).toFixed(1));h.querySelector('.cur').setAttribute('x2',(RS.cur/(MN-1)*200).toFixed(1));
     const on=RS.sel.has(s);h.style.boxShadow=on?'0 0 0 1.5px #5e6ad2':'';h.querySelector('.ph-check-circle').style.visibility=on?'visible':'hidden'});
   const [a,b]=rWin();$('#rwhat').textContent=`Period: ${mLabel(Math.max(0,a))} to ${mLabel(b)} · ${RS.sel.size} chamber${RS.sel.size>1?'s':''}: ${[...RS.sel].map(s=>CH[s].short).join(', ')||'none'}`}
@@ -564,9 +587,11 @@ function confirmThen(sp,fn){// sp: {verb, intent:'primary'|'success'|'warning', 
   const prevFocus=document.activeElement;document.body.appendChild(w);requestAnimationFrame(()=>{w.classList.add('on');const f=w.querySelector('[data-ok]:not([disabled])')||w.querySelector('input,[data-x]');if(f)f.focus()});
   w.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const fs=[...w.querySelectorAll('button:not([disabled]),input,select,textarea')];if(!fs.length)return;const i=fs.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();fs.at(-1).focus()}else if(!e.shiftKey&&i===fs.length-1){e.preventDefault();fs[0].focus()}});
   const close=()=>{w.classList.remove('on');setTimeout(()=>{w.remove();if(prevFocus&&prevFocus.focus&&document.body.contains(prevFocus))prevFocus.focus()},160);document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape'&&!w.dataset.busy)close()};
-  document.addEventListener('keydown',esc_);w.onclick=e=>{if(e.target===w&&!w.dataset.busy)close()};w.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+  document.addEventListener('keydown',esc_);const t0=Date.now();w.onclick=e=>{if(e.target===w&&!w.dataset.busy&&Date.now()-t0>300)close()};if(document.querySelector('.nmask'))w.classList.add('stacked');w.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
   const ok=w.querySelector('[data-ok]');w.querySelectorAll('input[name=vr]').forEach(r=>r.onchange=()=>ok.disabled=false);
-  ok.onclick=()=>{const reason=(w.querySelector('input[name=vr]:checked')||{}).value,note=(w.querySelector('.vnote')||{}).value||'';w.dataset.busy='1';fn(reason,note);save();
+  ok.onclick=()=>{const reason=(w.querySelector('input[name=vr]:checked')||{}).value,note=((w.querySelector('.vnote')||{}).value||'').trim();w.dataset.busy='1';const before=JSON.stringify(ST.done||{}),nlog=ST.log.length;fn(reason,note);
+    if(note){ST.log.slice(nlog).forEach(e=>e.eff=(e.eff?e.eff+' · ':'')+'note: '+note);const b=JSON.parse(before);Object.keys(ST.done||{}).forEach(k=>{if(ST.done[k]!==b[k])(ST.notes=ST.notes||{})[k]=note});const r=document.getElementById('res');if(r)r.title='Note: '+note;if(curPath().path==='0'&&!document.querySelector('.nmask'))home()}save();
+
     const steps=sp.steps||['Check sources','Write to the ontology','Notify the head of CAPS','Log the action'];
     w.querySelector('.vbox').innerHTML=`<div class="orbwrap"><canvas class="orb" width="320" height="320"></canvas><ol class="osteps">${steps.map(t=>`<li><span class="ock"></span>${esc(t)}</li>`).join('')}</ol></div><div class="vsub" style="text-align:center;padding:0 0 22px">${esc(sp.verb)}…</div>`;
     const stop=orb(w.querySelector('canvas.orb'));const li=w.querySelectorAll('.osteps li');let k=0;li[0].classList.add('cur');
@@ -618,7 +643,7 @@ function pctStrip(label,v,p,col){const W=420;return `<div style="margin-bottom:1
   <rect x="0" y="6" width="${W}" height="10" rx="5" fill="url(#pg${label})"/>${[.25,.5,.75].map(q=>`<line x1="${q*W}" x2="${q*W}" y1="4" y2="18" stroke="#fff" stroke-width="2"/>`).join('')}
   <circle cx="${Math.max(7,Math.min(W-7,p*W))}" cy="11" r="6.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="0" y="26" style="font-size:12px">0</text><text x="${W/2}" y="26" text-anchor="middle" style="font-size:12px">median</text><text x="${W}" y="26" text-anchor="end" style="font-size:12px">100</text></svg></div>`}
 function screen8(){const r=S8.res;
-  $('#view').innerHTML=head({crumb:icon('text-aa')+'Paste a text',title:'What is the tone of this text?',lede:'Paste a speech or an extract (an embassy report, a sitting). The text is placed on the distribution of its chamber.'})+
+  $('#view').innerHTML=`<div class="crumbrow">${crumbHTML([['Paste a text']])}</div>`+head({crumb:icon('text-aa')+'Tools',title:'What is the tone of this text?',lede:'Paste a speech or an extract (an embassy report, a sitting). The text is placed on the distribution of its chamber.'})+
   `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start">
    <div class="card"><div class="ct">${icon('clipboard-text')}Text</div>
     <textarea id="t8" rows="9" style="width:100%;margin-top:10px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:10px 12px;font:14px/1.55 var(--sans);color:var(--t1);resize:vertical">${esc(S8.text)}</textarea>
@@ -653,7 +678,7 @@ function screen7(){const C4=['assemblee','senat','uk_commons','us_congress'],W=6
     g+=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" class="lbl">${CH[s].short}</text>`});g+='</svg>';
 
   const sp=T.model.speech,vers=T.model.versions,promoted=(ST.objects||[]).some(o=>o.type==='Version promotion');
-  $('#view').innerHTML=head({crumb:icon('gauge')+'Model',title:'Can we trust the score?',lede:'Agreement (correlation r) between the shipped score k4 and an independent model k3 on raw text, per chamber. Grey bar: agreement with the k5 model committee.'})+
+  $('#view').innerHTML=`<div class="crumbrow">${crumbHTML([['Model']])}</div>`+head({crumb:icon('gauge')+'Tools',title:'Can we trust the score?',lede:'Agreement (correlation r) between the shipped score k4 and an independent model k3 on raw text, per chamber. Grey bar: agreement with the k5 model committee.'})+
   `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start">
     <div class="card"><div class="ct">Agreement per chamber and dimension</div><div class="cs">Arousal diverges in the Commons and the Congress, so the score is less reliable there.</div>${g}
      <div class="legend"><span><i style="background:#5e6ad2"></i>k4 vs k3</span><span><i style="background:#ececf3"></i>k4 vs k5 committee</span><span><i style="background:#e15b5c"></i>below the 0.50 threshold (dashed line)</span></div></div>
@@ -684,7 +709,7 @@ function page({q,data,src,answer,action,result,crumbs}){
    <div class="band"><div>${BL('Action')}</div><div class="arow">${action}<span class="res" id="res">${result||''}</span></div></div>`}
 const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function done(key,txt){(ST.done=ST.done||{})[key]=txt;save()}
-const resLine=key=>ST.done&&ST.done[key]?`${icon('check-circle')}${esc(ST.done[key])}`:'';
+const resLine=key=>ST.done&&ST.done[key]?`<span title="${esc(ST.notes&&ST.notes[key]?'Note: '+ST.notes[key]:'')}">${icon('check-circle')}${esc(ST.done[key])}${ST.notes&&ST.notes[key]?` <span class="notei">${icon('note')}</span>`:''}</span>`:'';
 function moreMenu(items){return `<div class="more"><button class="btn ghost" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden" title="More actions">${icon('dots-three')}</button><div class="menu" hidden>${items.map((it,i)=>`<button data-mi="${i}">${icon(it[0])}${it[1]}</button>`).join('')}</div></div>`}
 function bindMore(items){document.querySelectorAll('.menu [data-mi]').forEach(b=>b.onclick=()=>{b.parentElement.hidden=true;items[+b.dataset.mi][2]()})}
 
@@ -708,7 +733,7 @@ const DQ=[
   do:()=>{if(!ST.programme.includes('Digital'))ST.programme.push('Digital');createObj('Programme entry','Digital · 4 chambers rising (attention)','added to the semester programme','d4');
     noteItems().push({id:'progdigital',title:'Added to the semester programme: Digital',from:'Themes',figs:[{id:'pgdigital',txt:'Digital: rising in 4 chambers (attention)',key:'ex_theme|us_congress|digital'}]});return `“Digital” added to the programme by Thomas at ${hhmm()}`}},
  {id:'d5',q:'How much anger should we expect in the Assemblée nationale in 2027?',verb:'Keep the hypothesis',ic:'check-circle',ok:true,ans:()=>`No absolute majority: ${fr(SCA.pct[1],0,true)}% (between ${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%)`,
-  mini:()=>scenBars({W:170,rh:16,lw:0,rows:[[false,false,''],[true,false,'']]}).replace(/<text[^>]*>[^<]*<\/text>/g,''),det:()=>{go('5')},ecart:true,
+  mini:()=>scenMini(),det:()=>{go('5')},ecart:true,
   do:()=>{const [m,lo,hi,n]=scEffect(false,false);ST.hyp='No absolute majority';noteItems().push({id:'hypA',title:'2027 hypothesis kept: no absolute majority',figs:[{id:'hA',txt:`${fr(m,2,true)} point (between ${fr(lo,2,true)} and ${fr(hi,2,true)}) in the Assemblée nationale, ${n}`,key:'ex_sem|assemblee|2023S1'}]});
     createObj('2027 hypothesis','No absolute majority · '+fr(m,2,true)+' pt (between '+fr(lo,2,true)+' and '+fr(hi,2,true)+')','added to the 2027 exercise and to the note','d5','ok');return `Hypothesis kept by Thomas at ${hhmm()}`}},
  {id:'d6',q:'Can the December note go out?',verb:'Validate and send',ic:'paper-plane-tilt',ok:true,ans:()=>{const c=noteCoverage();return c.ok<c.all?`Not yet: ${c.all-c.ok} finding${c.all-c.ok>1?'s':''} out of ${c.all} without sources`:`Yes: all ${c.all} findings have their sources`},
@@ -717,7 +742,8 @@ const DQ=[
   do:()=>{const c=noteCoverage(),it=noteItems();ST.note.status='sent';ST.note.motif='validated from Home';ST.status.d6='done';createObj('Note sent',`${it.length} findings, all sourced · approved by the head of CAPS`,'minister\'s office notified','d6','ok');return `Sent to the minister's office by Thomas at ${hhmm()}`}}];
 function miniLines(){const W=170,H=48,x=y=>2+(y-1994)/(2024-1994)*(W-4),y=v=>H-3-(v-1.65)/(3.0-1.65)*(H-6);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${RORD.map(s=>{const on=s==='us_congress'||s==='italia';return `<path d="${T.yearly.data[s].filter(r=>r[0]>=1994).map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${on?COL[s]:'#d6d6da'}" stroke-width="${on?1.6:1}"/>`}).join('')}</svg>`}
-function miniHeat(t){const H=T.horizon.data.filter(h=>h.w==='toute la période'&&h.theme===t);return `<svg width="170" height="48" viewBox="0 0 170 48">${RORD.map((s,k)=>{const h=H.find(q=>q.s===s),a=h?Math.min(1,Math.abs(h.att)/1.2):0;return `<rect x="${k*34}" y="6" width="31" height="28" rx="3" fill="${h&&h.att>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`}" ${h&&h.att_q<.1?'stroke="#111312" stroke-width="1.2"':''}/><text x="${k*34+15.5}" y="45" text-anchor="middle" style="font-size:12px">${CH[s].short.slice(0,4)}</text>`}).join('')}</svg>`}
+function scenMini(){const rows=[[false,false,'No maj.'],[false,true,'+ group*'],[true,false,'Maj.']];return `<svg width="170" height="52" viewBox="0 0 170 52">${rows.map(([a,b,l],i)=>{const v=scEffect(a,b)[0]/SB*100,w=Math.max(1.5,Math.abs(v)/40*96);return `<text x="0" y="${i*17+12}" style="font-size:11px">${l}</text><rect x="58" y="${i*17+3}" width="${w}" height="10" rx="2" fill="${i===1?'#b3b8ec':'#5e6ad2'}"/><text x="${62+w}" y="${i*17+12}" style="font-size:11px">${Math.abs(v)<.5?'0':fr(v,0,true)}%</text>`}).join('')}</svg>`}
+function miniHeat(t){const H=T.horizon.data.filter(h=>h.w==='toute la période'&&h.theme===t);return `<svg width="170" height="48" viewBox="0 0 170 48">${RORD.map((s,k)=>{const h=H.find(q=>q.s===s),a=h?Math.min(1,Math.abs(h.att)/1.2):0;return `<rect x="${k*34}" y="6" width="31" height="28" rx="3" fill="${h&&h.att>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`}" ${h&&h.att_q<.1?'stroke="#111312" stroke-width="1.2"':''}/><text x="${k*34+15.5}" y="46" text-anchor="middle" style="font-size:11px"><title>${CH[s].name}</title>${SHORT[s]}</text>`}).join('')}</svg>`}
 const DSPEC={
  d1:()=>({verb:'Flag for the next early-warning exercise',icon:'bell-ringing',obj:'Signal: rising anger, U.S. Congress and Camera dei deputati, 2008-2019',figs:[['U.S. Congress, per decade',pm(TR.us_congress.w.slope,TR.us_congress.w.ci)],['Camera dei deputati, per decade',pm(TR.italia.w.slope,TR.italia.w.ci)]],src:`${nfmt(TR.us_congress.w.n+TR.italia.w.n)} rows, same theme and length · eda-v2/trends.json · model k4`,effects:['Added to the S1 2027 exercise','Head of CAPS notified','Logged','Finding added to the note (2 figures)'],note:true}),
  d3:()=>({verb:'Add the finding to the note',icon:'file-plus',obj:'Finding: '+OPP_TITLE,figs:[['Assemblée nationale',pm(OPP.assemblee.eff,OPP.assemblee.ic)+' pt'],['Camera dei deputati',pm(OPP.italia.eff,OPP.italia.ic)+' pt']],src:`${nfmt(OPP.assemblee.n)} speeches labelled by group · eda-v2/partis/results.json`,effects:['Finding added to the December note','Logged','Source sentences to attach: 2'],note:true}),
@@ -732,15 +758,15 @@ function decide(k,ecartReason){const d=DQ[k],snap=JSON.stringify(ST);let res;
   if(ecartReason){createObj('Decision set aside',`${d.verb} · reason: ${ecartReason}`,'removed from the queue',d.id,'wa');res=`Set aside by Thomas at ${hhmm()} · reason: ${ecartReason}`;
     noteItems();}else res=d.do();
   ST.status[d.id]=ecartReason?'cancel':'done';(ST.done=ST.done||{})[d.id]=res;save();UNDO={id:d.id,snap,t:Date.now()};home();side('0');setTimeout(()=>{if(UNDO&&Date.now()-UNDO.t>=9900){UNDO=null;if((location.hash||'#/0').match(/#\/0|^$/))home()}},10000)}
-function undo(){if(!UNDO)return;ST=JSON.parse(UNDO.snap);save();UNDO=null;toast('Decision undone');home();side('0')}
+function undo(){if(!UNDO)return;ST=JSON.parse(UNDO.snap);save();UNDO=null;toast('Decision undone');if(document.querySelector('.nmask'))noteDrawer();if(curPath().path==='0')home();side(curPath().path.split('/')[0])}
 const DBTN={d1:['bell-ringing','Flag'],d3:['file-plus','Add to the note'],d2:['file-plus','Add to the note'],d4:['calendar-plus','Add to programme'],d5:['check-circle','Keep'],d6:['paper-plane-tilt','Send']};
 function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),nd=open.length;
-  let hidden=false;try{hidden=localStorage.getItem('thymos-hero-x')==='1'}catch(e){}
+  const hidden=false;
   const cards=[{q:'Outside the United States?',r:'a/courbes',a:`Yes, in the Camera (${fr(TR.italia.w.slope,2,true)} per decade). Stronger in the Congress.`,c:()=>hBars(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,ci:TR[s].w.ci})),{W:320,lw:72,rh:18,unit:'',chips:false})},
    {q:'Why?',r:'p/regime',a:`The balance of power: a ${fr(T.juin2022.did,2,true)} point gap since June 2022`,c:()=>gapSteps({W:320,H:92,mini:true})},
-   {q:'And in 2027?',r:'5',a:`No absolute majority: ${fr(SCA.pct[1],0,true)}% (between ${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%)`,c:()=>scenBars({W:320,lw:110,rh:24,rows:[[false,false,'No majority'],[false,true,'Plus a group'],[true,false,'Majority back']]}).replace(/ \(between[^)]*\)/g,'')}];
+   {q:'And in 2027?',r:'5',a:`No absolute majority: ${fr(SCA.pct[1],0,true)}% (between ${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%). “Plus a group”: two measured effects added; their combination is not tested.`,c:()=>scenBars({W:320,lw:110,rh:24,rows:[[false,false,'No majority'],[false,true,'Plus a group'],[true,false,'Majority back']]}).replace(/ \(between[^)]*\)/g,'')}];
   const card=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
-    if(dn)return `<div class="dcard dn">${st(s)}<div class="dq">${esc(d.q)}</div><div class="dres">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Decided')}</div><div class="dact">${UNDO&&UNDO.id===d.id?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Undo</button>`:''}<button class="btn ghost sm" data-det="${k}">Detail ${icon('caret-right')}</button></div></div>`;
+    if(dn)return `<div class="dcard dn">${st(s)}<div class="dq">${esc(d.q)}</div><div class="dres" title="${esc(ST.notes&&ST.notes[d.id]?'Note: '+ST.notes[d.id]:'')}">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Decided')}${ST.notes&&ST.notes[d.id]?` <span class="notei">${icon('note')}</span>`:''}</div><div class="dact">${UNDO&&UNDO.id===d.id?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Undo</button>`:''}<button class="btn ghost sm" data-det="${k}">Detail ${icon('caret-right')}</button></div></div>`;
     const bl=d.blocked&&d.blocked();
     return `<div class="dcard">${st(s)}<div style="min-width:0"><div class="bl" style="padding:0 0 3px">Question</div><div class="dq">${esc(d.q)}</div><div class="bl" style="padding:8px 0 3px">Answer</div><div class="da">${d.ans()}</div></div>
      <div><div class="bl" style="padding:0 0 4px">Data</div>${d.mini()}</div>
@@ -751,11 +777,10 @@ function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.
   $('#view').innerHTML=`<div class="home3"><div class="qrow"><h1 class="wtitle" style="margin:0">Welcome back, Thomas</h1><button class="pill" onclick="openNote()">${icon('file-text')}Note (${noteItems().length})</button></div>
     ${hidden?'':`<div class="whero" style="margin-top:18px;background-image:linear-gradient(90deg,rgba(14,16,30,.86) 0%,rgba(14,16,30,.55) 45%,rgba(14,16,30,.08) 100%),url(img/hemicycle.jpg)">
       <div><div class="whh">${nd} decision${nd>1?'s':''} to take for <abbr title="Centre for Analysis, Forecasting and Strategy, French Ministry for Europe and Foreign Affairs">CAPS</abbr></div><div class="whs">Before the early-warning exercise on Friday 4 December</div></div>
-      ${first?`<button class="wpill" id="hgo">Start</button>`:''}<button class="wx" id="hx" title="Hide">${icon('x')}</button>
+      ${first?`<button class="wpill" id="hgo">Start</button>`:''}
       <span class="wcred">Photo: Richard Ying and Tangui Morlier, CC BY-SA 3.0, Wikimedia Commons</span></div>`}
     <div class="cards3" style="padding:0;margin-top:18px">${cards.map(c=>`<a class="qcard" href="#/${c.r}" data-nav="${c.r}" style="gap:6px;padding:12px 14px"><div class="cq" style="font-size:14px;margin:0">${c.q}</div>${c.c()}<div class="ca">${c.a}</div></a>`).join('')}</div>
-    ${replayTeaser()}<div class="qh" style="margin-top:22px">Decisions to take <span class="tag">${nd}</span></div>${DQ.map(card).join('')}<div style="height:90px"></div></div>
-   <form class="ask" id="ask"><span class="askic">${icon('clipboard-text')}</span><input placeholder="Paste a speech to measure its tone" id="askin"><button class="btn primary sm askm">${icon('waveform')}Measure</button></form>`;
+    ${measureCard()}${replayTeaser()}<div class="qh" style="margin-top:22px">Decisions to take <span class="tag">${nd}</span></div>${DQ.map(card).join('')}<div style="height:40px"></div></div>`;
   document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>askDecide(+b.dataset.do));
   document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value){const v=e.value;e.value='';askDecide(+e.dataset.ec,v)}});
   document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>DQ[+b.dataset.det].det());
@@ -763,7 +788,33 @@ function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.
   if($('#hx'))$('#hx').onclick=()=>{try{localStorage.setItem('thymos-hero-x','1')}catch(e){}home()};
   if($('#hgo'))$('#hgo').onclick=()=>{const c=document.querySelector('.dcard:not(.dn)');if(c){const v=$('#view');v.scrollTo({top:c.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop-v.clientHeight/2+c.offsetHeight/2,behavior:'smooth'});
 c.classList.add('flash')}};
-  $('#ask').onsubmit=e=>{e.preventDefault();const t=$('#askin').value.trim();if(!t)return;S8.text=t;S8.res=null;go('8');score8()}}
+  bindMeasure()}
+/* ---- Home: measure a speech (same scorer as « Paste a text ») ---- */
+const HM={text:'',ch:'assemblee',res:null,busy:false,err:false,done:''};
+function addEvidence(r,after){confirmThen({verb:'Add as evidence to the note',icon:'file-plus',obj:'Evidence: pasted text, '+CH[r.chamber].name,figs:[['Valence',fr(r.valence,3)],['Arousal',fr(r.arousal,3)+' ('+pctTxt(r.pct_arousal)+')']],src:'Measured by our models (k3), no generative AI',effects:['Evidence added to the note with its scores','Logged'],note:true},()=>{const id='p'+Date.now();noteItems().push({id,title:'Evidence: pasted text ('+CH[r.chamber].name+')',from:'Pasted text',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
+    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Note evidence',`pasted text, ${CH[r.chamber].short}, k3`,'added to the note with its scores',null);if(after)after('Added as evidence to the note by Thomas at '+hhmm())})}
+function setAsideText(after){reasonForm({title:'Set the text aside',opts:['Out of scope','Text too short','Language not covered','Duplicate'],ok:m=>{createObj('Text set aside','reason: '+m,'not added to the note',null,'wa');if(after)after('Set aside by Thomas at '+hhmm()+' · reason: '+m)}})}
+const SRVCMD='/Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I /Users/magloireguillet/code/scratch/thymos-v2/score_server.py';
+function measureCard(){const r=HM.res;
+  return `<section class="mcard" id="mcard"><div class="mhead"><span class="ct" style="font-size:14px">${icon('waveform')}Measure a speech</span><span class="vchip">${icon('cpu')}Measured by our models (k3), no generative AI</span></div>
+   <textarea id="mtext" rows="4" placeholder="Paste a speech or an excerpt" aria-label="Speech to measure">${esc(HM.text)}</textarea>
+   <div class="mctl"><label class="clab" for="mch">Chamber</label><select id="mch">${['assemblee','senat','uk_commons','us_congress'].map(s=>`<option value="${s}" ${HM.ch===s?'selected':''}>${CH[s].name}</option>`).join('')}</select>
+    <button class="btn primary" id="mgo" ${HM.busy?'disabled':''}>${icon('waveform')}${HM.busy?'Measuring…':'Measure'}</button>
+    ${HM.err?`<span class="merr">The scoring service is not running. Start it with: <code>${SRVCMD}</code></span>`:''}</div>
+   ${r?`<div class="mres"><div class="mgauges">${pctStrip('Valence',r.valence,r.pct_valence,'#5e6ad2')}${pctStrip('Arousal',r.arousal,r.pct_arousal,'#e5484d')}</div>
+     <div><div class="cs" style="margin:0 0 6px">Anger per sentence (chamber percentile of arousal × (1 − valence))</div><div class="sent8">${r.sentences.map(s=>`<div class="s8"><span class="bar8" style="background:rgba(229,72,77,${(.12+.88*s.anger).toFixed(2)})"></span><span class="tx">${hl(s.text,r)}</span><span class="pc">${Math.round(s.anger*100)}</span></div>`).join('')}</div>
+     <div class="cs" style="margin:10px 0 6px">Words that weigh on arousal (red pushes up, grey pushes down)</div><div style="display:flex;flex-wrap:wrap;gap:6px">${r.top_words.arousal.slice(0,10).map(w=>`<span class="chip" style="${w.weight>0?'background:#fdecec;box-shadow:inset 0 0 0 1px #f6c9ca;color:#a8262b':''}">${esc(w.term)}<b style="font-weight:510">${w.weight>0?'+':MINUS}${fr(Math.abs(w.weight)*100,1)}</b></span>`).join('')}</div></div></div>
+    <div class="mact">${HM.done?`<span class="res">${icon('check-circle')}${esc(HM.done)}</span>`:`<button class="btn primary" id="mev">${icon('file-plus')}Add as evidence to the note</button><button class="btn warning" id="mset">${icon('archive')}Set aside</button>`}</div>`:''}</section>`}
+function bindMeasure(){const ta=$('#mtext');if(!ta)return;const grow=()=>{ta.style.height='auto';const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;ta.style.height=Math.min(ta.scrollHeight,lh*10+20)+'px'};grow();
+  ta.oninput=()=>{HM.text=ta.value;grow()};$('#mch').onchange=e=>{HM.ch=e.target.value;if(HM.res)measure()};
+  $('#mgo').onclick=measure;
+  const after=t=>{HM.done=t;repaintMeasure()};
+  if($('#mev'))$('#mev').onclick=()=>addEvidence(HM.res,after);if($('#mset'))$('#mset').onclick=()=>setAsideText(after)}
+function repaintMeasure(){const c=$('#mcard');if(!c)return;c.outerHTML=measureCard();bindMeasure()}
+async function measure(){HM.text=$('#mtext').value.trim();if(!HM.text)return;HM.busy=true;HM.err=false;HM.done='';repaintMeasure();
+  try{const q=await fetch('http://127.0.0.1:8777/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:HM.text,chamber:HM.ch})});if(!q.ok)throw 0;HM.res=await q.json()}catch(e){HM.err=true;HM.res=null}
+  HM.busy=false;repaintMeasure()}
+
 /* ---- Flag for early warning: five chambers on one scale, or the replay ---- */
 const A={mode:'courbes',sel:new Set(['us_congress','italia'])};
 function bigLines(){const W=1060,H=500,x=y=>48+(y-1988)/(2026-1988)*(W-150),y=v=>H-28-(v-1.6)/(3.0-1.6)*(H-44);
@@ -785,8 +836,8 @@ function ailleurs(){const sel=[...A.sel],rj=A.mode==='rejouer';
    data:chips+(rj?rBody():bigLines()),
    src:rj?'One dot is one speech of the month, never a member · test.parquet, k4_v3_fixed scores · Camera: contest lexicon (no k4)':`${nfmt(RORD.reduce((a,s)=>a+TR[s].w.n,0))} substantive rows, 2008-2019 for the slope, same theme and length · eda-v2/trends.json · model k4`,
    answer:`Yes, in the Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)} point per decade) and more strongly in the U.S. Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}). Not in the Commons (${pm(TR.uk_commons.w.slope,TR.uk_commons.w.ci)}) and not in France.`,
-   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Mark this period</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Flag for early warning (${sel.map(s=>CH[s].short).join(', ')||'none'})</button>`+moreMenu([['archive','Set aside',()=>setAsideTrend(sel)]]),
-   result:resLine(rj?'r':'a')});
+   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Mark this period</button>`:(['done','cancel'].includes(ST.status.d1)?`<button class="btn primary" id="aa" disabled>${icon('bell-ringing')}${ST.status.d1==='cancel'?'Already set aside':'Already flagged'}</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Flag for early warning (${sel.map(s=>CH[s].short).join(', ')||'none'})</button>`)+moreMenu([['archive','Set aside',()=>setAsideTrend(sel)]]),
+   result:resLine(rj?'r':'a')||(!rj?resLine('d1'):'')});
   document.querySelectorAll('#amode button').forEach(b=>b.onclick=()=>{RS.play=false;go('a/'+b.dataset.m)});
   document.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;A.sel.has(s)?A.sel.delete(s):A.sel.add(s);go('a/courbes/'+[...A.sel].join(','),{replace:true})});
   if(rj){rBind();$('#rmark').onclick=markPeriod;return}
@@ -799,13 +850,14 @@ function markPeriod(){confirmThen({verb:'Mark this period',icon:'bookmark-simple
 function rBody(){return `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px" id="hemis">${RORD.map(s=>`<div class="card hemi" data-s="${s}" style="padding:10px 10px 8px;cursor:pointer">
      <div class="ct" style="font-size:13px"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s]}"></i>${CH[s].short}<span class="ph ph-check-circle" style="margin-left:auto;color:var(--accent);font-size:14px;visibility:hidden"></span></div>
      <canvas width="440" height="250" style="width:100%;aspect-ratio:220/125;display:block;margin-top:4px"></canvas>
-     <div style="display:flex;gap:10px;margin:4px 0 2px;font-size:12px;color:var(--t3);white-space:nowrap"><span>V <b class="mv" style="color:#5e6ad2;font-weight:510">–</b></span><span>A <b class="ma" style="color:#e5484d;font-weight:510">–</b></span><span class="nn" style="margin-left:auto"></span></div>${rSpark(s)}</div>`).join('')}</div>
+     <div style="display:flex;gap:8px;margin:4px 2px 2px;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden"><span>V <b class="mv" style="color:#5e6ad2;font-weight:510">–</b></span><span>A <b class="ma" style="color:#e5484d;font-weight:510">–</b></span><span class="nn" style="margin-left:auto"></span></div>${rSpark(s)}</div>`).join('')}</div>
    <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn sm" id="rplay" style="width:76px;justify-content:center">${icon('play')}Play</button>
      <div class="seg" id="rspeed">${[1,4,16].map(x=>`<button aria-pressed="${RS.speed===x}" data-x="${x}">×${x}</button>`).join('')}</div><b id="rmonth" style="font:510 14px var(--sans);min-width:90px"></b>
      <div class="legend" style="margin-left:auto"><span style="display:inline-flex;align-items:center;gap:6px">valence <span style="width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e5484d,#c8c8cc,#5e6ad2)"></span></span><span>size: arousal</span></div></div>
-   <div style="position:relative;margin-top:8px;height:58px"><input type="range" id="rrange" min="0" max="${MN-1}" value="${Math.floor(RS.cur)}" style="width:100%;accent-color:#5e6ad2;margin:0" aria-label="Month">
+   <div style="position:relative;margin-top:8px;height:74px">
+<input type="range" id="rrange" min="0" max="${MN-1}" value="${Math.floor(RS.cur)}" style="width:100%;accent-color:#5e6ad2;margin:0" aria-label="Month">
      <div style="position:absolute;left:0;right:0;top:20px;font-size:11px;color:var(--t3)">${[1990,1995,2000,2005,2010,2015,2020,2025].map(y=>`<span style="position:absolute;left:${(y-1988)*12/(MN-1)*100}%;transform:translateX(-50%);color:var(--t4)">${y}</span>`).join('')}
-     ${EVTS.map(([i,l],k)=>`<span style="position:absolute;left:${i/(MN-1)*100}%;top:${k%2?32:16}px;white-space:nowrap;border-left:1px solid #c9c9cc;padding-left:4px;line-height:14px;${k===2?'transform:translateX(-100%);border-left:0;border-right:1px solid #c9c9cc;padding:0 4px 0 0':''}">${l}</span>`).join('')}</div></div>
+     ${EVTS.map(([i,l],k)=>`<span style="position:absolute;left:${i/(MN-1)*100}%;top:${[16,32,16,48][k]}px;white-space:nowrap;border-left:1px solid #c9c9cc;padding-left:4px;line-height:14px;${k>=2?'transform:translateX(-100%);border-left:0;border-right:1px solid #c9c9cc;padding:0 4px 0 0':''}">${l}</span>`).join('')}</div></div>
    <div class="srcl" id="rwhat" style="margin-top:0"></div>`}
 function rBind(){document.querySelectorAll('.hemi').forEach(h=>h.onclick=()=>{const s=h.dataset.s;RS.sel.has(s)?RS.sel.delete(s):RS.sel.add(s);rPaint(0)});
   $('#rplay').onclick=()=>{RS.play=!RS.play;$('#rplay').innerHTML=RS.play?icon('pause')+'Pause':icon('play')+'Play';RS.last=performance.now();if(RS.play)requestAnimationFrame(rTick)};
@@ -836,34 +888,49 @@ function pourquoi(){const J=T.juin2022,g=PQ.mode==='groupes';let data,src,answer
     $('#hplay').onclick=()=>{if(CT.hplay){clearInterval(CT.hplay);CT.hplay=null}else CT.hplay=setInterval(()=>{if(!$('#hyr')){clearInterval(CT.hplay);CT.hplay=null;return}const i=(years.indexOf(CT.hyear[CT.hch])+1)%years.length;CT.hyear[CT.hch]=years[i];history.replaceState(null,'',`#/p/groupes/${CT.hch}/${years[i]}`);pourquoi()},1100);pourquoi()};
     document.querySelectorAll('.seat').forEach(e=>e.onclick=()=>openD('grp:'+e.dataset.g))}}
 
-/* ---- Add to the programme: heatmap only, one action per row ---- */
-function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W),F=T.horizon.flags,m=CT.meas;
-  const up=t=>(F[W+'|'+t]||{})[m==='anger'?'anger_up':'att_up']||[];const ths=Object.keys(TH).sort((a,b)=>up(b).length-up(a).length||a.localeCompare(b));
-  const cellHTML=(t,s)=>{const h=H.find(q=>q.theme===t&&q.s===s);if(!h)return `<span class="hc" style="background:#fafafa;color:var(--t4)">–</span>`;const v=m==='anger'?h.anger:h.att,q=m==='anger'?h.anger_q:h.att_q,a=Math.min(1,Math.abs(v)/(m==='anger'?0.6:1.2));
-    return `<span class="hc hit" data-t="${t}" data-s="${s}" style="background:${v>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`};color:${a>.6&&v>0?'#fff':'var(--t1)'};${q<.1?'box-shadow:inset 0 0 0 1.5px #111312;font-weight:510':''}">${fr(v,2,true)}</span>`};
+/* ---- Add to the programme: selectable rows, one action ---- */
+function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W),m=CT.meas;
+  const val=h=>m==='anger'?[h.anger,h.anger_ci]:[h.att,h.att_ci];
+  const qv=h=>m==='anger'?h.anger_q:h.att_q;
+  const up=t=>H.filter(h=>h.theme===t&&qv(h)<.05&&val(h)[0]>0).map(h=>h.s);
+  const ths=Object.keys(TH).sort((a,b)=>up(b).length-up(a).length||a.localeCompare(b));
+  if(!CT.tsel||CT.tselm!==m){CT.tsel=new Set(ths.filter(t=>up(t).length>=3&&!ST.programme.includes(TH[t])));CT.tselm=m}
+  const sel=[...CT.tsel].filter(t=>!ST.programme.includes(TH[t])),rising=ths.filter(t=>up(t).length>=3);
+  const cellHTML=(t,s)=>{const h=H.find(q=>q.theme===t&&q.s===s);if(!h)return `<span class="hc" style="background:#fafafa;color:var(--t4)">–</span>`;const [v,ci]=val(h),a=Math.min(1,Math.abs(v)/(m==="anger"?0.6:1.2)),clear=qv(h)<.05;
+    return `<span class="hc hit" data-t="${t}" data-s="${s}" style="background:${v>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`};color:${a>.6&&v>0?'#fff':'var(--t1)'};${clear?'box-shadow:inset 0 0 0 1.5px #111312;font-weight:510':''}">${fr(v,2,true)}</span>`};
+  const row=t=>{const inP=ST.programme.includes(TH[t]),on=CT.tsel.has(t)&&!inP,r=up(t).length>=3;
+    return `<div class="trow2 ${on?'on':''} ${inP?'in':''}" data-row="${t}" ${inP?'':'role="checkbox" tabindex="0" aria-checked="'+on+'"'}>
+      <span class="tname">${inP?`<span class="ph ph-check-circle" style="color:var(--ok);font-size:16px"></span>`:`<input type="checkbox" tabindex="-1" ${on?'checked':''} aria-hidden="true">`}<span>${TH[t]}</span>${r?`<span class="rchip">Rising in 3+ chambers</span>`:''}${inP?`<span class="inl" style="margin-left:6px">On the programme</span>`:''}</span>
+      ${RORD.map(s=>cellHTML(t,s)).join('')}</div>`};
+  const names=sel.map(t=>TH[t]);
   page({crumbs:[['Add to the programme','t'],[m==='att'?'Attention':'Anger']],q:'Which themes go on the semester programme?',
    data:`<div class="ctrl"><div class="seg" id="fmeas"><button data-m="att" aria-pressed="${m==='att'}">Attention</button><button data-m="anger" aria-pressed="${m==='anger'}">Anger</button></div></div>
-    <div class="hm" style="grid-template-columns:170px repeat(5,minmax(70px,1fr)) 170px;gap:4px"><span></span>${RORD.map(s=>`<span class="top">${CH[s].short}</span>`).join('')}<span></span>
-    ${ths.map(t=>{const inP=ST.programme.includes(TH[t]);return `<span class="l">${TH[t]}<span class="tag" style="margin-left:auto" title="Chambers where it rises clearly">${up(t).length}</span></span>${RORD.map(s=>cellHTML(t,s)).join('')}<span>${inP?`<span class="inl">${icon('check-circle')}Added</span>`:`<button class="btn sm ${up(t).length>=3?'primary':''}" data-ins="${t}">${icon('calendar-plus')}Add to programme</button>`}</span>`}).join('')}</div>`,
-   src:`Slope per decade of ${m==='anger'?'anger (points of % of words)':'attention (points of % of speeches)'}, whole period. Black frame: clear after correction for multiple tests. Grey number: chambers rising · eda-v2/prospective/results.json · model k4`,
-   answer:m==='att'?'Digital and climate gain attention in 4 chambers out of 5, defence in 3. No theme gains anger in 3 chambers.':'No theme rises in anger in 3 chambers. Health rises in the Congress (+2.21 in attention, with a clear rise in anger in the Commons and the Congress).',
-   action:`<span class="hint">${icon('arrow-up')}One action per row: “Add to programme”</span>`,result:resLine('t')});
+    <div class="tgrid"><div class="trow2 thead"><span class="tname" style="color:var(--t3);font-size:12px">Theme</span>${RORD.map(s=>`<span class="top">${CH[s].short}</span>`).join('')}</div>${ths.map(row).join('')}</div>`,
+   src:`Slope per decade of ${m==='anger'?'anger (points of % of words)':'attention (points of % of speeches)'}, whole period. Bold border = clear trend, after correcting for the number of tests
+ · eda-v2/prospective/results.json · model k4`,
+   answer:rising.length?`${rising.map(t=>TH[t]).join(', ')} ${rising.length>1?'are':'is'} rising in ${m==='att'?'attention':'anger'} in at least 3 chambers out of 5.`:`No theme rises in ${m==='att'?'attention':'anger'} in 3 chambers or more.`,
+   action:`<button class="btn primary" id="tadd" ${sel.length?'':'disabled'}>${icon('calendar-plus')}Add ${sel.length} theme${sel.length===1?'':'s'} to the programme</button><span class="hint">${sel.length?'Selected: '+names.join(', '):'Select themes in the table'}</span>`,result:resLine('t')});
   document.querySelectorAll('#fmeas button').forEach(b=>b.onclick=()=>go('t/'+b.dataset.m));
-  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>confirmThen({verb:'Add to the semester programme',icon:'calendar-plus',obj:'Theme: '+TH[b.dataset.ins],figs:[['Chambers rising ('+(m==='att'?'attention':'anger')+')',up(b.dataset.ins).length+' of 5']],src:'eda-v2/prospective/results.json (horizon)',effects:['Added to the semester programme','Finding added to the note','Logged'],note:true},()=>{const t=TH[b.dataset.ins];ST.programme.push(t);createObj('Programme entry',`${t} · ${up(b.dataset.ins).length} chambers rising`,'added to the semester programme','d4');
-    noteItems().push({id:'prog'+b.dataset.ins,title:`Added to the semester programme: ${t}`,from:'Themes',figs:[{id:'pg'+b.dataset.ins,txt:`${t}: rising in ${up(b.dataset.ins).length} chambers (${m==='att'?'attention':'anger'})`,key:`ex_theme|us_congress|${b.dataset.ins}`}]});
-    done('t',`“${t}” added to the semester programme by Thomas at ${hhmm()}`);themes()}));
-  document.querySelectorAll('.hc.hit').forEach(e=>e.onclick=()=>openD('cell:'+e.dataset.t+':'+e.dataset.s))}
+  const toggle=t=>{if(ST.programme.includes(TH[t]))return;CT.tsel.has(t)?CT.tsel.delete(t):CT.tsel.add(t);const sc=$('#view').scrollTop;themes();$('#view').scrollTop=sc};
+  document.querySelectorAll('.trow2[data-row]').forEach(r=>{r.onclick=e=>{if(e.target.closest('.hc.hit'))return;toggle(r.dataset.row)};r.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(r.dataset.row)}}});
+  document.querySelectorAll('.hc.hit').forEach(e=>e.onclick=()=>openD('cell:'+e.dataset.t+':'+e.dataset.s));
+  $('#tadd').onclick=()=>confirmThen({verb:`Add ${sel.length} theme${sel.length===1?'':'s'} to the semester programme`,icon:'calendar-plus',obj:sel.map(t=>`Theme: ${TH[t]} (rising in ${up(t).length} of 5 chambers, ${m==='att'?'attention':'anger'})`).join('\n'),
+    figs:sel.slice(0,4).map(t=>[TH[t],up(t).length+' of 5']),src:'eda-v2/prospective/results.json (horizon)',effects:['Added to the semester programme','One finding per theme added to the note','Logged'],note:true},()=>{
+      sel.forEach(t=>{const n=TH[t];if(!ST.programme.includes(n))ST.programme.push(n);
+        noteItems().push({id:'prog'+t,title:`Added to the semester programme: ${n}`,from:'Themes',figs:[{id:'pg'+t,txt:`${n}: rising in ${up(t).length} chambers (${m==='att'?'attention':'anger'})`,key:`ex_theme|us_congress|${t}`}]})});
+      createObj('Programme entry',names.join(', '),'added to the semester programme','d4');CT.tsel.clear();
+      done('t',`${names.join(', ')} added to the semester programme by Thomas at ${hhmm()}`);themes()})}
 
 /* ---- Keep a 2027 hypothesis: two toggles, one chart ---- */
 const S27={maj:false,grp:false};
 function y2027(){const combos=[[false,false,'No absolute majority'],[true,false,'Majority restored'],[false,true,'No majority, a group moves to the opposition'],[true,true,'Majority restored, a group moves to the opposition']];
-  let g=scenBars({W:1000,lw:420,rh:46,rows:combos.map(c=>[c[0],c[1],c[2]])});
+  let g=scenBars({W:1000,lw:420,rh:46,vw:230,rows:combos.map(c=>[c[0],c[1],c[2]])});
   const selIdx=combos.findIndex(c=>c[0]===S27.maj&&c[1]===S27.grp);
   const [m,lo,hi,n]=scEffect(S27.maj,S27.grp),name=combos[selIdx][2];
   g=g.replace(/<rect /g,(()=>{let k=-1;return ()=>{k++;return k===selIdx?'<rect stroke="#111312" stroke-width="1.5" ':'<rect opacity=".45" '}})());
   page({crumbs:[['Keep a 2027 hypothesis','5'],[name]],q:'How much anger should we expect in the Assemblée nationale in 2027?',
    data:`<div class="ctrl"><span class="clab">Absolute majority in 2027</span><div class="seg" id="tmaj"><button data-v="0" aria-pressed="${!S27.maj}">No</button><button data-v="1" aria-pressed="${S27.maj}">Yes</button></div>
-     <span class="clab" style="margin-left:12px">A group of the majority moves to the opposition</span><div class="seg" id="tgrp"><button data-v="0" aria-pressed="${!S27.grp}">No</button><button data-v="1" aria-pressed="${S27.grp}">Yes</button></div></div><div class="sc27">${g}</div>`,
+     <span class="clab" style="margin-left:12px">A group of the majority moves to the opposition</span><div class="seg" id="tgrp"><button data-v="0" aria-pressed="${!S27.grp}">No</button><button data-v="1" aria-pressed="${S27.grp}">Yes</button></div></div><div class="sc27">${g}</div><div class="cs" style="margin-top:4px">The two rows with “a group moves to the opposition” add two measured effects; their combination is not tested.</div>`,
    src:`Simulation: nothing is written before “Keep”. Measured effects: June 2022 (no majority), groups that changed side since 2007, 2017 (new majority) · eda-v2/prospective/results.json`,
    answer:`${name}: ${fr(SB+m,2)}% anger words expected (${fr(m,2,true)} point, between ${fr(lo,2,true)} and ${fr(hi,2,true)}, that is ${Math.abs(m/SB*100)<.5?'0':fr(m/SB*100,0,true)}%)${S27.maj?'. No fall is guaranteed.':'.'}`,
    action:`<button class="btn success" id="a27">${icon('check-circle')}Keep the hypothesis</button>`,result:resLine('y')});
@@ -925,7 +992,7 @@ function noteDrawer(){closeDrawer();const it=noteItems(),okItems=it.filter(itemS
      <div class="nf-s">${srcs.length?`<button class="schip" data-k="${k}">${icon(NOTE_OPEN[x.id]?'caret-down':'caret-right')}${srcs.length} source sentence${srcs.length>1?'s':''}</button>`:none?`<span class="schip off">no relevant sentence</span>`:`<span class="schip off">sources to attach</span>`}
       ${!sent?`<button class="nrm" data-rm="${k}">Remove</button>`:''}</div>
      ${NOTE_OPEN[x.id]&&srcs.length?`<div class="nsrcs">${srcs.map(q=>`<div class="nsrc"><div class="nsm">${CH[q.ch]?CH[q.ch].name:''}${q.grp?' · '+(GN[q.grp]||q.grp):''} · ${q.d?enDate(q.d,{day:'numeric',month:'short',year:'numeric'}):''} <span class="lang">${LANG[q.ch]||''}</span></div>“${esc(q.t)}”</div>`).join('')}</div>`:''}</section>`}).join('')}
-   </div><div class="nfoot">${sent?`<div class="nsent">${icon('check-circle')}Sent to the minister's office · ${esc(ST.note.motif||'')}</div>`:
+   </div><div class="nfoot">${sent?`<div class="nsent">${icon('check-circle')}<span>Sent to the minister's office by Thomas</span>${UNDO&&UNDO.id==='d6'?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Undo</button>`:''}</div><div class="nmotif" title="Click to show the full reason" onclick="this.classList.toggle('open')">Reason: ${esc(ST.note.motif||'')}</div>`:
      `<input id="a6m" placeholder="Reason for approval (required)" ${miss?'disabled':''}><button class="btn success" id="a6" disabled>${icon('paper-plane-tilt')}Validate and send</button>${miss?`<span class="nwhy">Available once every finding has sources</span>`:''}`}</div></div>`;
   if(fresh){const f=m.querySelector('.backl');if(f)f.focus()}
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.k];NOTE_OPEN[x.id]=!NOTE_OPEN[x.id];noteDrawer()});
@@ -934,8 +1001,8 @@ function noteDrawer(){closeDrawer();const it=noteItems(),okItems=it.filter(itemS
     const found=plan.reduce((a,p)=>a+p.per.filter(q=>q[1]).length,0),total=plan.reduce((a,p)=>a+p.per.length,0);
     confirmThen({verb:'Attach missing sources',icon:'link',obj:`${todo.length} finding${todo.length>1?'s':''}: for each figure, the sentence closest to the topic, same chamber and same period`,figs:[['Relevant sentences found',`${found} of ${total}`]],effects:['Sentences attached to the figures','Logged'].concat(found<total?['Figures without a relevant sentence flagged']:[]),steps:['Search the same chamber and period','Rank by closeness to the topic','Attach to the figures','Log the action']},()=>{
       plan.forEach(p=>{p.per.forEach(([f,q])=>{if(q)ST.src[f.id]=q});if(p.per.some(q=>!q[1]))p.x.nosrc=true});createObj('Sources attached',`${found} sentence${found>1?'s':''} for ${total} figures`,'',null,'');noteDrawer()})};
-  const mi=$('#a6m'),b=$('#a6');if(mi&&!miss)mi.oninput=()=>b.disabled=!mi.value.trim();
-  if(b)b.onclick=()=>confirmThen({verb:'Validate and send the note',icon:'paper-plane-tilt',intent:'success',obj:`Note to the head of CAPS: ${it.length} findings`,figs:[['Findings with sources',`${okItems} of ${it.length}`]],effects:['Sent to the minister\'s office','Head of CAPS notified','Logged'],steps:['Check sources','Freeze the note','Notify the minister\'s office','Log the action']},()=>{ST.note.status='sent';ST.note.motif=mi.value.trim();ST.status.d6='done';(ST.done=ST.done||{}).d6=`Sent to the minister's office by Thomas at ${hhmm()}`;createObj('Note sent',`${it.length} findings · reason: ${ST.note.motif}`,'minister\'s office notified','d6','ok');noteDrawer();if(curPath().path==='0')home()})}
+  const mi=$('#a6m'),b=$('#a6');if(mi){let sv='';try{sv=sessionStorage.getItem('thymos-reason')||''}catch(e){}if(sv&&!mi.value)mi.value=sv;mi.oninput=()=>{try{sessionStorage.setItem('thymos-reason',mi.value)}catch(e){}if(!miss)b.disabled=!mi.value.trim()};if(!miss)b.disabled=!mi.value.trim()}
+  if(b)b.onclick=()=>confirmThen({verb:'Validate and send the note',icon:'paper-plane-tilt',intent:'success',obj:`Note to the head of CAPS: ${it.length} findings`,figs:[['Findings with sources',`${okItems} of ${it.length}`]],effects:['Sent to the minister\'s office','Head of CAPS notified','Logged'],steps:['Check sources','Freeze the note','Notify the minister\'s office','Log the action']},()=>{const snap=JSON.stringify(ST);ST.note.status='sent';ST.note.motif=mi.value.trim();try{sessionStorage.removeItem('thymos-reason')}catch(e){}UNDO={id:'d6',snap,t:Date.now()};setTimeout(()=>{if(UNDO&&UNDO.id==='d6'&&Date.now()-UNDO.t>=9900){UNDO=null;if(document.querySelector('.nmask'))noteDrawer()}},10000);ST.status.d6='done';(ST.done=ST.done||{}).d6=`Sent to the minister's office by Thomas at ${hhmm()}`;createObj('Note sent',`${it.length} findings · reason: ${ST.note.motif}`,'minister\'s office notified','d6','ok');noteDrawer();if(curPath().path==='0')home()})}
 function closeNote(){const m=document.querySelector('.nmask');if(m)m.remove()}
 
 
@@ -972,6 +1039,10 @@ function route(){const {path,q}=curPath(),parts=path.split('/'),k=parts[0];
     (SCREENS[k]||(()=>{$('#view').innerHTML=head({crumb:'',title:'Page not found',lede:'Go back to Home.'})}))();$('#view').scrollTop=SCROLL[path]||0}
   if(q.has('d'))showDrawer(q.get('d'));
   if(q.has('note'))noteDrawer()}
+document.getElementById('avbtn').onclick=e=>{e.stopPropagation();const m=document.getElementById('avmenu');m.hidden=!m.hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('#avmenu'))document.getElementById('avmenu').hidden=true});
+document.getElementById('resetdemo').onclick=()=>{document.getElementById('avmenu').hidden=true;confirmThen({verb:'Reset the demo',intent:'warning',icon:'arrow-counter-clockwise',obj:'Clear every decision, the note and the programme stored in this browser',effects:['Decisions, note and programme cleared','The page starts again from Home'],steps:['Clear stored decisions','Restart']},()=>{NOSAVE=true;try{localStorage.removeItem('thymos-en-v1');sessionStorage.clear()}catch(e){}
+setTimeout(()=>{location.hash='#/0';location.reload()},1400)})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-nav]');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(a.dataset.nav)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('.vmask'))return;if(document.querySelector('.nmask')||!$('#drawer').hidden){e.preventDefault();closeOverlay()}});
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);route();
