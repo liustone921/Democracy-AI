@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.encoder",
+ "class": "EncoderReader",
+ "columns": [
+  "NF_V",
+  "NF_A"
+ ]
+}

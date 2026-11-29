@@ -1,0 +1,7 @@
+{
+ "module": "affect.readers.allocine",
+ "class": "AllocineReader",
+ "columns": [
+  "AV_V"
+ ]
+}

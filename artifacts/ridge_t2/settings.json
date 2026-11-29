@@ -1,0 +1,24 @@
+{
+ "nrc_weight": 0.3,
+ "w2v_weight": 1.0,
+ "word": {
+  "analyzer": "word",
+  "ngram_range": [
+   1,
+   2
+  ],
+  "min_df": 2,
+  "max_features": 200000,
+  "sublinear_tf": true
+ },
+ "char": {
+  "analyzer": "char_wb",
+  "ngram_range": [
+   2,
+   5
+  ],
+  "min_df": 3,
+  "max_features": 200000,
+  "sublinear_tf": true
+ }
+}

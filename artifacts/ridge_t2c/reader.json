@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.ridge",
+ "class": "HumanRidge",
+ "columns": [
+  "T2c_V",
+  "T2c_A"
+ ]
+}

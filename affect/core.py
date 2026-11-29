@@ -1,8 +1,10 @@
-"""The package's shared vocabulary: axes, languages, chambers, the reader contract, z moments, the blend, JSON files.
+"""The package's shared vocabulary: axes, languages, chambers, the reader contract, z moments, the blend, the stack.
 
 A reader turns speeches into raw scores. Moments turn raw scores into z per language. The blend weighs the z columns
 per axis and language, pins chair turns to a constant, and calibrates to the labels' mean 0.5 and sd 0.1, which is
-where Lin's concordance correlation equals the plain correlation. This module imports no other module of the package.
+where Lin's concordance correlation equals the plain correlation. The stack, the model predict runs, weighs again on
+some axes the blend's prediction and z columns, each standardised, and calibrates again. This module imports no other
+module of the package.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import pandas as pd
 
 SEED = 2026
 CHAIR = "chair_procedural"
+DECIMALS = 6  # a submitted file's precision: predict writes it, a stack reads its blend's prediction at it
 
 
 class Axis(StrEnum):
@@ -167,21 +170,83 @@ class Blend:
         return out
 
     def predict(self, inputs: Inputs) -> dict[Axis, np.ndarray]:
-        """Calibrated predictions in [0, 1]: 0.5 + 0.1 times the blended z standardised with the frozen calibration."""
-        out = {}
-        for axis, blended in self.z(inputs).items():
-            mean, sd = self.calibration[axis]
-            out[axis] = np.clip(0.5 + 0.1 * (blended - mean) / sd, 0, 1)
-        return out
-
-    def save(self, path: Path) -> None:
-        write_json(path, asdict(self))
+        """Calibrated predictions in [0, 1] of the blended z (`calibrated`)."""
+        return {axis: calibrated(blended, self.calibration[axis]) for axis, blended in self.z(inputs).items()}
 
     @classmethod
-    def load(cls, path: Path) -> Blend:
-        data = read_json(path)
+    def of(cls, data: dict[str, Any]) -> Blend:
+        """The blend a JSON value holds, as `asdict` wrote it."""
         return cls(
             weights={Axis(a): {Language(lang): w for lang, w in per.items()} for a, per in data["weights"].items()},
             chair={Axis(a): {Language(lang): v for lang, v in per.items()} for a, per in data["chair"].items()},
+            calibration={Axis(a): (v[0], v[1]) for a, v in data["calibration"].items()},
+        )
+
+
+def calibrated(z: np.ndarray, calibration: tuple[float, float]) -> np.ndarray:
+    """0.5 + 0.1 times z standardised with its frozen (mean, sd) over the scored inputs, clipped to [0, 1]."""
+    mean, sd = calibration
+    return np.clip(0.5 + 0.1 * (z - mean) / sd, 0, 1)
+
+
+@dataclass(frozen=True)
+class Term:
+    """One input of a stack's axis: its weight, and its frozen mean and sd (ddof 0) over the scored inputs."""
+
+    weight: float
+    mean: float
+    sd: float
+
+
+@dataclass(frozen=True)
+class Stack:
+    """The model predict runs: a blend, then on each stacked axis a weighted sum of standardised terms, recalibrated.
+
+    A term names a column: an axis's official target is the blend's prediction on that axis, read at DECIMALS as the
+    legacy stack read the submitted file; any other name is a z column of the inputs (0 on the rows of a language its
+    reader does not cover). An axis without terms keeps the blend's prediction, so a stack without terms is its blend.
+    The blend clips its predictions to [0, 1] before the stack reads them, so the two stages fold into no single blend.
+    """
+
+    blend: Blend
+    terms: dict[Axis, dict[str, Term]]
+    calibration: dict[Axis, tuple[float, float]]
+
+    def columns(self) -> list[str]:
+        """Every z column the blend and the terms read, sorted."""
+        targets = {a.target for a in Axis}
+        named = {c for per in self.terms.values() for c in per if c not in targets}
+        return sorted(set(self.blend.columns()) | named)
+
+    def sources(self, inputs: Inputs) -> dict[str, np.ndarray]:
+        """Every column a term may name on a batch: the inputs' z columns and the blend's predictions at DECIMALS."""
+        predicted = self.blend.predict(inputs)
+        columns = {c: inputs.z[c].to_numpy() for c in inputs.z.columns}
+        return columns | {a.target: np.round(predicted[a], DECIMALS) for a in Axis}
+
+    def z(self, inputs: Inputs) -> dict[Axis, np.ndarray]:
+        """Each stacked axis's terms, standardised with their frozen moments, weighed and summed in their order."""
+        values = self.sources(inputs)
+        return {
+            axis: sum(t.weight * ((values[c] - t.mean) / t.sd) for c, t in per.items())
+            for axis, per in self.terms.items()
+        }
+
+    def predict(self, inputs: Inputs) -> dict[Axis, np.ndarray]:
+        """Predictions in [0, 1]: a stacked axis's z calibrated with the stack's calibration, else the blend's."""
+        stacked = {axis: calibrated(z, self.calibration[axis]) for axis, z in self.z(inputs).items()}
+        return self.blend.predict(inputs) | stacked
+
+    def save(self, path: Path) -> None:
+        """Writes the stack, its blend inside, as one plain JSON file (blends/<model>.json)."""
+        write_json(path, asdict(self))
+
+    @classmethod
+    def load(cls, path: Path) -> Stack:
+        """The stack `save` wrote at `path`."""
+        data = read_json(path)
+        return cls(
+            blend=Blend.of(data["blend"]),
+            terms={Axis(a): {c: Term(**t) for c, t in per.items()} for a, per in data["terms"].items()},
             calibration={Axis(a): (v[0], v[1]) for a, v in data["calibration"].items()},
         )

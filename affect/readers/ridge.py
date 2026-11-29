@@ -29,8 +29,15 @@ from affect.readers.word2vec import Embedding, Vectors
 TOKEN = re.compile(r"[a-z]+(?:'[a-z]+)?")  # the words the NRC statistics look up
 VECTORS = "sif"  # the artifacts subfolder holding the English word2vec vectors (word2vec.SifReader writes them)
 CHUNK = 1_000  # speeches per feature matrix, so that long speeches' character n-grams stay small in memory
-BOOSTER = {"objective": "regression", "num_leaves": 31, "learning_rate": 0.03, "min_child_samples": 20,
-           "feature_fraction": 0.7, "verbose": -1, "seed": SEED}
+BOOSTER = {
+    "objective": "regression",
+    "num_leaves": 31,
+    "learning_rate": 0.03,
+    "min_child_samples": 20,
+    "feature_fraction": 0.7,
+    "verbose": -1,
+    "seed": SEED,
+}
 BOOSTER_ROUNDS = 600
 FOLDS = 5
 RIDGE_SHARE, BOOSTER_SHARE = 0.75, 0.25
@@ -50,8 +57,14 @@ class Tfidf:
 
     def vectorizer(self, vocabulary: dict[str, int] | None = None) -> TfidfVectorizer:
         """An unfitted vectoriser; given a vocabulary, one that transforms once its idf is set."""
-        return TfidfVectorizer(analyzer=self.analyzer, ngram_range=self.ngram_range, min_df=self.min_df,
-                               max_features=self.max_features, sublinear_tf=self.sublinear_tf, vocabulary=vocabulary)
+        return TfidfVectorizer(
+            analyzer=self.analyzer,
+            ngram_range=self.ngram_range,
+            min_df=self.min_df,
+            max_features=self.max_features,
+            sublinear_tf=self.sublinear_tf,
+            vocabulary=vocabulary,
+        )
 
     @classmethod
     def of(cls, vectorizer: TfidfVectorizer) -> Self:
@@ -125,16 +138,28 @@ class Features:
     def fit(cls, texts: list[str], lexicon: Lexicon, embedding: Embedding, recipe: Recipe) -> Self:
         """Vectorisers and NRC scaler fitted on every rated text."""
         scaler = StandardScaler().fit(nrc_statistics(texts, lexicon))
-        return cls(WORD.vectorizer().fit(texts), CHAR.vectorizer().fit(texts), lexicon, scaler.mean_, scaler.scale_,
-                   recipe.nrc_weight, recipe.w2v_weight, embedding)
+        return cls(
+            WORD.vectorizer().fit(texts),
+            CHAR.vectorizer().fit(texts),
+            lexicon,
+            scaler.mean_,
+            scaler.scale_,
+            recipe.nrc_weight,
+            recipe.w2v_weight,
+            embedding,
+        )
 
     def matrices(self, texts: list[str]) -> tuple[sp.csr_matrix, np.ndarray]:
         """The ridge's sparse rows and the booster's dense ones; NRC standardised in float32, as StandardScaler does."""
         nrc = nrc_statistics(texts, self.lexicon)
         vectors = self.embedding.embed(texts)
         scaled = (nrc - self.nrc_mean.astype(np.float32)) / self.nrc_scale.astype(np.float32)
-        blocks = [self.word.transform(texts), self.char.transform(texts),
-                  sp.csr_matrix(scaled * self.nrc_weight), sp.csr_matrix(vectors * self.w2v_weight)]
+        blocks = [
+            self.word.transform(texts),
+            self.char.transform(texts),
+            sp.csr_matrix(scaled * self.nrc_weight),
+            sp.csr_matrix(vectors * self.w2v_weight),
+        ]
         return sp.hstack(blocks).tocsr(), np.hstack([vectors, nrc])
 
     def save(self, folder: Path) -> None:
@@ -156,8 +181,16 @@ class Features:
             mean, scale = scaler["mean"], scaler["scale"]
         word, char = (_load_vectorizer(folder, name, settings[name]) for name in ("word", "char"))
         embedding = Vectors.load(folder.parent / VECTORS, Language.ENGLISH).embedding()
-        return cls(word, char, {axis: lexicon[axis.value] for axis in Axis}, mean, scale, settings["nrc_weight"],
-                   settings["w2v_weight"], embedding)
+        return cls(
+            word,
+            char,
+            {axis: lexicon[axis.value] for axis in Axis},
+            mean,
+            scale,
+            settings["nrc_weight"],
+            settings["w2v_weight"],
+            embedding,
+        )
 
 
 @dataclass(frozen=True, eq=False)
@@ -216,8 +249,11 @@ class HumanRidge:
         """The features, ridge.npz (coef_V, intercept_V, coef_A, intercept_A), T2's booster, then reader.json."""
         folder.mkdir(parents=True, exist_ok=True)
         self.features.save(folder)
-        np.savez(folder / "ridge.npz", **{f"coef_{a.value}": c for a, (c, _) in self.ridges.items()},
-                 **{f"intercept_{a.value}": np.float64(i) for a, (_, i) in self.ridges.items()})
+        np.savez(
+            folder / "ridge.npz",
+            **{f"coef_{a.value}": c for a, (c, _) in self.ridges.items()},
+            **{f"intercept_{a.value}": np.float64(i) for a, (_, i) in self.ridges.items()},
+        )
         if self.booster is not None:
             self.booster.save(folder)
         write_manifest(folder, self)
@@ -264,8 +300,9 @@ def train(rated: pd.DataFrame, lexicon: Lexicon, embedding: Embedding, recipe: R
     return HumanRidge(recipe.columns, features, ridges, booster)
 
 
-def train_booster(rated: pd.DataFrame, lexicon: Lexicon, embedding: Embedding, recipe: Recipe,
-                  dense: np.ndarray) -> ValenceBooster:
+def train_booster(
+    rated: pd.DataFrame, lexicon: Lexicon, embedding: Embedding, recipe: Recipe, dense: np.ndarray
+) -> ValenceBooster:
     """T2's valence booster on the rated rows' dense blocks; its and the ridge's 5-fold out-of-fold moments."""
     y = rated["V"].to_numpy(float)
     ridge_oof, booster_oof = np.zeros(len(rated)), np.zeros(len(rated))

@@ -24,8 +24,23 @@ from affect.text import WORD
 
 SENTENCE = re.compile(r"[^.!?…]+[.!?…]*")
 REPEATED = re.compile(r"[!?]{2,}")
-NAMES = ("log_words", "mean_word_len", "excl_sent", "quest_sent", "ellipsis", "excl_per_word", "quest_per_word",
-         "caps_words", "digit_frac", "repeat_punct", "quote_frac", "comma_per_word", "short", "ends_excl", "ends_quest")
+NAMES = (
+    "log_words",
+    "mean_word_len",
+    "excl_sent",
+    "quest_sent",
+    "ellipsis",
+    "excl_per_word",
+    "quest_per_word",
+    "caps_words",
+    "digit_frac",
+    "repeat_punct",
+    "quote_frac",
+    "comma_per_word",
+    "short",
+    "ends_excl",
+    "ends_quest",
+)
 ALPHA = 10.0
 CLIP_WORDS = 60
 
@@ -37,14 +52,23 @@ def _row(text: str) -> list[float]:
     sentences = [s for s in SENTENCE.findall(text) if s.strip()] or [text]
     ns = len(sentences)
     stripped = text.rstrip()
-    return [np.log1p(len(w)), np.mean([len(x) for x in w]) if w else 0.0,
-            sum(s.rstrip().endswith("!") for s in sentences) / ns,
-            sum(s.rstrip().endswith("?") for s in sentences) / ns,
-            (text.count("...") + text.count("…")) / n, text.count("!") / n, text.count("?") / n,
-            sum(x.isupper() and len(x) > 1 for x in w) / n, sum(c.isdigit() for c in text) / max(len(text), 1),
-            len(REPEATED.findall(text)) / n,
-            (text.count('"') + text.count("«") + text.count("“")) / max(len(text), 1) * 100,
-            text.count(",") / n, float(len(w) <= 5), float(stripped.endswith("!")), float(stripped.endswith("?"))]
+    return [
+        np.log1p(len(w)),
+        np.mean([len(x) for x in w]) if w else 0.0,
+        sum(s.rstrip().endswith("!") for s in sentences) / ns,
+        sum(s.rstrip().endswith("?") for s in sentences) / ns,
+        (text.count("...") + text.count("…")) / n,
+        text.count("!") / n,
+        text.count("?") / n,
+        sum(x.isupper() and len(x) > 1 for x in w) / n,
+        sum(c.isdigit() for c in text) / max(len(text), 1),
+        len(REPEATED.findall(text)) / n,
+        (text.count('"') + text.count("«") + text.count("“")) / max(len(text), 1) * 100,
+        text.count(",") / n,
+        float(len(w) <= 5),
+        float(stripped.endswith("!")),
+        float(stripped.endswith("?")),
+    ]
 
 
 def statistics(texts: Sequence[str], cap: float) -> np.ndarray:
@@ -74,17 +98,27 @@ class SurfaceReader:
     def save(self, folder: Path) -> None:
         """surface.npz with every fitted array in its own dtype, and reader.json."""
         folder.mkdir(parents=True, exist_ok=True)
-        np.savez(folder / "surface.npz", cap=np.float64(self.cap), mean=self.mean, scale=self.scale,
-                 **{f"coef_{a.value}": self.coef[a] for a in Axis},
-                 **{f"intercept_{a.value}": self.intercept[a] for a in Axis})
+        np.savez(
+            folder / "surface.npz",
+            cap=np.float64(self.cap),
+            mean=self.mean,
+            scale=self.scale,
+            **{f"coef_{a.value}": self.coef[a] for a in Axis},
+            **{f"intercept_{a.value}": self.intercept[a] for a in Axis},
+        )
         write_manifest(folder, self)
 
     @classmethod
     def load(cls, folder: Path) -> Self:
         """The reader saved in `folder`."""
         with np.load(folder / "surface.npz") as data:
-            return cls(float(data["cap"]), data["mean"], data["scale"], {a: data[f"coef_{a.value}"] for a in Axis},
-                       {a: data[f"intercept_{a.value}"] for a in Axis})
+            return cls(
+                float(data["cap"]),
+                data["mean"],
+                data["scale"],
+                {a: data[f"coef_{a.value}"] for a in Axis},
+                {a: data[f"intercept_{a.value}"] for a in Axis},
+            )
 
 
 def train(rated: pd.DataFrame) -> SurfaceReader:
@@ -94,5 +128,10 @@ def train(rated: pd.DataFrame) -> SurfaceReader:
     scaler = StandardScaler().fit(x)
     z = scaler.transform(x)
     ridges = {a: Ridge(alpha=ALPHA).fit(z, rated[a.value]) for a in Axis}
-    return SurfaceReader(cap, scaler.mean_, scaler.scale_, {a: r.coef_ for a, r in ridges.items()},
-                         {a: np.asarray(r.intercept_, r.coef_.dtype) for a, r in ridges.items()})
+    return SurfaceReader(
+        cap,
+        scaler.mean_,
+        scaler.scale_,
+        {a: r.coef_ for a, r in ridges.items()},
+        {a: np.asarray(r.intercept_, r.coef_.dtype) for a, r in ridges.items()},
+    )

@@ -46,11 +46,18 @@ def _population_z_scores(values: np.ndarray) -> np.ndarray:
 def human_sets(public: Path) -> pd.DataFrame:
     """EmoBank (its own `split`) and Facebook-VA (a fixed 30 % `test` by seed 2026), ratings mapped to [0, 1]."""
     eb = pd.read_csv(public / "emobank.csv").dropna(subset=["text"])
-    eb = pd.DataFrame({"text": eb.text, "V": (eb.V - 1) / 4, "A": (eb.A - 1) / 4, "corpus": Corpus.EMOBANK.value,
-                       "split": eb.split})
+    eb = pd.DataFrame(
+        {"text": eb.text, "V": (eb.V - 1) / 4, "A": (eb.A - 1) / 4, "corpus": Corpus.EMOBANK.value, "split": eb.split}
+    )
     fb = pd.read_csv(public / "fb_va.csv")
-    fb = pd.DataFrame({"text": fb["Anonymized Message"].astype(str), "V": ((fb.Valence1 + fb.Valence2) / 2 - 1) / 8,
-                       "A": ((fb.Arousal1 + fb.Arousal2) / 2 - 1) / 8, "corpus": Corpus.FACEBOOK.value})
+    fb = pd.DataFrame(
+        {
+            "text": fb["Anonymized Message"].astype(str),
+            "V": ((fb.Valence1 + fb.Valence2) / 2 - 1) / 8,
+            "A": ((fb.Arousal1 + fb.Arousal2) / 2 - 1) / 8,
+            "corpus": Corpus.FACEBOOK.value,
+        }
+    )
     fb["split"] = np.where(np.random.default_rng(SEED).random(len(fb)) < 0.3, "test", "train")
     return pd.concat([eb, fb], ignore_index=True)
 
@@ -71,7 +78,8 @@ def _cochrane_coded(public: Path) -> pd.DataFrame:
     texts = pd.read_csv(folder / "hansardExtractedVideoTranscripts.csv", encoding="utf-8-sig")
     coding = pd.read_csv(folder / "fullCodingData.csv", index_col=0)
     co = texts[["ID_main", "Speaker", "French", "english", "floor", "Date"]].merge(
-        coding, left_on="ID_main", right_on="Video", how="inner")
+        coding, left_on="ID_main", right_on="Video", how="inner"
+    )
     for axis, coder in CODERS.items():
         co[f"text_{axis}"] = co[[f"t{i}{coder}Avg" for i in (1, 2, 3)]].mean(axis=1)
     co["english"] = co.english.fillna("").astype(str)
@@ -105,8 +113,17 @@ def cochrane(public: Path, language: Language, aligned: bool = False) -> pd.Data
         keep = pd.notna(text) & (pd.Series(text).astype(str).str.strip() != "").values
         co, text = co[keep], text[keep]
     native = (co.French.values == 1) == (language == Language.FRENCH)
-    return pd.DataFrame({"text": text, "V": co.z_V.values, "A": co.z_A.values, "corpus": Corpus.COCHRANE.value,
-                         "speaker": co.Speaker.values, "native": native, "held": co.held.values})
+    return pd.DataFrame(
+        {
+            "text": text,
+            "V": co.z_V.values,
+            "A": co.z_A.values,
+            "corpus": Corpus.COCHRANE.value,
+            "speaker": co.Speaker.values,
+            "native": native,
+            "held": co.held.values,
+        }
+    )
 
 
 def parlasent(public: Path) -> pd.DataFrame:
@@ -123,8 +140,9 @@ def _parlasent(path: Path, column: str, levels: dict[str, int]) -> pd.DataFrame:
     """One ParlaSent file's sentences, `column`'s labels mapped to `levels` and z-scored as valence."""
     d = pd.read_json(path, lines=True)
     v = d[column].map(levels).astype(float)
-    return pd.DataFrame({"text": d.sentence.astype(str), "V": z_scores(v), "A": np.nan,
-                         "corpus": Corpus.PARLASENT.value})
+    return pd.DataFrame(
+        {"text": d.sentence.astype(str), "V": z_scores(v), "A": np.nan, "corpus": Corpus.PARLASENT.value}
+    )
 
 
 def idest(public: Path, language: Language) -> pd.DataFrame:
@@ -147,11 +165,13 @@ def idest(public: Path, language: Language) -> pd.DataFrame:
 
 def french_tweets(public: Path) -> pd.DataFrame:
     """SemEval 2017 French tweets (cardiffnlp), train and validation: labels 0..2 minus 1, z-scored; valence only."""
-    tweets = pd.concat([pd.read_parquet(public / "tweet_fr" / f"{s}.parquet") for s in ("train", "validation")],
-                       ignore_index=True)
+    tweets = pd.concat(
+        [pd.read_parquet(public / "tweet_fr" / f"{s}.parquet") for s in ("train", "validation")], ignore_index=True
+    )
     v = tweets.label.values.astype(float) - 1
-    return pd.DataFrame({"text": tweets.text.values, "V": _population_z_scores(v), "A": np.nan,
-                         "corpus": Corpus.TWEETS.value})
+    return pd.DataFrame(
+        {"text": tweets.text.values, "V": _population_z_scores(v), "A": np.nan, "corpus": Corpus.TWEETS.value}
+    )
 
 
 def nrc_vad(public: Path, language: Language) -> pd.DataFrame:
@@ -182,18 +202,26 @@ def _french_sources(public: Path) -> list[tuple[pd.Series, pd.Series, pd.Series]
     f = pd.read_excel(public / "fan" / "fan_MOESM2.xlsx", sheet_name="norme", header=None).iloc[3:]
     m = pd.read_excel(public / "ema" / "ema_mmc1.xlsx")
     g = pd.read_csv(public / "feel" / "feel_sheet.csv")
-    return [(e.word, e.valence, e.arousal), (f[0], pd.to_numeric(f[4], errors="coerce"),
-            pd.to_numeric(f[6], errors="coerce")), (m.Mots, m.Valence, m.Arousal), (g.word, g.val_g, g.aro_g)]
+    return [
+        (e.word, e.valence, e.arousal),
+        (f[0], pd.to_numeric(f[4], errors="coerce"), pd.to_numeric(f[6], errors="coerce")),
+        (m.Mots, m.Valence, m.Arousal),
+        (g.word, g.val_g, g.aro_g),
+    ]
 
 
 def french_norms(public: Path) -> pd.DataFrame:
     """Native French norms merged: each source z-scored within itself, averaged per one-word entry, 0.5 + 0.15 z."""
     parts = []
     for word, valence, arousal in _french_sources(public):
-        d = pd.DataFrame({"word": word.astype(str).str.strip().str.lower(),
-                          "V": pd.to_numeric(valence, errors="coerce"), "A": pd.to_numeric(arousal, errors="coerce")})
+        d = pd.DataFrame(
+            {
+                "word": word.astype(str).str.strip().str.lower(),
+                "V": pd.to_numeric(valence, errors="coerce"),
+                "A": pd.to_numeric(arousal, errors="coerce"),
+            }
+        )
         parts.append(d.assign(V=z_scores(d.V), A=z_scores(d.A)))
     merged = pd.concat(parts)
     merged = merged[~merged.word.str.contains(" ")]
     return 0.5 + 0.15 * merged.groupby("word")[["V", "A"]].mean()
-

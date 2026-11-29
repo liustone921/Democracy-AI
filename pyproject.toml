@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "democracy-ai"
+version = "0.1.0"
+description = "Predicts the valence and arousal of parliamentary speeches (Hi!ckathon 7)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
+# Every pin has a binary wheel for Python 3.11 on Windows, macOS and Linux: numpy 2.4 is the last for 3.11, torch 2.11
+# the last with a macOS wheel for 3.11.
+dependencies = [
+    "numpy==2.4.6",
+    "pandas==3.1.1",
+    "pyarrow==26.0.1",
+    "duckdb==2.0.1",
+    "openpyxl==3.1.5", # imported by the preprocessing code's lib.features, which affect.speeches reads its NRC masks from
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "lightgbm==4.7.0",
+    "gensim==4.4.0", # word2vec training only: the readers load plain .npy vectors
+    "torch==2.11.0",
+    "tokenizers==0.23.3",
+]
+
+[project.optional-dependencies]
+# The cleaning notebook's own packages; skills/parliament-preprocessing/notebook/requirements.txt pins the same ones,
+# because lib.inputs reads that file to record the package versions of each build.
+notebook = [
+    "ipython==9.19.1",
+    "ipykernel==7.4.0",
+    "ipywidgets==8.1.9", # DuckDB refuses, in Jupyter, any change to its progress bar without ipywidgets
+    "nbconvert==7.17.2",
+]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.setuptools.packages.find]
+include = ["affect", "affect.*"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["web"]  # the website keeps its own toolchain and licence
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

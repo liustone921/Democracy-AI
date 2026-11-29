@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.surface",
+ "class": "SurfaceReader",
+ "columns": [
+  "S_V",
+  "S_A"
+ ]
+}

@@ -1,16 +1,16 @@
 """Fine-tunes a pretrained encoder (pretrain.py) into the Regressor a reader scores speeches with.
 
-Recipes: human (English: EmoBank and Facebook-VA training rows, z within corpus; today's NN), pseudo (the blend's own
-z scores of our speeches, each passage trained on its speech's targets; today's NF), french (Cochrane's French
-originals, French tweets and French word norms, each set z-scored on its own rows). Every fit trains on at most `cap`
-passages of a text with masked MSE and keeps the epoch a grouped 10 % holdout scores best.
+Recipes: human (English: EmoBank and Facebook-VA training rows, z within corpus; today's NN), pseudo (the frozen
+French pseudo labels of our speeches; today's NF and NFpbag), french (Cochrane's French originals, French tweets and
+French word norms, each set z-scored on its own rows). The loss compares each passage to its text's targets (NF, NN:
+legacy nn_finetune) or each speech's word-weighted mean passage score, as the reader scores it (NFpbag: legacy
+nn_finetune_bag). Every fit runs masked MSE and keeps the epoch a grouped 10 % holdout scores best.
 """
 
 from __future__ import annotations
 
 import copy
 from dataclasses import asdict, dataclass
-from enum import StrEnum
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +36,7 @@ from affect.encoder.model import (
     read_tokenizer,
     scores,
 )
+from affect.encoder.recipes import Loss, Recipe, Settings, ShippedEncoder
 from affect.paths import PUBLIC
 from affect.readers.encoder import EncoderReader
 
@@ -43,39 +44,6 @@ from affect.readers.encoder import EncoderReader
 from lib.text_rules import group_text  # the skill's package, on the import path once affect.paths is imported
 
 COCHRANE = ratings.Corpus.COCHRANE
-
-
-class Recipe(StrEnum):
-    """What the regressor learns: human ratings in English, the blend's scores of our speeches, French ratings."""
-
-    HUMAN = "human"
-    PSEUDO = "pseudo"
-    FRENCH = "french"
-
-
-@dataclass(frozen=True)
-class Settings:
-    """A fine-tuning run: the legacy nn_finetune defaults, the recipe's options and the reports it writes."""
-
-    recipe: Recipe
-    epochs: int = 4
-    batch: int = 32
-    lr: float = 1e-4  # the head learns 10 times faster
-    holdout: float = 0.1  # grouped share kept out to pick the best epoch
-    cap: int = 4  # passages trained per text, 0 for all
-    max_steps: int = 0  # optimizer steps per fit (a smoke run)
-    seed_offset: int = 0  # 1 for a second seed
-    cochrane: int = 0  # human, french: Cochrane's training snippets, repeated this many times (french: at least once)
-    parlasent: bool = False  # human: ParlaSent EN's training sentences, valence only (the loss masks arousal)
-    aligned: bool = False  # french: the English speakers' snippets in the official French Hansard too
-    cv: bool = False  # report 5-fold out-of-fold r per axis and stratum
-    speaker_cv: bool = False  # report the 5-fold CV over Cochrane's speakers that picks the Cochrane weight
-
-
-SHIPPED = {  # today's NF and NN
-    Language.FRENCH: Settings(Recipe.PSEUDO, epochs=1, cap=1),
-    Language.ENGLISH: Settings(Recipe.HUMAN, cv=True),
-}
 
 
 @dataclass(frozen=True)
@@ -107,6 +75,45 @@ class Rows:
         return cls(frame.text.to_numpy(object), targets, groups(frame), frame.corpus.to_numpy(object))
 
 
+@dataclass(frozen=True, eq=False)
+class Units:
+    """What a fit trains on: token ids of passages, each with its word weight, grouped into units with targets.
+
+    A unit is one passage (passage loss) or one speech's passages (speech loss); unit k holds the passages
+    bounds[k] to bounds[k + 1]. A step draws at most `draw` passages of a unit at random, 0 for all.
+    """
+
+    seqs: list[list[int]]
+    bounds: np.ndarray
+    weight: np.ndarray
+    targets: Tensor  # (units, 2)
+    draw: int
+
+    def __len__(self) -> int:
+        return len(self.targets)
+
+    def batch(self, units: np.ndarray, rng: np.random.Generator) -> Batch:
+        """The passages of `units` (at most `draw` of each, sorted), each passage's unit and weight, their targets."""
+        picked = []
+        for k in units:
+            own = np.arange(self.bounds[k], self.bounds[k + 1])
+            picked.append(np.sort(rng.choice(own, self.draw, replace=False)) if 0 < self.draw < len(own) else own)
+        flat = np.concatenate(picked)
+        segment = np.repeat(np.arange(len(units)), [len(p) for p in picked])
+        weight = torch.tensor(self.weight[flat], dtype=torch.float32)
+        return Batch([self.seqs[j] for j in flat], torch.tensor(segment), weight, self.targets[units])
+
+
+@dataclass(frozen=True, eq=False)
+class Batch:
+    """One step's passages, each passage's unit (0 to len(targets) - 1) and word weight, and the units' targets."""
+
+    seqs: list[list[int]]
+    segment: Tensor
+    weight: Tensor
+    targets: Tensor
+
+
 @dataclass(frozen=True)
 class Pretrained:
     """A pretraining run's result: the model shape, its tokenizer and the encoder's weights."""
@@ -122,15 +129,13 @@ class Pretrained:
         return cls(read_config(folder), read_tokenizer(folder), state["model"])
 
 
-def finetune(
-    language: Language, encoder: Path, folder: Path, settings: Settings, labels: pd.DataFrame | None = None
-) -> EncoderReader:
+def finetune(shipped: ShippedEncoder, encoder: Path, folder: Path, labels: pd.DataFrame | None = None) -> EncoderReader:
     """Fine-tunes the encoder pretrained in `encoder` on the recipe's rows, on default_device(), into `folder`.
 
-    pseudo reads `labels` (id, target_V, target_A: the blend's z scores of our speeches). The reports asked for
-    (settings.cv, settings.speaker_cv) go beside the reader as report.json.
+    pseudo reads `labels` (id, target_V, target_A: pseudo_labels). The reports asked for (settings.cv,
+    settings.speaker_cv) go beside the reader as report.json.
     """
-    device = default_device()
+    language, settings, device = shipped.language, shipped.settings, default_device()
     torch.manual_seed(SEED + settings.seed_offset)
     data = training_rows(language, settings, labels)
     pretrained = Pretrained.read(encoder)
@@ -141,38 +146,37 @@ def finetune(
     if settings.speaker_cv:
         report["speaker_cv"] = speaker_cross_validate(pretrained, data, settings, language, device)
     model = fit(pretrained, data, settings, device)
-    reader = EncoderReader(language, model, pretrained.tokenizer, asdict(settings), device)
+    reader = EncoderReader(language, shipped.columns, model, pretrained.tokenizer, asdict(settings), device)
     reader.save(folder)
     write_json(folder / "report.json", report)
     return reader
 
 
 def fit(pretrained: Pretrained, rows: Rows, settings: Settings, device: torch.device) -> Regressor:
-    """A fresh regressor on the pretrained weights, trained on capped passages; the holdout picks the best epoch."""
+    """A fresh regressor on the pretrained weights, trained on the loss's units; the holdout picks the best epoch."""
     model = Regressor(pretrained.config).to(device)
     model.enc.load_state_dict(pretrained.weights)
     rng = np.random.default_rng(SEED + settings.seed_offset)
     held = holdout(rows.groups, settings.holdout, rng)
-    seqs, target = training_passages(pretrained, rows.take(~held), settings.cap, rng)
+    units = training_units(pretrained, rows.take(~held), settings, rng)
     head = list(model.head.parameters())
     opt = torch.optim.AdamW(
         [{"params": model.enc.parameters(), "lr": settings.lr}, {"params": head, "lr": settings.lr * 10}],
         weight_decay=0.01,
     )
     base = [group["lr"] for group in opt.param_groups]
-    total = min(-(-len(seqs) // settings.batch) * settings.epochs, settings.max_steps or 10**9)
+    total = min(-(-len(units) // settings.batch) * settings.epochs, settings.max_steps or 10**9)
     best, best_r, step, loss = None, -np.inf, 0, torch.tensor(float("nan"))
     for epoch in range(settings.epochs):
         model.train()
-        order = rng.permutation(len(seqs))
+        order = rng.permutation(len(units))
         for i in range(0, len(order), settings.batch):
             if step >= total:
                 break
             factor = min((step + 1) / max(1, 0.06 * total), max(0.0, (total - step) / (0.94 * total)))
             for group, lr in zip(opt.param_groups, base):
                 group["lr"] = lr * factor
-            idx = order[i : i + settings.batch]
-            loss = update(model, opt, [seqs[j] for j in idx], target[idx], device)
+            loss = update(model, opt, units.batch(order[i : i + settings.batch], rng), device)
             step += 1
         r = holdout_r(model, pretrained.tokenizer, rows.take(held), device) if held.any() else np.nan
         print(f"  epoch {epoch + 1} step {step} loss {loss.item():.4f} holdout r {r:.4f}", flush=True)
@@ -186,13 +190,19 @@ def fit(pretrained: Pretrained, rows: Rows, settings: Settings, device: torch.de
     return model
 
 
-def update(model: Regressor, opt: torch.optim.AdamW, seqs: list[list[int]], y: Tensor, device: torch.device) -> Tensor:
-    """One optimizer step of masked MSE, a row rated on one axis training that axis alone; returns the loss."""
+def update(model: Regressor, opt: torch.optim.AdamW, batch: Batch, device: torch.device) -> Tensor:
+    """One optimizer step of masked MSE on each unit's word-weighted mean passage score; returns the loss.
+
+    A row rated on one axis trains that axis alone. A one-passage unit's mean is its passage's score, exactly.
+    """
     with mixed_precision(device, FINETUNING_BF16):
-        pred = model(*collate(seqs, device)).float()
-    y = y.to(device)
+        pred = model(*collate(batch.seqs, device)).float()
+    y = batch.targets.to(device)
+    segment, weight = batch.segment.to(device), batch.weight.to(device)
+    summed = torch.zeros(len(y), 2, device=device).index_add_(0, segment, pred * weight[:, None])
+    mean = summed / torch.zeros(len(y), device=device).index_add_(0, segment, weight)[:, None]
     rated = ~torch.isnan(y)
-    loss = ((pred - torch.nan_to_num(y)) ** 2 * rated).sum() / rated.sum().clamp(min=1)
+    loss = ((mean - torch.nan_to_num(y)) ** 2 * rated).sum() / rated.sum().clamp(min=1)
     opt.zero_grad(set_to_none=True)
     loss.backward()
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -208,17 +218,24 @@ def holdout(groups: np.ndarray, share: float, rng: np.random.Generator) -> np.nd
     return np.isin(groups, rng.choice(unique, int(len(unique) * share), replace=False))
 
 
-def training_passages(
-    pretrained: Pretrained, rows: Rows, cap: int, rng: np.random.Generator
-) -> tuple[list[list[int]], Tensor]:
-    """Token ids of at most `cap` random passages per text (all when cap is 0), each with its text's targets."""
-    found, owner, _ = passages(list(rows.texts))
+def training_units(pretrained: Pretrained, rows: Rows, settings: Settings, rng: np.random.Generator) -> Units:
+    """The fit's units: every text's passages as one unit (speech loss), or `cap` random passages each (passage loss).
+
+    The passage loss draws its passages once, here (all when cap is 0); the speech loss draws at every step.
+    """
+    found, owner, weight = passages(list(rows.texts))
+    tokenizer, length = pretrained.tokenizer, pretrained.config.max_len
+    if settings.loss == Loss.SPEECH:
+        bounds = np.searchsorted(owner, np.arange(len(rows.texts) + 1))
+        targets = torch.tensor(rows.targets, dtype=torch.float32)
+        return Units(encode(tokenizer, found, length), bounds, weight, targets, settings.cap)
     perm = rng.permutation(len(found))
     perm = perm[np.argsort(owner[perm], kind="stable")]
     rank = np.arange(len(perm)) - np.searchsorted(owner[perm], owner[perm])
-    keep = perm[rank < cap] if cap else perm
-    seqs = encode(pretrained.tokenizer, [found[j] for j in keep], pretrained.config.max_len)
-    return seqs, torch.tensor(rows.targets[owner[keep]], dtype=torch.float32)
+    keep = perm[rank < settings.cap] if settings.cap else perm
+    seqs = encode(tokenizer, [found[j] for j in keep], length)
+    targets = torch.tensor(rows.targets[owner[keep]], dtype=torch.float32)
+    return Units(seqs, np.arange(len(keep) + 1), np.ones(len(keep)), targets, 0)
 
 
 def holdout_r(model: Regressor, tokenizer: Tokenizer, rows: Rows, device: torch.device) -> float:

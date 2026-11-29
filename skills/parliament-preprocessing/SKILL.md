@@ -353,6 +353,8 @@ Build these reference objects from the cleaned tables; each keeps its keys and t
 - **Record break and style period:** section 7.
 - **Emotion gaps between chambers:** computed under the variants of section 6, never on the filtered rows alone, over the event periods and the analysis window, all named in `gap_period`. A contrast resting on one sitting day gets no interval, and `interval_note` says why.
 
+A chamber's emotion score blends four effects: the chamber itself (its rules, its language, its stenographers), the period, the topic, and only then the speakers' tone. A gap in levels between two chambers therefore cannot be told apart from a gap in transcription. The firmest comparison reads reactions rather than levels: it takes the moments when every chamber treats the same topic at the same dates, so that only the institution differs, and compares differences of differences.
+
 ## 13. Produce separate views and a reviewable handoff
 
 Write every derived output under one output directory of its own, apart from the raw files: full tables in Parquet or one DuckDB database, compact audits in CSV, JSON or Markdown. Do not require a particular notebook or the previous agent's helper code.

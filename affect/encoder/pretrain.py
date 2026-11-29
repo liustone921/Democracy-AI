@@ -197,4 +197,3 @@ def packed_rows(language: Language, folder: Path, settings: Settings, config: Co
     np.save(ids, rows)
     print(f"[corpus] {language} {len(docs)} docs, {rows.size / 1e6:.1f}M tokens, {time.time() - start:.0f}s")
     return rows
-

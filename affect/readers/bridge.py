@@ -24,9 +24,19 @@ from affect.readers.surface import NAMES, statistics
 ENGLISH = ("nrc_", "ctx_", "glove_", "en_")  # measures of the English translation, nrc_no_hits included
 NATIVE = "native_"  # measures of the original text
 SURFACE = tuple(f"srf_{name}" for name in NAMES)
-PARAMS = {"objective": "regression", "num_leaves": 63, "learning_rate": 0.05, "min_child_samples": 100,
-          "feature_fraction": 0.7, "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 10, "verbose": -1,
-          "seed": SEED, "num_threads": 8}
+PARAMS = {
+    "objective": "regression",
+    "num_leaves": 63,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 10,
+    "verbose": -1,
+    "seed": SEED,
+    "num_threads": 8,
+}
 ROWS = 200_000  # a seeded draw of the labelled English fit speeches
 ROUNDS = 800
 

@@ -1,0 +1,7 @@
+{
+ "module": "affect.readers.bridge",
+ "class": "Bridge",
+ "columns": [
+  "T2s_A"
+ ]
+}

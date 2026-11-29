@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.lexicon",
+ "class": "LexiconReader",
+ "columns": [
+  "F3_V",
+  "F3_A"
+ ]
+}

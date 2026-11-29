@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.word2vec",
+ "class": "SifReader",
+ "columns": [
+  "M_V",
+  "M_A"
+ ]
+}

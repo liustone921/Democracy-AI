@@ -101,7 +101,9 @@ def _scores(chunk: pd.DataFrame, manifest: Manifest) -> pd.DataFrame:
     """One reader's raw score columns on one chunk; runs in a process of its own."""
     frame = manifest.load().score(chunk)
     if not set(manifest.columns) <= set(frame.columns) or not frame.index.equals(chunk.index):
-        raise ValueError(f"{manifest.module}.{manifest.class_name} must return {manifest.columns} indexed like its input")
+        raise ValueError(
+            f"{manifest.module}.{manifest.class_name} must return {manifest.columns} indexed like its input"
+        )
     return frame[list(manifest.columns)]
 
 

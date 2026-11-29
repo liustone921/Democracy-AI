@@ -1,0 +1,22 @@
+{
+ "model": {
+  "vocab": 16384,
+  "width": 384,
+  "layers": 8,
+  "heads": 6,
+  "ff": 1536,
+  "max_len": 128,
+  "dropout": 0.1
+ },
+ "language": "en",
+ "columns": [
+  "NN_V",
+  "NN_A"
+ ],
+ "passage_words": 64,
+ "run": {
+  "recipe": "human",
+  "legacy_checkpoint": "ft_en_human.pt",
+  "legacy_command": "nn_finetune.py en --target human --cv (on enc_en.pt)"
+ }
+}

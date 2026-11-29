@@ -33,8 +33,14 @@ from lib import text_rules as T
 
 VIDEO = tuple(re.compile(rx, re.IGNORECASE) for rx in (T.VIDEO, T.VIDEO_PAREN))
 LETTER = re.compile(T.LETTER)
-TEXTS = ("validation_group_key", "procedural_category", "text_spoken", "is_video_placeholder", "stage_only",
-         "has_no_letters")
+TEXTS = (
+    "validation_group_key",
+    "procedural_category",
+    "text_spoken",
+    "is_video_placeholder",
+    "stage_only",
+    "has_no_letters",
+)
 META = ("id", "source", "date_parsed", *TEXTS)
 FIRST_MEASURE = "log_n_characters"  # a model view's supplied measures run from this column to its last
 
@@ -83,8 +89,10 @@ def load_split(split: Split) -> pd.DataFrame:
 def _parse(path: Path) -> tuple[pd.DataFrame, list[str]]:
     """Identity as text and every measure TRY_CAST to DOUBLE, file order kept: the notebook's parse of speech_raw."""
     literal = str(path).replace("'", "''")
-    source = (f"read_csv('{literal}', all_varchar = true, header = true, nullstr = '{inputs.NEVER_NULL}', "
-              "allow_quoted_nulls = false)")
+    source = (
+        f"read_csv('{literal}', all_varchar = true, header = true, nullstr = '{inputs.NEVER_NULL}', "
+        "allow_quoted_nulls = false)"
+    )
     with duckdb.connect() as con:
         columns = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()]
         measures = [c for c in columns if c not in inputs.IDENTITY]
@@ -100,15 +108,23 @@ def _clean(raw: str, source: str) -> tuple[str, str, str, bool, bool, bool]:
     text = T.normalize(raw)[0]
     found, cut = T.stage_directions(text)
     spoken = T.speaker(cut, source).text_body
-    return (T.digest(T.group_text(text)), procedural.rules.classify(raw, source).category.value, spoken,
-            any(v.fullmatch(text) for v in VIDEO), bool(found) and not LETTER.search(spoken), not LETTER.search(text))
+    return (
+        T.digest(T.group_text(text)),
+        procedural.rules.classify(raw, source).category.value,
+        spoken,
+        any(v.fullmatch(text) for v in VIDEO),
+        bool(found) and not LETTER.search(spoken),
+        not LETTER.search(text),
+    )
 
 
 def _masked(measures: pd.DataFrame) -> pd.DataFrame:
     """The measures as float32, each masked one NaN on a row with no NRC hit: the model views' rule."""
     nohit = measures["nrc_hit_count_log"].to_numpy() == 0
-    masked = {c: np.where(nohit, np.nan, measures[c].to_numpy()) if _is_masked(c) else measures[c].to_numpy()
-              for c in measures.columns}
+    masked = {
+        c: np.where(nohit, np.nan, measures[c].to_numpy()) if _is_masked(c) else measures[c].to_numpy()
+        for c in measures.columns
+    }
     return pd.DataFrame(masked, index=measures.index).astype(np.float32)
 
 

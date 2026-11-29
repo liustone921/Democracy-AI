@@ -1,0 +1,27 @@
+{
+ "selection": {
+  "C": 3.0,
+  "validation_accuracy": 0.9429,
+  "test_accuracy": 0.9438
+ },
+ "word": {
+  "analyzer": "word",
+  "ngram_range": [
+   1,
+   2
+  ],
+  "min_df": 3,
+  "max_features": 300000,
+  "sublinear_tf": true
+ },
+ "char": {
+  "analyzer": "char_wb",
+  "ngram_range": [
+   2,
+   5
+  ],
+  "min_df": 5,
+  "max_features": 300000,
+  "sublinear_tf": true
+ }
+}

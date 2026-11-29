@@ -1,0 +1,22 @@
+{
+ "model": {
+  "vocab": 16384,
+  "width": 384,
+  "layers": 8,
+  "heads": 6,
+  "ff": 1536,
+  "max_len": 128,
+  "dropout": 0.1
+ },
+ "language": "fr",
+ "columns": [
+  "NF_V",
+  "NF_A"
+ ],
+ "passage_words": 64,
+ "run": {
+  "recipe": "pseudo",
+  "legacy_checkpoint": "ft_fr_pseudo.pt",
+  "legacy_command": "nn_finetune.py fr --target pseudo --labels ../cache/r2/pseudo_fr_n2mix.parquet --epochs 1 --cap 1 (on enc_fr.pt)"
+ }
+}

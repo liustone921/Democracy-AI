@@ -31,6 +31,13 @@ def lexicon(artifacts: Path) -> None:
     module.train(nrc, norms).save(artifacts / "lexicon_fr")
 
 
+def allocine(artifacts: Path) -> None:
+    """AV_V: TF-IDF and logistic regression on Allociné's French movie reviews, C chosen on its validation split."""
+    from affect.readers import allocine as module
+
+    module.train(paths.PUBLIC / "allocine").save(artifacts / "allocine")
+
+
 def word2vec(artifacts: Path) -> None:
     """T3 (axes) and M (sif): skip-gram word2vec per language on fit, seed axes and the SIF ridge (owner B)."""
     from affect.readers import word2vec as module
@@ -65,28 +72,32 @@ def bridge(artifacts: Path) -> None:
 
 
 def pretrain(artifacts: Path) -> None:
-    """Each language's from-scratch encoder, pretrained on fit speeches and the rated texts (owner D); resumes."""
+    """Each language's encoder on fit speeches and the rated texts, and the wide French one (owner D); resumes.
+
+    fr_wide (legacy enc_frwide_ep) reads Corpus.WIDE, 400M tokens: the encoder NFpbag fine-tunes.
+    """
     from affect.encoder import pretrain as module
+    from affect.encoder.corpus import Corpus
 
     for language in Language:
         module.train(language, artifacts / "pretrained" / language.value)
+    wide = module.Settings(corpus=Corpus.WIDE, tokens=400e6)
+    module.train(Language.FRENCH, artifacts / "pretrained" / "fr_wide", wide)
 
 
 def finetune(artifacts: Path) -> None:
-    """NF (pseudo: the blend's French z without encoders) and NN (human ratings), today's settings (owner D)."""
+    """NF, NN and NFpbag (recipes.SHIPPED), the French ones on the frozen pseudo labels of record (owner D)."""
     from affect.encoder import finetune as module
-    from affect.readers.encoder import COLUMNS
+    from affect.encoder.recipes import SHIPPED, Recipe, pseudo_labels
 
-    encoded = {c for columns in COLUMNS.values() for c in columns}
-    labels = blend_fit.pseudo_labels(artifacts, blend_fit.renormalised(blend_fit.WEIGHTS[blend_fit.MODEL], encoded))
-    for language, folder in ((Language.FRENCH, "encoder_fr"), (Language.ENGLISH, "encoder_en")):
-        settings = module.SHIPPED[language]
-        pseudo = labels if settings.recipe == module.Recipe.PSEUDO else None
-        module.finetune(language, artifacts / "pretrained" / language.value, artifacts / folder, settings, pseudo)
+    labels = pseudo_labels(artifacts)
+    for folder, shipped in SHIPPED.items():
+        pseudo = labels if shipped.settings.recipe == Recipe.PSEUDO else None
+        module.finetune(shipped, artifacts / "pretrained" / shipped.pretrained, artifacts / folder, pseudo)
 
 
-STEPS = {  # in dependency order; moments and blend write moments.json, then blends/p0na_rechair.json
-    **{f.__name__: f for f in (surface, lexicon, word2vec, ridge, bridge, pretrain, finetune)},
+STEPS = {  # in dependency order; moments and blend write moments.json, then blends/swap_bag.json
+    **{f.__name__: f for f in (surface, lexicon, allocine, word2vec, ridge, bridge, pretrain, finetune)},
     "moments": blend_fit.fit_moments,
     "blend": blend_fit.fit_blend,
 }

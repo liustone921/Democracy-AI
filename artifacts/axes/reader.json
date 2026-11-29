@@ -1,0 +1,8 @@
+{
+ "module": "affect.readers.word2vec",
+ "class": "AxesReader",
+ "columns": [
+  "T3_V",
+  "T3_A"
+ ]
+}

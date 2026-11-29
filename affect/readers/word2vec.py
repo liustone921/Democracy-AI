@@ -33,19 +33,29 @@ SEED_WORDS = {  # per language and axis: (positive seeds, negative seeds), fixed
     Language.ENGLISH: {
         Axis.VALENCE: (
             "good nice excellent positive fortunate correct superior welcome proud success hope congratulate",
-            "bad nasty poor negative unfortunate wrong inferior shame disgrace failure crisis threat"),
+            "bad nasty poor negative unfortunate wrong inferior shame disgrace failure crisis threat",
+        ),
         Axis.AROUSAL: (
             "outrageous furious angry alarming shocking urgent appalling disgraceful scandal outrage excited thrilled",
-            "calm quiet routine technical steady gentle peaceful relaxed modest ordinary procedural minor")},
+            "calm quiet routine technical steady gentle peaceful relaxed modest ordinary procedural minor",
+        ),
+    },
     Language.FRENCH: {
         Axis.VALENCE: (
             "bon excellent positif heureux juste réussite merci félicite fier progrès espoir bravo",
-            "mauvais négatif malheureux faux échec honte scandale crise inacceptable grave menace catastrophe"),
+            "mauvais négatif malheureux faux échec honte scandale crise inacceptable grave menace catastrophe",
+        ),
         Axis.AROUSAL: (
-            ("scandaleux furieux colère inadmissible honteux indignation révoltant choquant urgence insupportable "
-             "intolérable scandale"),
-            ("calme tranquille serein technique simple ordinaire modeste paisible apaisé rédactionnel précision "
-             "coordination"))},
+            (
+                "scandaleux furieux colère inadmissible honteux indignation révoltant choquant urgence insupportable "
+                "intolérable scandale"
+            ),
+            (
+                "calme tranquille serein technique simple ordinaire modeste paisible apaisé rédactionnel précision "
+                "coordination"
+            ),
+        ),
+    },
 }
 
 
@@ -167,8 +177,10 @@ class SifReader:
     @cached_property
     def embeddings(self) -> dict[Language, Embedding]:
         """English unit vectors, and French unit vectors rotated onto the English space."""
-        return {Language.ENGLISH: self.vectors[Language.ENGLISH].embedding(),
-                Language.FRENCH: self.vectors[Language.FRENCH].embedding(self.rotation)}
+        return {
+            Language.ENGLISH: self.vectors[Language.ENGLISH].embedding(),
+            Language.FRENCH: self.vectors[Language.FRENCH].embedding(self.rotation),
+        }
 
     def score(self, speeches: pd.DataFrame) -> pd.DataFrame:
         """M_V and M_A of each speech's `text_spoken`, read with its own language's vectors."""
@@ -187,8 +199,11 @@ class SifReader:
         for lang, vectors in self.vectors.items():
             vectors.save(folder, lang)
         np.save(folder / "rotation.npy", self.rotation)
-        np.savez(folder / "ridge.npz", **{f"coef_{a.value}": self.coef[a] for a in Axis},
-                 **{f"intercept_{a.value}": self.intercept[a] for a in Axis})
+        np.savez(
+            folder / "ridge.npz",
+            **{f"coef_{a.value}": self.coef[a] for a in Axis},
+            **{f"intercept_{a.value}": self.intercept[a] for a in Axis},
+        )
         write_manifest(folder, self)
 
     @classmethod
@@ -250,8 +265,10 @@ def train_vectors(fit: pd.DataFrame) -> dict[Language, Vectors]:
 
     first = ~fit["validation_group_key"].duplicated().to_numpy()
     language, texts = languages(fit["source"]), fit["text_spoken"].to_numpy(object)
-    return {lang: Vectors.of(Word2Vec(tokens(texts[first & (language == lang)]), **asdict(Skipgram())).wv)
-            for lang in Language}
+    return {
+        lang: Vectors.of(Word2Vec(tokens(texts[first & (language == lang)]), **asdict(Skipgram())).wv)
+        for lang in Language
+    }
 
 
 def train_axes(vectors: dict[Language, Vectors]) -> AxesReader:
@@ -277,9 +294,13 @@ def anchors(english: Vocabulary, french: Vocabulary, translations: pd.DataFrame)
     known = translations[translations.english.isin(list(english.index)) & translations.french.isin(list(french.index))]
     pairs = list(zip(known.english, known.french))
     seen = set(pairs)
-    frequent = [w for w in sorted(set(english.index) & set(french.index)) if len(w) > 2
-                and english.counts[english.index[w]] >= SHARED_MIN_COUNT
-                and french.counts[french.index[w]] >= SHARED_MIN_COUNT]
+    frequent = [
+        w
+        for w in sorted(set(english.index) & set(french.index))
+        if len(w) > 2
+        and english.counts[english.index[w]] >= SHARED_MIN_COUNT
+        and french.counts[french.index[w]] >= SHARED_MIN_COUNT
+    ]
     return pairs + [(w, w) for w in frequent if (w, w) not in seen]
 
 
@@ -300,5 +321,9 @@ def train_sif(vectors: dict[Language, Vectors], rated: pd.DataFrame, translation
     rotation = procrustes(english, french, anchors(english.vocabulary, french.vocabulary, translations))
     x = english.embedding().embed(rated["text"].to_numpy(object))
     ridges = {a: Ridge(alpha=SIF_ALPHA).fit(x, rated[a.value]) for a in Axis}
-    return SifReader(vectors, rotation, {a: r.coef_ for a, r in ridges.items()},
-                     {a: np.asarray(r.intercept_, r.coef_.dtype) for a, r in ridges.items()})
+    return SifReader(
+        vectors,
+        rotation,
+        {a: r.coef_ for a, r in ridges.items()},
+        {a: np.asarray(r.intercept_, r.coef_.dtype) for a, r in ridges.items()},
+    )
