@@ -238,10 +238,10 @@ mark{background:#fde3e3;color:#7f1d21;border-radius:3px;padding:0 2px}
 .hero .hs{font:500 16px/1.4 Inter;color:var(--t1);margin-top:12px}
 .hero .hn{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12.5px;margin-top:6px}
 .hero .hr{position:relative;min-height:220px}
-.dcard{display:grid;grid-template-columns:16px minmax(0,1fr) 176px 390px;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid #f0f0f0}
+.dcard{display:grid;grid-template-columns:16px minmax(0,1fr) 176px 330px;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid #f0f0f0}
 .dcard .dq{font:500 14px/1.35 Inter;color:var(--t1)}.dcard .da{color:var(--t2);font-size:12.5px}
 .dcard .dact{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
-.dcard.dn{grid-template-columns:16px minmax(0,1fr) minmax(0,1.4fr) 90px;padding:8px 6px;opacity:.85}.dcard.dn .dq{font-size:13px;color:var(--t3);font-weight:400}
+.dcard.dn{grid-template-columns:16px minmax(0,1fr) minmax(0,1.4fr) 200px;padding:8px 6px;opacity:.85}.dcard.dn .dq{font-size:13px;color:var(--t3);font-weight:400}
 .dres{display:flex;gap:6px;align-items:center;color:var(--ok);font-size:12.5px;font-weight:500}.dcard.dn .st+div+.dres .ph-archive{color:var(--warn)}
 .esel{width:100px;flex:none;height:26px;border:0;border-radius:5px;box-shadow:0 0 0 1px #f3d2a8;color:#a35a0a;font:500 12px Inter;padding:0 6px;background:#fff;cursor:pointer}
 .dcard.flash{animation:fl 1.2s}@keyframes fl{0%{background:#eef0ff}100%{background:transparent}}
@@ -273,7 +273,7 @@ background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:500 12px Inter
 .ask{position:sticky;bottom:18px;margin:0 auto;width:min(640px,90%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 7px 7px 22px;box-shadow:0 8px 30px rgba(20,16,12,.10),0 1px 3px rgba(20,16,12,.08);border:1px solid #eeebe3;z-index:3}
 .ask input{flex:1;border:0;outline:0;font:14px Inter;color:var(--t1);background:transparent}
 .askgo{width:34px;height:34px;border-radius:50%;background:#8a8a8f;color:#fff;display:grid;place-items:center}.askgo:hover{background:#111312}
-.view:has(.wf){background:#faf9f7}
+.home3{max-width:1140px;width:100%;margin:0 auto;padding:30px 36px 0}
 .wf{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:26px;max-width:1140px;width:100%;margin:0 auto;padding:34px 36px 0}
 .wtitle{font:500 32px/1.2 Inter;letter-spacing:-.02em;color:#1a1a1a;margin-bottom:22px}
 .whero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:150px;border-radius:16px;padding:26px 30px;background-size:cover;background-position:center 40%;color:#fff;overflow:hidden}
@@ -662,36 +662,33 @@ const DBTN={d1:['bell-ringing','Verser'],d3:['file-plus','Ajouter à la note'],d
 const DSPARK={d1:()=>sparkline(T.yearly.data.us_congress.map(r=>r[1]),{w:72,h:22,color:COL.us_congress}),d3:()=>ivMini(OPP.assemblee.eff,OPP.assemblee.ic,{w:72}),d2:()=>sparkline(T.juin2022.sem.map(q=>q.gap),{w:72,h:22}),
   d4:()=>sparkline(RORD.map(s=>{const h=T.horizon.data.find(q=>q.w==='toute la période'&&q.theme==='digital'&&q.s===s);return h?h.att:0}),{w:72,h:22}),d5:()=>ivMini(SCA.pt[1],(SCA.pt[2]-SCA.pt[0])/2,{w:72,min:-0.4,max:0.8}),d6:()=>''};
 const DUE=Object.fromEntries(DEC.map(d=>[d.id,d.due]));const UNDO_MS=10000;
-let HTAB='today';
-function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),past=DQ.filter(d=>['done','cancel'].includes(ST.status[d.id])),nd=open.length;
-  const urgent=open.find(d=>d.id==='d6'&&!(d.blocked&&d.blocked()))||open.slice().sort((a,b)=>DQ.indexOf(a)-DQ.indexOf(b))[0];
+function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),nd=open.length;
   let hidden=false;try{hidden=localStorage.getItem('thymos-hero-x')==='1'}catch(e){}
-  const row=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
-    if(dn)return `<div class="wrow dn"><span class="wt">${DUE[d.id]}</span><div><div class="wq">${esc(d.q)}</div><div class="wa ok">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Décidé')}</div></div>
-      <div class="wact">${UNDO&&UNDO.id===d.id?`<button class="sbtn" onclick="undo()">${icon('arrow-counter-clockwise')}Annuler</button>`:''}<button class="chev" data-det="${k}" title="Détail">${icon('caret-right')}</button></div></div>`;
+  const cards=[{q:'Ailleurs qu\'aux États-Unis ?',r:'a',a:`Oui, à la Camera (${pm(TR.italia.w.slope,TR.italia.w.ci)} par décennie)`,c:()=>ivChart(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,lo:TR[s].w.slope-TR[s].w.ci,hi:TR[s].w.slope+TR[s].w.ci,color:COL[s],strong:Math.abs(TR[s].w.slope)>TR[s].w.ci})),{W:300,min:-0.3,max:0.4,lw:70,rh:17,ticks:[],vw:44})},
+   {q:'Pourquoi ?',r:'p',a:`La configuration du pouvoir : ${pm(T.juin2022.did,T.juin2022.ci)} depuis juin 2022`,c:()=>gapSteps({W:300,H:92,mini:true})},
+   {q:'Et en 2027 ?',r:'5',a:`Sans majorité absolue : ${fr(SCA.pct[1],0,true)} % [${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}]`,c:()=>ivChart([{label:'Sans majorité',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true},{label:'Groupe opposé',v:SCC.pt[1],lo:SCC.pt[0],hi:SCC.pt[2],strong:true,color:'#d6588f'},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153'}],{W:300,min:-0.3,max:0.8,lw:92,rh:26,ticks:[],vw:44})}];
+  const card=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
+    if(dn)return `<div class="dcard dn">${st(s)}<div class="dq">${esc(d.q)}</div><div class="dres">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Décidé')}</div><div class="dact">${UNDO&&UNDO.id===d.id?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Annuler</button>`:''}<button class="btn ghost sm" data-det="${k}">Détail ${icon('caret-right')}</button></div></div>`;
     const bl=d.blocked&&d.blocked();
-    return `<div class="wrow"><span class="wt">${DUE[d.id]}</span><div style="min-width:0"><div class="wq">${esc(d.q)}</div><div class="wa">${d.ans()}</div></div>
-      <div class="wact"><span class="hov">${DSPARK[d.id]()}${d.ecart?`<select class="esel" data-ec="${k}" title="Écarter, avec un motif"><option value="">Écarter</option>${RSN.map(r=>`<option>${r}</option>`).join('')}</select>`:''}<button class="chev" data-det="${k}" title="Détail">${icon('caret-right')}</button></span>
-      <button class="sbtn" data-do="${k}" ${bl?'disabled title="Des chiffres n\'ont pas encore de phrase source"':''}>${icon(bi)}${bv}</button></div></div>`};
-  const tab=HTAB==='today'?(urgent?`<div class="tcard-row"><span class="tic">${icon(DBTN[urgent.id][0])}</span><div style="min-width:0"><div class="wq">${esc(DQ.find(x=>x===urgent).q)}</div><div class="wa">${urgent.ans()} · échéance ${DUE[urgent.id]}</div></div><button class="bpill" data-do="${DQ.indexOf(urgent)}">${DBTN[urgent.id][1]}</button></div>`:`<div class="tcard-row"><div class="wa">Plus rien à décider aujourd'hui.</div></div>`)
-    :(past.length?past.map(d=>`<div class="tcard-row"><span class="tic">${icon('check')}</span><div><div class="wq">${esc(d.q)}</div><div class="wa">${esc((ST.done||{})[d.id]||'Décidé')}</div></div></div>`).join(''):`<div class="tcard-row"><div class="wa">Aucune décision prise.</div></div>`);
-  $('#view').innerHTML=`<div class="wf"><div class="wmain"><h1 class="wtitle">Bon retour, Thomas</h1>
-    ${hidden?'':`<div class="whero" style="background-image:linear-gradient(90deg,rgba(14,16,30,.86) 0%,rgba(14,16,30,.55) 45%,rgba(14,16,30,.08) 100%),url(img/hemicycle.jpg)">
+    return `<div class="dcard">${st(s)}<div style="min-width:0"><div class="bl" style="padding:0 0 3px">Question</div><div class="dq">${esc(d.q)}</div><div class="bl" style="padding:8px 0 3px">Réponse</div><div class="da">${d.ans()}</div></div>
+     <div><div class="bl" style="padding:0 0 4px">Données</div>${d.mini()}</div>
+     <div class="dact">${d.ecart?`<select class="esel" data-ec="${k}" title="Écarter, avec un motif"><option value="">Écarter</option>${RSN.map(r=>`<option>${r}</option>`).join('')}</select>`:''}
+      <button class="btn ${d.ok?'success':'primary'} sm" data-do="${k}" ${bl?'disabled title="Des chiffres n\'ont pas encore de phrase source"':''}>${icon(bi)}${bv}</button>
+      <button class="btn ghost sm" data-det="${k}">Détail ${icon('caret-right')}</button></div></div>`};
+  const first=open[0];
+  $('#view').innerHTML=`<div class="home3"><div class="qrow"><h1 class="wtitle" style="margin:0">Bon retour, Thomas</h1><button class="pill" onclick="noteDrawer()">${icon('file-text')}Note (${noteItems().length})</button></div>
+    ${hidden?'':`<div class="whero" style="margin-top:18px;background-image:linear-gradient(90deg,rgba(14,16,30,.86) 0%,rgba(14,16,30,.55) 45%,rgba(14,16,30,.08) 100%),url(img/hemicycle.jpg)">
       <div><div class="whh">${nd} décision${nd>1?'s':''} à prendre pour le CAPS</div><div class="whs">Avant l'exercice d'alerte précoce du vendredi 4 décembre</div></div>
-      <button class="wpill" id="hgo">Commencer</button><button class="wx" id="hx" title="Masquer">${icon('x')}</button>
+      ${first?`<button class="wpill" id="hgo">Commencer</button>`:''}<button class="wx" id="hx" title="Masquer">${icon('x')}</button>
       <span class="wcred">Photo : Richard Ying et Tangui Morlier, CC BY-SA 3.0, Wikimedia Commons</span></div>`}
-    <div class="tcard"><div class="tcard-h"><div class="seg wseg"><button data-t="today" aria-pressed="${HTAB==='today'}">Aujourd'hui</button><button data-t="past" aria-pressed="${HTAB==='past'}">Passées</button></div><button class="pill" onclick="noteDrawer()">${icon('file-text')}Note (${noteItems().length})</button>
-</div>${tab}</div>
-    <div class="wsec"><span class="wsl">Décisions de la semaine</span><span class="wmono">Fondé sur 1,68 M discours</span><button class="chev" style="margin-left:auto" title="Chercher">${icon('magnifying-glass')}</button></div>
-    <div class="wlist">${DQ.map(row).join('')}</div><div style="height:90px"></div></div>
-   <aside class="wstats"><div><b>1,68 M</b> discours</div><div><b>5</b> chambres</div><div><b>3</b> thèmes qui montent</div></aside></div>
+    <div class="cards3" style="padding:0;margin-top:18px">${cards.map(c=>`<a class="qcard" href="#/${c.r}" style="gap:6px;padding:12px 14px"><div class="cq" style="font-size:14px;margin:0">${c.q}</div>${c.c()}<div class="ca">${c.a}</div></a>`).join('')}</div>
+    <div class="qh" style="margin-top:22px">Décisions à prendre <span class="tag">${nd}</span></div>${DQ.map(card).join('')}<div style="height:90px"></div></div>
    <form class="ask" id="ask"><input placeholder="Demandez à Thymos… ou collez un texte pour en mesurer le ton" id="askin"><button class="askgo" title="Envoyer">${icon('arrow-up')}</button></form>`;
   document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>decide(+b.dataset.do));
   document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value)decide(+e.dataset.ec,e.value)});
   document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>DQ[+b.dataset.det].det());
-  document.querySelectorAll('.wseg button').forEach(b=>b.onclick=()=>{HTAB=b.dataset.t;home()});
   if($('#hx'))$('#hx').onclick=()=>{try{localStorage.setItem('thymos-hero-x','1')}catch(e){}home()};
-  if($('#hgo'))$('#hgo').onclick=()=>{if(urgent)urgent.det()};
+  if($('#hgo'))$('#hgo').onclick=()=>{const c=document.querySelector('.dcard:not(.dn)');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash')}};
   $('#ask').onsubmit=e=>{e.preventDefault();const t=$('#askin').value.trim();if(!t)return;S8.text=t;S8.res=null;location.hash='#/8';score8()}}
 function heroArt(){const W=520,H=210,cs=[[86,150,46],[188,118,40],[282,160,52],[382,112,44],[462,158,40]];let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7b84e0"/><stop offset=".55" stop-color="#b9a6e8"/><stop offset="1" stop-color="#f6b89a"/></linearGradient>
