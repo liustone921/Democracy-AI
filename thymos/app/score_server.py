@@ -177,7 +177,7 @@ class Model:
             top[nm] = [{"term": " / ".join(sorted(names.get(int(idx[i]), ["?"]))), "weight": round(float(w[i]), 5)} for i in o]
         anger_ref = a[f"ref_anger_{chamber}"]
         return {
-            "version": "k3", "label": "estimation sur texte brut, version k3", "chamber": chamber,
+            "version": "k3", "label": "Mesure par nos modèles (k3), sans IA générative", "chamber": chamber,
             "valence": round(v, 4), "arousal": round(ar, 4),
             "pct_valence": round(self.pct(a[f"ref_V_{chamber}"], v), 4), "pct_arousal": round(self.pct(a[f"ref_A_{chamber}"], ar), 4),
             "k1": {"valence": round(float(self.scale("k1", "V", k1["V"])), 4), "arousal": round(float(self.scale("k1", "A", k1["A"])), 4)},

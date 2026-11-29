@@ -270,7 +270,8 @@ background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:500 12px Inter
 .sbtn:hover{background:#e6e6ee}.sbtn[disabled]{opacity:.45;cursor:not-allowed}.sbtn .ph{font-size:15px}
 .chev{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--t4)}.chev:hover{background:var(--hover);color:var(--t1)}
 .lrow .esel{width:86px;opacity:0;transition:opacity .15s}.lrow:hover .esel,.lrow .esel:focus{opacity:1}
-.ask{position:sticky;bottom:18px;margin:0 auto;width:min(640px,90%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 7px 7px 22px;box-shadow:0 8px 30px rgba(20,16,12,.10),0 1px 3px rgba(20,16,12,.08);border:1px solid #eeebe3;z-index:3}
+.ask{position:sticky;bottom:18px;margin:0 auto;width:min(640px,90%);display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 7px 7px 18px;box-shadow:0 8px 30px rgba(20,16,12,.10),0 1px 3px rgba(20,16,12,.08);border:1px solid #eeebe3;z-index:3}
+.askic{color:var(--t4);display:grid;place-items:center}.askic .ph{font-size:17px}.askm{height:34px;border-radius:999px;padding:0 16px}
 .ask input{flex:1;border:0;outline:0;font:14px Inter;color:var(--t1);background:transparent}
 .askgo{width:34px;height:34px;border-radius:50%;background:#8a8a8f;color:#fff;display:grid;place-items:center}.askgo:hover{background:#111312}
 .home3{max-width:1140px;width:100%;margin:0 auto;padding:30px 36px 0}
@@ -300,6 +301,35 @@ background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:500 12px Inter
 .wstats{align-self:start;margin-top:60px;
 border-radius:16px;background:#f3f2ef;border:1px solid #eeebe3;padding:26px 26px;display:flex;flex-direction:column;gap:14px;font-size:16px;color:#4d4a42}
 .wstats b{font:400 34px/1 'EB Garamond',Georgia,serif;color:#1a1a1a;margin-right:8px;letter-spacing:-.02em}
+.sc27 svg text.lbl{font-size:14px}
+.vmask{position:fixed;inset:0;background:rgba(20,20,26,.28);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:20;opacity:0;transition:opacity .16s}
+.vmask.on{opacity:1}
+.vbox{width:560px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.28);overflow:hidden;transform:translateY(6px) scale(.985);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.vmask.on .vbox{transform:none}
+.vhead{display:flex;align-items:center;gap:12px;padding:18px 20px 12px}
+.vic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.vic .ph{font-size:18px}
+.vic.primary{background:#ecedfb;color:#3d47b5}.vic.success{background:#e3f5ec;color:#1d7f50}.vic.warning{background:#fdf0e1;color:#a35a0a}
+.vt{font:600 17px/1.25 Inter}.vsub{color:var(--t3);font-size:12.5px}
+.vbody{padding:4px 20px 6px;display:flex;flex-direction:column;gap:10px}
+.vobj{font:500 14.5px/1.45 Inter;color:var(--t1);background:#fafafb;border:1px solid #efeff2;border-radius:10px;padding:10px 12px}
+.vfigs{display:flex;gap:18px;flex-wrap:wrap}.vfigs b{display:block;font:600 18px Inter;letter-spacing:-.01em}.vfigs small{color:var(--t3);font-size:11.5px}
+.vsrc,.vrow{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--t3)}.vrow{font-size:12.5px;color:var(--t2)}.vrow b{font-weight:500;color:var(--t1)}
+.vlab{font:500 11px Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--t4);margin-top:4px}
+.vreasons{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.vreasons label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--t2);cursor:pointer}.vreasons input{accent-color:#f2994a}
+.vnote{height:32px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:7px;padding:0 10px;font:13px Inter}
+.veff{list-style:none;display:flex;flex-direction:column;gap:5px;padding:0}.veff li{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t2)}.veff .ph{color:var(--ok);font-size:14px}
+.vfoot{display:flex;gap:8px;padding:14px 20px 18px;border-top:1px solid #f2f2f4;margin-top:8px}
+.btn.warning[data-ok]{background:#f2994a;color:#fff;box-shadow:none}
+.orbwrap{display:flex;align-items:center;gap:22px;padding:30px 34px 14px}
+canvas.orb{width:160px;height:160px;flex:none}
+.osteps{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.osteps li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t4);opacity:.45;transition:opacity .2s,color .2s}
+.osteps li.cur{opacity:1;color:var(--t1);font-weight:500}.osteps li.done{opacity:1;color:var(--t1)}
+.ock{width:18px;height:18px;border-radius:50%;border:1.5px solid #e2e2e6;display:grid;place-items:center;flex:none}
+.osteps li.cur .ock{border-color:#5e6ad2}.osteps li.cur .ock::after{content:"";width:6px;height:6px;border-radius:50%;background:#5e6ad2;animation:opt 900ms ease-in-out infinite}
+.osteps li.done .ock{background:#1d7f50;border-color:#1d7f50}.osteps li.done .ock::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);animation:ock .22s cubic-bezier(.16,1,.3,1) both}
+@keyframes opt{0%,100%{opacity:.35}50%{opacity:1}}@keyframes ock{from{transform:rotate(45deg) scale(.3);opacity:0}to{transform:rotate(45deg) translate(-1px,-1px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.vmask,.vbox,.osteps li{transition:none}.osteps li *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -368,32 +398,40 @@ function logHTML(items){return items.length?`<div class="log">${items.map(e=>`<d
 
 /* ---------- small chart helpers (SVG strings) ---------- */
 // horizontal interval rows: [{label, v, lo, hi, color, strong, sub}] on a shared axis
-function ivChart(rows,{W=560,min,max,zero=0,unit='',lw=150,rh=30,ticks=[],fmt=v=>fr(v,2,true),click,vw=70,tsign=true}={}){
-  const H=rows.length*rh+26,x=v=>lw+(v-min)/(max-min)*(W-lw-vw);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;
-  ticks.forEach(t=>{s+=`<line x1="${x(t)}" y1="4" x2="${x(t)}" y2="${H-20}" stroke="#f0f0f0"/><text x="${x(t)}" y="${H-6}" text-anchor="middle">${fr(t,t%1?1:0,tsign)}${unit}</text>`});
-  if(zero!=null&&zero>=min&&zero<=max)s+=`<line x1="${x(zero)}" y1="4" x2="${x(zero)}" y2="${H-20}" stroke="#c9c9cc"/>`;
-  rows.forEach((r,i)=>{const y=i*rh+rh/2+4,c=r.color||'var(--accent)';
-    s+=`<g ${click?`class="hit" data-i="${i}"`:''} style="cursor:${click?'pointer':'default'}"><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
-    <text class="lbl" x="0" y="${y+4}">${esc(r.label)}</text>
-    <line x1="${x(r.lo)}" y1="${y}" x2="${x(r.hi)}" y2="${y}" stroke="${c}" stroke-width="${r.strong?5:3}" stroke-linecap="round" opacity="${r.strong?.35:.22}"/>
-    <circle cx="${x(r.v)}" cy="${y}" r="${r.strong?4.5:3.5}" fill="${r.strong?c:'#fff'}" stroke="${c}" stroke-width="1.75"/>
-    <text class="val" x="${W-vw+8}" y="${y+4}">${r.txt||fmt(r.v)}</text></g>`});
-  return s+'</svg>'}
 function sparkline(vals,{w=96,h=22,color='var(--accent)'}={}){const mn=Math.min(...vals),mx=Math.max(...vals),p=vals.map((v,i)=>[2+i*(w-4)/(vals.length-1),h-3-(v-mn)/((mx-mn)||1)*(h-6)]);
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="2.2" fill="${color}"/></svg>`}
-function ivMini(v,ci,{min=-1,max=1,w=110}={}){const x=t=>4+(t-min)/(max-min)*(w-8);return `<svg width="${w}" height="14" viewBox="0 0 ${w} 14"><line x1="4" y1="7" x2="${w-4}" y2="7" stroke="#ececec" stroke-width="2"/><line x1="${x(0)}" y1="2" x2="${x(0)}" y2="12" stroke="#c9c9cc"/><line x1="${x(v-ci)}" y1="7" x2="${x(v+ci)}" y2="7" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" opacity=".35"/><circle cx="${x(v)}" cy="7" r="3.2" fill="#5e6ad2"/></svg>`}
 const meter=(r)=>`<span class="meter">${[.2,.4,.6,.75,.9].map(t=>`<b class="${r>=t?'on':''}"></b>`).join('')}</span>`;
-function gapSteps({W=560,H=170,mini=false}={}){const S=T.juin2022.sem,pad=mini?16:44,x=i=>pad+i*(W-pad*2)/(S.length-1),mn=-0.6,mx=0.85,y=v=>H-22-(v-mn)/(mx-mn)*(H-34);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;
-  s+=`<line x1="${pad-4}" y1="${y(0)}" x2="${W-pad+4}" y2="${y(0)}" stroke="#c9c9cc"/>`;
-  if(!mini)[-0.5,0.5].forEach(v=>s+=`<line x1="${pad-4}" y1="${y(v)}" x2="${W-pad+4}" y2="${y(v)}" stroke="#f0f0f0"/><text x="${pad-8}" y="${y(v)+4}" text-anchor="end">${fr(v,1,true)}</text>`);
-  if(!mini)s+=`<text x="${pad-8}" y="${y(0)+4}" text-anchor="end">0</text>`;
-  const xj=(x(2)+x(3))/2;s+=`<line x1="${xj}" y1="6" x2="${xj}" y2="${H-22}" stroke="#dadada" stroke-dasharray="3 3"/>`;
-  if(!mini)s+=`<text class="an" x="${xj+6}" y="16">Législatives, juin 2022</text><text x="${xj+6}" y="30">Assemblée sans majorité absolue</text>`;
-  S.forEach((p,i)=>{s+=`<line x1="${x(i)}" y1="${y(p.gap-p.ic)}" x2="${x(i)}" y2="${y(p.gap+p.ic)}" stroke="#5e6ad2" stroke-width="${mini?3:5}" stroke-linecap="round" opacity=".25"/>`});
-  s+=`<path d="${S.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p.gap)).join(' ')}" fill="none" stroke="#5e6ad2" stroke-width="1.75"/>`;
-  S.forEach((p,i)=>{s+=`<circle class="${mini?'':'hit'}" data-i="${i}" cx="${x(i)}" cy="${y(p.gap)}" r="${mini?2.5:4}" fill="#fff" stroke="#5e6ad2" stroke-width="1.75"/>`;
+
+/* plain charts (no interval glyphs): bars from zero, values written, margin as grey text */
+const CLS=(v,ci)=>Math.abs(v)<=ci?'flat':v>0?'up':'down';const CCOL={up:'#5e6ad2',flat:'#c4c4c8',down:'#e5806f'};
+function hBars(rows,{W=420,lw=86,max,rh=26,unit=' par décennie',chips=true,fmtv=v=>fr(v,2,true)}={}){max=max||Math.max(...rows.map(r=>Math.abs(r.v)))*1.05;
+  const neg=rows.some(r=>r.v<0),vw=chips?190:120,z=neg?lw+(W-lw-vw)*.32:lw,sc=(W-vw-z)/max,H=rows.length*rh+4;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><line x1="${z}" x2="${z}" y1="0" y2="${H}" stroke="#e6e6e8"/>`;
+  rows.forEach((r,i)=>{const y=i*rh+4,c=r.cls||CLS(r.v,r.ci||0),w=Math.abs(r.v)*sc,x0=r.v>=0?z:z-w,xe=r.v>=0?z+w:z;
+    g+=`<text class="lbl" x="0" y="${y+rh/2+1}">${esc(r.label)}</text><rect x="${x0.toFixed(1)}" y="${y+4}" width="${Math.max(w,1.5).toFixed(1)}" height="${rh-12}" rx="3" fill="${CCOL[c]}"/>
+     <text x="${(r.v>=0?xe:z)+6}" y="${y+rh/2+1}" class="val">${r.txt||fmtv(r.v)+unit}</text>${r.ci!=null?`<text x="${(r.v>=0?xe:z)+6+(((r.txt||fmtv(r.v)+unit).length)*6.9)}" y="${y+rh/2+1}" style="font-size:10.5px;fill:#a0a0a4">± ${fr(r.ci,2)}</text>`:''}
+     ${chips&&r.ci!=null?`<text x="${W-2}" y="${y+rh/2+1}" text-anchor="end" style="font:500 10.5px Inter;fill:${c==='flat'?'#a0a0a4':CCOL[c]}">${c==='flat'?'pas nette':'nette'}</text>`:''}`});
+  return g+'</svg>'}
+function oppBars({W=420,H=200,keys=['assemblee','senat','italia'],mini=false}={}){const CG=T.campglobal.data,bw=mini?14:34,gap=mini?6:10,grp=(W-20)/keys.length,y0=H-(mini?4:30),sc=(H-(mini?10:64))/3;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#e6e6e8"/>`;
+  keys.forEach((k,i)=>{const a=CG[k].gouvernement.colere,b=CG[k].opposition.colere,cx=10+grp*i+grp/2,eff=OPP[k],clear=Math.abs(eff.eff)>eff.ic;
+    [[a,'#c4c4c8','Au gouv.'],[b,clear?'#5e6ad2':'#c4c4c8','Opposition']].forEach(([v,c,l],j)=>{const x=cx-bw-gap/2+j*(bw+gap),h=v*sc;
+      g+=`<rect x="${x}" y="${y0-h}" width="${bw}" height="${h}" rx="3" fill="${c}"/>`;if(!mini)g+=`<text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" class="val">${fr(v,2)}</text><text x="${x+bw/2}" y="${y0+14}" text-anchor="middle" style="font-size:10.5px">${l}</text>`});
+    if(!mini)g+=`<text x="${cx}" y="${y0+28}" text-anchor="middle" class="lbl">${CH[k].short}</text><text x="${cx}" y="16" text-anchor="middle" style="font:600 12px Inter;fill:${clear?'#3d47b5':'#929294'}">${clear?fr(eff.eff,2,true)+' point':'pas d\'effet'}</text>`});
+  return g+'</svg>'}
+function scenBars({W=420,rh=28,lw=150,rows}={}){rows=rows||[[false,false,'Sans majorité absolue'],[false,true,'Un groupe passe dans l\'opposition'],[true,false,'Majorité retrouvée']];
+  return hBars(rows.map(([mj,gp,l])=>{const [m,lo,hi]=scEffect(mj,gp),pc=v=>Math.abs(v/SB*100)<.5?'0 %':fr(v/SB*100,0,true)+' %';return {label:l,v:m/SB*100,cls:Math.abs(m)<(hi-m)?'flat':m>0?'up':'down',txt:`${pc(m)} (entre ${pc(lo)} et ${pc(hi)})`}}),{W,lw,rh,unit:'',chips:false,max:30})}
+function miniOpp(){return oppBars({W:170,H:48,keys:['assemblee','italia'],mini:true})}
+
+function gapSteps({W=560,H=170,mini=false}={}){const S=T.juin2022.sem,pad=mini?16:44,x=i=>pad+i*(W-pad*2)/(S.length-1),mn=-0.3,mx=0.75,y=v=>H-22-(v-mn)/(mx-mn)*(H-34);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;const xj=(x(2)+x(3))/2;
+  s+=`<rect x="${xj}" y="4" width="${W-pad+4-xj}" height="${H-26}" fill="#f3f3f9"/>`;
+  s+=`<line x1="${pad-4}" y1="${y(0)}" x2="${W-pad+4}" y2="${y(0)}" stroke="#e0e0e3"/>`;
+  if(!mini){s+=`<text x="${pad-8}" y="${y(0)+4}" text-anchor="end">0</text><text x="${pad-8}" y="${y(0.5)+4}" text-anchor="end">+0,5</text><line x1="${pad-4}" y1="${y(.5)}" x2="${W-pad+4}" y2="${y(.5)}" stroke="#f3f3f3"/>`;
+    s+=`<text class="an" x="${xj+10}" y="22">Depuis juin 2022 : Assemblée sans majorité absolue</text><text x="${xj+10}" y="38" style="font:600 15px Inter;fill:#3d47b5">${fr(T.juin2022.did,2,true)} point d'écart</text>`}
+  s+=`<path d="${S.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p.gap)).join(' ')}" fill="none" stroke="#5e6ad2" stroke-width="${mini?1.75:2.25}"/>`;
+  S.forEach((p,i)=>{s+=`<circle class="${mini?'':'hit'}" data-i="${i}" cx="${x(i)}" cy="${y(p.gap)}" r="${mini?2.5:5}" fill="#fff" stroke="#5e6ad2" stroke-width="1.75"/>`;
+    if(!mini)s+=`<text x="${x(i)}" y="${y(p.gap)-10}" text-anchor="middle" class="val">${fr(p.gap,2,true)}</text>`;
     s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${mini?(i%2?'':p.s.slice(0,4)):p.s.replace('S',' S')}</text>`});
   return s+'</svg>'}
 
@@ -428,7 +466,7 @@ const RT={1:'c/1',2:'c/2',3:'c/3',4:'c/4',5:'5',6:'6',7:'7',8:'8'};
 const NAV=[['0','house','Accueil'],['a','bell-ringing','Verser à l\'alerte'],['p','file-plus','Retenir un constat'],['t','calendar-plus','Inscrire au programme'],['5','flask','Retenir une hypothèse']];
 function side(cur){const top=cur.split('/')[0];
   $('#side').innerHTML=`<div class="ws"><svg style="color:#111312"><use href="#thymos"/></svg>Thymos</div>`+NAV.map(n=>`<a class="nav" href="#/${n[0]}" ${top===n[0]?'aria-current="page"':''}>${icon(n[1])}<span class="lbl">${n[2]}</span></a>`).join('')+
-  `<details class="tools" ${['7','8'].includes(top)?'open':''}><summary class="sec">Outils</summary><a class="nav" href="#/8" ${top==='8'?'aria-current="page"':''}>${icon('text-aa')}<span class="lbl">Coller un texte</span></a><a class="nav" href="#/7" ${top==='7'?'aria-current="page"':''}>${icon('gauge')}<span class="lbl">Modèle</span></a></details>`}
+  `<div class="sec" style="margin-top:18px">Outils</div><a class="nav" href="#/8" ${top==='8'?'aria-current="page"':''}>${icon('text-aa')}<span class="lbl">Coller un texte</span></a><a class="nav" href="#/7" ${top==='7'?'aria-current="page"':''}>${icon('gauge')}<span class="lbl">Modèle</span></a>`}
 function head({crumb,title,lede,chal}){return `<div class="ph-head"><div class="crumb">${crumb}</div><h1>${title}</h1>${lede?`<div class="lede">${lede}</div>`:''}${chal?`<div class="chal"><span class="tagq">Question du challenge</span><span>${chal}</span></div>`:''}</div>`}
 
 /* ---------- drawer ---------- */
@@ -492,18 +530,44 @@ function rMark(){if(!RS.sel.size){toast('Choisir au moins une chambre');return}c
   act(`a marqué la période ${mLabel(Math.max(0,a))} → ${mLabel(b)}`,`Constat de note créé, ${figs.length} chiffre${figs.length>1?'s':''} à sourcer`,'go','d6');side('r')}
 
 /* ---------- objects + action types (each decision writes an object and a log row) ---------- */
-function createObj(type,params,eff,dec,k='go'){(ST.objects=ST.objects||[]).push({type,params,t:now()});if(dec&&ST.status[dec]!==undefined){(ST.done=ST.done||{})[dec]=`${type} par vous, à ${hhmm()}${eff?' · '+eff:''}`}
+function createObj(type,params,eff,dec,k='go'){(ST.objects=ST.objects||[]).push({type,params,t:now()});if(dec&&ST.status[dec]!==undefined){(ST.done=ST.done||{})[dec]=`${type} par Thomas, à ${hhmm()}${eff?' · '+eff:''}`}
 if(dec&&ST.status[dec]!==undefined)ST.status[dec]=k==='wa'?'cancel':'done';
   act(`a créé « ${type} » (${params})`,eff,k,dec);side(location.hash.replace('#/','').split('/')[0]||'0')}
 function addConstat(id,title,figs,dec){const it=noteItems();if(it.some(x=>x.id===id)){toast('Ce constat est déjà dans la note');return}
   it.push({id,title,figs});createObj('Constat de note',title,`${figs.length} chiffre${figs.length>1?'s':''} ajouté${figs.length>1?'s':''} à la note`,dec)}
-function reasonForm({title,opts,ok}){const w=document.createElement('div');w.className='modal';
-  w.innerHTML=`<div class="mbox"><div class="h3" style="margin-bottom:4px">${icon('archive')}${esc(title)}</div><div style="color:var(--t3);font-size:12.5px;margin-bottom:12px">Motif obligatoire : il est écrit dans le journal d'actions.</div>
-  ${opts.map((o,i)=>`<label class="opt"><input type="radio" name="mot" value="${esc(o)}">${esc(o)}</label>`).join('')}
-  <textarea placeholder="Précision (facultatif)" rows="2"></textarea>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn warning" disabled>${icon('archive')}Écarter</button><button class="btn ghost">Annuler</button></div></div>`;
-  document.body.appendChild(w);const b=w.querySelector('.btn.warning');w.querySelectorAll('input').forEach(i=>i.onchange=()=>b.disabled=false);
-  w.querySelector('.btn.ghost').onclick=()=>w.remove();b.onclick=()=>{const m=w.querySelector('input:checked').value,x=w.querySelector('textarea').value.trim();w.remove();ok(m+(x?' : '+x:''))}}
+
+/* ---------- validation widget (centered) + thinking orb ---------- */
+const WHO='Thomas, chargé de mission prospective';
+const RMS=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confirmThen(sp,fn){// sp: {verb, intent:'primary'|'success'|'warning', obj, figs:[[label,value]], src, effects:[], reasons:[], note:true}
+  const w=document.createElement('div');w.className='vmask';
+  w.innerHTML=`<div class="vbox" role="dialog" aria-modal="true"><div class="vhead"><span class="vic ${sp.intent||'primary'}">${icon(sp.icon||'check')}</span><div><div class="vt">${esc(sp.verb)}</div><div class="vsub">Ce qui sera écrit</div></div><button class="btn ghost sm" data-x style="margin-left:auto">${icon('x')}</button></div>
+   <div class="vbody"><div class="vobj">${esc(sp.obj)}</div>
+    ${sp.figs&&sp.figs.length?`<div class="vfigs">${sp.figs.map(f=>`<div><b>${f[1]}</b><small>${esc(f[0])}</small></div>`).join('')}</div>`:''}
+    ${sp.src?`<div class="vsrc">${icon('database')}${esc(sp.src)}</div>`:''}
+    <div class="vrow">${icon('user')}<span>Décide : <b>${WHO}</b></span></div>
+    ${sp.reasons?`<div class="vlab">Motif (obligatoire)</div><div class="vreasons">${sp.reasons.map((r,i)=>`<label><input type="radio" name="vr" value="${esc(r)}" ${sp.reason===r?'checked':''}>${esc(r)}</label>`).join('')}</div>`:''}
+    ${sp.note?`<div class="vlab">Note (facultatif)</div><input class="vnote" placeholder="${esc(sp.note===true?'Une précision pour le journal':sp.note)}">`:''}
+    <div class="vlab">Effets</div><ul class="veff">${sp.effects.map(e=>`<li>${icon('check')}${esc(e)}</li>`).join('')}</ul></div>
+   <div class="vfoot"><button class="btn ${sp.intent||'primary'}" data-ok ${sp.reasons&&!sp.reason?'disabled':''}>${icon('check')}Valider</button><button class="btn ghost" data-x>Annuler</button></div></div>`;
+  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));
+  const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),160);document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape'&&!w.dataset.busy)close()};
+  document.addEventListener('keydown',esc_);w.onclick=e=>{if(e.target===w&&!w.dataset.busy)close()};w.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+  const ok=w.querySelector('[data-ok]');w.querySelectorAll('input[name=vr]').forEach(r=>r.onchange=()=>ok.disabled=false);
+  ok.onclick=()=>{const reason=(w.querySelector('input[name=vr]:checked')||{}).value,note=(w.querySelector('.vnote')||{}).value||'';w.dataset.busy='1';
+    const steps=sp.steps||['Vérifier les sources','Écrire dans l\'ontologie','Prévenir le chef du CAPS','Inscrire au journal'];
+    w.querySelector('.vbox').innerHTML=`<div class="orbwrap"><canvas class="orb" width="320" height="320"></canvas><ol class="osteps">${steps.map(t=>`<li><span class="ock"></span>${esc(t)}</li>`).join('')}</ol></div><div class="vsub" style="text-align:center;padding:0 0 22px">${esc(sp.verb)}…</div>`;
+    const stop=orb(w.querySelector('canvas.orb'));const li=w.querySelectorAll('.osteps li');let k=0;li[0].classList.add('cur');
+    const tick=()=>{li[k].classList.remove('cur');li[k].classList.add('done');k++;if(k<li.length){li[k].classList.add('cur');setTimeout(tick,RMS?250:720)}else setTimeout(()=>{stop();close();fn(reason,note)},RMS?150:380)};
+    setTimeout(tick,RMS?250:720)}}
+function orb(cv){// dotted sphere that breathes and swirls (port of the ThinkingOrb look: ink dots on light ground)
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,N=520,P=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=i*2.39996;P.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+  let raf,t0=performance.now();const draw=t=>{const e=(t-t0)/1000,R=W*.34*(1+.04*Math.sin(e*2.1)),a=e*.9,b=Math.sin(e*.7)*.5;ctx.clearRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,H/2,R*.1,W/2,H/2,R*1.5);g.addColorStop(0,'rgba(94,106,210,.16)');g.addColorStop(1,'rgba(94,106,210,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(W/2,H/2,R*1.5,0,7);ctx.fill();
+    P.forEach(([x,y,z],i)=>{const sw=Math.sin(e*1.6+y*3)*.35;let X=x*Math.cos(a+sw)-z*Math.sin(a+sw),Z=x*Math.sin(a+sw)+z*Math.cos(a+sw),Y=y*Math.cos(b)-Z*Math.sin(b);Z=y*Math.sin(b)+Z*Math.cos(b);
+      const d=(Z+1)/2;ctx.fillStyle=`rgba(27,27,27,${(.12+.75*d).toFixed(3)})`;ctx.beginPath();ctx.arc(W/2+X*R,H/2+Y*R,.6+1.9*d,0,7);ctx.fill()});
+    if(!RMS)raf=requestAnimationFrame(draw)};draw(t0);return ()=>cancelAnimationFrame(raf)}
+function reasonForm({title,opts,ok,obj,effects}){confirmThen({verb:title,intent:'warning',icon:'archive',obj:obj||title,reasons:opts,effects:effects||['Retiré de la file des décisions','Motif écrit au journal'],steps:['Vérifier le motif','Écrire dans l\'ontologie','Inscrire au journal']},r=>ok(r))}
 
 /* ---------- Constats: tabs 1 to 4 ---------- */
 const TH={economy:'Économie',finance:'Finances publiques',social:'Social',immigration:'Immigration',europe:'Europe',climate:'Climat',health:'Santé',institutions:'Institutions',defense:'Défense',digital:'Numérique'};
@@ -554,7 +618,7 @@ function screen8(){const r=S8.res;
    <div class="card"><div class="ct">${icon('clipboard-text')}Texte</div>
     <textarea id="t8" rows="9" style="width:100%;margin-top:10px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:10px 12px;font:14px/1.55 Inter;color:var(--t1);resize:vertical">${esc(S8.text)}</textarea>
     <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="color:var(--t3);font-size:12px">Chambre</span><div class="seg" id="c8">${['assemblee','senat','uk_commons','us_congress'].map(s=>`<button data-c="${s}" aria-pressed="${S8.ch===s}">${CH[s].short}</button>`).join('')}</div></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn primary" id="go8" ${S8.busy?'disabled':''}>${icon('waveform')}${S8.busy?'Estimation…':'Estimer le ton'}</button><span class="vchip">${icon('cpu')}estimation sur texte brut, version k3</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn primary" id="go8" ${S8.busy?'disabled':''}>${icon('waveform')}${S8.busy?'Estimation…':'Estimer le ton'}</button><span class="vchip">${icon('cpu')}Mesure par nos modèles (k3), sans IA générative</span></div>
     ${S8.err?`<div class="src" style="margin:12px 0 0;border-color:#f3d2a8"><div class="who"><b>Service de score arrêté</b></div><q>Le lancer dans un terminal : <span class="mono">/Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I /Users/magloireguillet/code/scratch/thymos-v2/score_server.py</span></q></div>`:''}</div>
    <div class="card" style="min-height:300px">${r?`<div class="ct">Où se situe ce texte dans ${CH[r.chamber].name} <span class="vchip" style="margin-left:auto">k3 · ${fr(r.ms,0)} ms</span></div><div style="height:12px"></div>
      ${pctStrip('Valence',r.valence,r.pct_valence,'#5e6ad2')}${pctStrip('Arousal',r.arousal,r.pct_arousal,'#e5484d')}
@@ -566,8 +630,8 @@ function screen8(){const r=S8.res;
    <div class="actbar raised"><button class="btn primary" id="a8" ${r?'':'disabled'}>${icon('file-plus')}Ajouter comme pièce à la note</button><button class="btn warning" id="a8x" ${r?'':'disabled'}>${icon('archive')}Écarter</button><span class="what">${r?`Valence ${fr(r.valence,3)} (${pctTxt(r.pct_valence)}), arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}) · version k3`:'Estimer d\'abord le ton'}</span></div></div>`;
   document.querySelectorAll('#c8 button').forEach(b=>b.onclick=()=>{S8.ch=b.dataset.c;S8.text=$('#t8').value;if(S8.res)score8();else screen8()});
   $('#go8').onclick=()=>{S8.text=$('#t8').value;score8()};
-  if($('#a8'))$('#a8').onclick=()=>{const id='p'+Date.now();noteItems().push({id,title:'Pièce : texte collé ('+CH[r.chamber].name+')',from:'Texte collé',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
-    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Pièce de note',`texte collé, ${CH[r.chamber].short}, k3`,'ajoutée à la note avec ses scores',null);};
+  if($('#a8'))$('#a8').onclick=()=>{confirmThen({verb:'Ajouter comme pièce à la note',icon:'file-plus',obj:'Pièce : texte collé, '+CH[r.chamber].name,figs:[['Valence',fr(r.valence,3)],['Arousal',fr(r.arousal,3)+' ('+pctTxt(r.pct_arousal)+')']],src:'Mesure par nos modèles (k3), sans IA générative',effects:['Pièce ajoutée à la note avec ses scores','Inscrit au journal'],note:true},()=>{const id='p'+Date.now();noteItems().push({id,title:'Pièce : texte collé ('+CH[r.chamber].name+')',from:'Texte collé',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
+    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Pièce de note',`texte collé, ${CH[r.chamber].short}, k3`,'ajoutée à la note avec ses scores',null);})};
   if($('#a8x'))$('#a8x').onclick=()=>reasonForm({title:'Écarter le texte',opts:['Hors périmètre','Texte trop court','Langue non couverte','Doublon'],ok:m=>{createObj('Texte écarté','motif : '+m,'non versé à la note',null,'wa');S8.res=null;screen8()}})}
 function hl(t,r){let h=esc(t);r.top_words.arousal.filter(w=>w.weight>0&&w.term.length>2&&!w.term.includes('/')).slice(0,6).forEach(w=>{const re=new RegExp('(^|[^\\p{L}])('+w.term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\p{L}]|$)','giu');h=h.replace(re,'$1<mark>$2</mark>')});return h}
 async function score8(){S8.busy=true;S8.err=null;screen8();try{const q=await fetch('http://127.0.0.1:8777/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:S8.text,chamber:S8.ch})});S8.res=await q.json()}catch(e){S8.err=String(e);S8.res=null}S8.busy=false;if((location.hash||'')==='#/8')screen8()}
@@ -596,11 +660,11 @@ function screen7(){const C4=['assemblee','senat','uk_commons','us_congress'],W=6
       <div id="corr" style="margin-top:10px"></div></div></div></div>
    <div class="actbar raised"><button class="btn success" id="a7" ${bad.length||promoted?'disabled':''}>${icon('rocket-launch')}${promoted?'k4 promue':'Promouvoir la version k4'}</button><button class="btn warning" id="a7c">${icon('pencil-simple')}Corriger un score</button>
     <span class="what" style="color:${bad.length?'#c05f0a':'var(--t3)'}">${bad.length?`Bloqué : ${bad.length} cellule${bad.length>1?'s':''} sous le seuil (${bad.join(', ')})`:'Critère rempli : accord au-dessus du seuil partout'}</span></div></div>`;
-  $('#a7').onclick=()=>{createObj('Promotion de version','k4_v3_fixed','devient la version des écrans','d7','ok');screen7()};
+  $('#a7').onclick=()=>{confirmThen({verb:'Promouvoir la version k4',icon:'rocket-launch',intent:'success',obj:'Version : k4_v3_fixed devient la version des écrans',effects:['Version des écrans changée','Inscrit au journal'],note:true},()=>{createObj('Promotion de version','k4_v3_fixed','devient la version des écrans','d7','ok');screen7()})};
   $('#a7c').onclick=()=>{$('#corr').innerHTML=`<div style="display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;font-size:12.5px">${['V','A'].map(k=>`<span>${k==='V'?'Valence':'Arousal'}</span><input type="range" min="0" max="1" step="0.01" value="${sp[k]}" data-k="${k}" style="accent-color:#f2994a"><b data-o="${k}">${fr(sp[k],2)}</b>`).join('')}</div>
      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn warning sm" id="c7">${icon('check')}Enregistrer la correction</button></div>`;
     document.querySelectorAll('#corr input').forEach(i=>i.oninput=()=>document.querySelector(`[data-o=${i.dataset.k}]`).textContent=fr(+i.value,2));
-    $('#c7').onclick=()=>{const v=document.querySelectorAll('#corr input');createObj('Correction de score',`discours ${sp.id} : V ${fr(sp.V,2)} → ${fr(+v[0].value,2)}, A ${fr(sp.A,2)} → ${fr(+v[1].value,2)}`,'écrite comme correction humaine, sans écraser k4',null,'wa');screen7()}}}
+    $('#c7').onclick=()=>{confirmThen({verb:'Corriger le score',icon:'pencil-simple',intent:'warning',obj:'Correction humaine du discours '+sp.id+', écrite à côté de k4',effects:['Correction écrite, k4 conservé','Inscrit au journal'],note:true},()=>{const v=document.querySelectorAll('#corr input');createObj('Correction de score',`discours ${sp.id} : V ${fr(sp.V,2)} → ${fr(+v[0].value,2)}, A ${fr(sp.A,2)} → ${fr(+v[1].value,2)}`,'écrite comme correction humaine, sans écraser k4',null,'wa');screen7()})}}}
 
 /* ========== simplified app: every screen = Question → Données → Réponse → Action ========== */
 const BL=l=>`<div class="bl">${l}</div>`;
@@ -617,56 +681,56 @@ function moreMenu(items){return `<div class="more"><button class="btn ghost" onc
 function bindMore(items){document.querySelectorAll('.menu [data-mi]').forEach(b=>b.onclick=()=>{b.parentElement.hidden=true;items[+b.dataset.mi][2]()})}
 
 /* ---- Accueil ---- */
-const QCARDS=[
- {route:'a',q:'Ailleurs qu\'aux États-Unis ?',fig:`${fr(TR.italia.w.slope,2,true)}`,figl:'Camera, par décennie',ans:`Oui, à la Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)}) ; plus fort au Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}).`,
-  chart:()=>ivChart(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,lo:TR[s].w.slope-TR[s].w.ci,hi:TR[s].w.slope+TR[s].w.ci,color:COL[s],strong:Math.abs(TR[s].w.slope)>TR[s].w.ci})),{W:340,min:-0.3,max:0.4,lw:76,rh:34,ticks:[-0.2,0,0.2,0.4],vw:52})},
- {route:'p',q:'Pourquoi ?',fig:pm(T.juin2022.did,T.juin2022.ci),figl:'point, depuis juin 2022',ans:'La configuration du pouvoir : l\'écart Assemblée moins Sénat s\'ouvre quand la majorité absolue disparaît, et il dure.',chart:()=>gapSteps({W:340,H:200})},
- {route:'5',q:'Et en 2027 ?',fig:`${fr(SCA.pct[1],0,true)} %`,figl:`[${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}] sans majorité absolue`,ans:'Sans majorité absolue, la colère monte encore ; le retour d\'une majorité ne garantit aucune baisse.',
-  chart:()=>ivChart([{label:'Sans majorité',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true},{label:'Groupe opposé',v:SCC.pt[1],lo:SCC.pt[0],hi:SCC.pt[2],strong:true,color:'#d6588f'},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153'}],{W:340,min:-0.3,max:0.8,lw:96,rh:44,ticks:[0,0.4,0.8],vw:52})}];
 const DROUTE={d1:'a',d2:'p',d3:'p',d4:'t',d5:'5',d6:'note',d7:'7'};
 const RSN=['Pente non nette','Effet de composition des thèmes','Rupture de format','Hors périmètre du semestre'];
 const DQ=[
  {id:'d1',q:'La colère monte-t-elle ailleurs qu\'aux États-Unis ?',verb:'Verser à l\'alerte',ic:'bell-ringing',ans:()=>`Oui : Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)} par décennie`,
   mini:()=>miniLines(),det:()=>{A.mode='courbes';location.hash='#/a'},ecart:true,
   do:()=>{createObj('Signal versé à l\'alerte',`Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)}`,'versé à l\'exercice S1 2027','d1');
-    addConstat('alerteus_congress-italia','Signal versé à l\'alerte : Congress, Camera',['us_congress','italia'].map(s=>({id:'al'+s,txt:`${CH[s].short} : ${pm(TR[s].w.slope,TR[s].w.ci)} point par décennie (2008-2019)`,key:null,ch:s,yr:2019})),null);return `Versé à l'exercice S1 2027 par vous, à ${hhmm()}`}},
+    addConstat('alerteus_congress-italia','Signal versé à l\'alerte : Congress, Camera',['us_congress','italia'].map(s=>({id:'al'+s,txt:`${CH[s].short} : ${pm(TR[s].w.slope,TR[s].w.ci)} point par décennie (2008-2019)`,key:null,ch:s,yr:2019})),null);return `Versé à l'exercice S1 2027 par Thomas, à ${hhmm()}`}},
  {id:'d3',q:'Pourquoi : le statut d\'opposition compte-t-il ?',verb:'Ajouter à la note',ic:'file-plus',ans:()=>`Oui en France : ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point dans l'opposition ; non à la Camera (${pm(OPP.italia.eff,OPP.italia.ic)})`,
-  mini:()=>ivChart(['assemblee','italia'].map(s=>({label:CH[s].short,v:OPP[s].eff,lo:OPP[s].eff-OPP[s].ic,hi:OPP[s].eff+OPP[s].ic,color:COL[s],strong:Math.abs(OPP[s].eff)>OPP[s].ic,txt:' '})),{W:170,min:-0.4,max:0.7,lw:64,rh:20,ticks:[],vw:4}).replace(/height:auto;/,'height:auto;margin-top:-4px;'),det:()=>{PQ.mode='groupes';CT.hch='assemblee';location.hash='#/p'},
-  do:()=>{addConstat('opposition','Dans l\'opposition, un même groupe parle avec plus de colère (Assemblée nationale), pas à la Camera dei deputati',[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3');return `Ajouté à la note par vous, à ${hhmm()}`}},
+  mini:()=>miniOpp(),det:()=>{PQ.mode='groupes';CT.hch='assemblee';location.hash='#/p'},
+  do:()=>{addConstat('opposition','Dans l\'opposition, un même groupe parle avec plus de colère (Assemblée nationale), pas à la Camera dei deputati',[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3');return `Ajouté à la note par Thomas, à ${hhmm()}`}},
  {id:'d2',q:'Pourquoi : le saut de juin 2022 est-il durable ?',verb:'Ajouter à la note',ic:'file-plus',ans:()=>`Oui : ${pm(T.juin2022.did,T.juin2022.ci)} point depuis juin 2022, sans résorption`,
   mini:()=>gapSteps({W:170,H:48,mini:true}).replace(/<text[^>]*>[^<]*<\/text>/g,''),det:()=>{PQ.mode='regime';location.hash='#/p'},
-  do:()=>{addConstat('regime','L\'écart Assemblée moins Sénat est un régime durable, pas un pic',[{id:'f1',txt:pm(T.juin2022.did,T.juin2022.ci)+' point depuis juin 2022',key:'ex_sem|assemblee|2023S2'}],'d2');return `Ajouté à la note par vous, à ${hhmm()}`}},
+  do:()=>{addConstat('regime','L\'écart Assemblée moins Sénat est un régime durable, pas un pic',[{id:'f1',txt:pm(T.juin2022.did,T.juin2022.ci)+' point depuis juin 2022',key:'ex_sem|assemblee|2023S2'}],'d2');return `Ajouté à la note par Thomas, à ${hhmm()}`}},
  {id:'d4',q:'Quel thème inscrire au programme du semestre ?',verb:'Inscrire au programme',ic:'calendar-plus',ans:()=>'« Numérique » : attention en hausse dans 4 chambres sur 5',
   mini:()=>miniHeat('digital'),det:()=>{location.hash='#/t'},ecart:true,
   do:()=>{if(!ST.programme.includes('Numérique'))ST.programme.push('Numérique');createObj('Inscription au programme','Numérique · 4 chambres en hausse (attention)','ajouté au programme du semestre','d4');
-    noteItems().push({id:'progdigital',title:'Inscrit au programme du semestre : Numérique',from:'Thèmes',figs:[{id:'pgdigital',txt:'Numérique : en hausse dans 4 chambres (attention)',key:'ex_theme|us_congress|digital'}]});return `« Numérique » inscrit au programme par vous, à ${hhmm()}`}},
+    noteItems().push({id:'progdigital',title:'Inscrit au programme du semestre : Numérique',from:'Thèmes',figs:[{id:'pgdigital',txt:'Numérique : en hausse dans 4 chambres (attention)',key:'ex_theme|us_congress|digital'}]});return `« Numérique » inscrit au programme par Thomas, à ${hhmm()}`}},
  {id:'d5',q:'Quelle colère attendre à l\'Assemblée nationale en 2027 ?',verb:'Retenir l\'hypothèse',ic:'check-circle',ok:true,ans:()=>`Sans majorité absolue : ${fr(SCA.pct[1],0,true)} % [${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}]`,
-  mini:()=>ivChart([{label:'Sans maj.',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true,txt:' '},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153',txt:' '}],{W:170,min:-0.3,max:0.7,lw:64,rh:20,ticks:[],vw:4}).replace(/height:auto;/,'height:auto;margin-top:-4px;'),det:()=>{location.hash='#/5'},ecart:true,
+  mini:()=>scenBars({W:170,rh:16,lw:0,rows:[[false,false,''],[true,false,'']]}).replace(/<text[^>]*>[^<]*<\/text>/g,''),det:()=>{location.hash='#/5'},ecart:true,
   do:()=>{const [m,lo,hi,n]=scEffect(false,false);ST.hyp='Sans majorité absolue';noteItems().push({id:'hypA',title:'Hypothèse 2027 retenue : Sans majorité absolue',figs:[{id:'hA',txt:`${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}] à l'Assemblée nationale, ${n}`,key:'ex_sem|assemblee|2023S1'}]});
-    createObj('Hypothèse retenue',`Sans majorité absolue · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');return `Hypothèse retenue par vous, à ${hhmm()}`}},
+    createObj('Hypothèse retenue',`Sans majorité absolue · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');return `Hypothèse retenue par Thomas, à ${hhmm()}`}},
  {id:'d6',q:'La note de décembre peut-elle partir ?',verb:'Valider et transmettre',ic:'paper-plane-tilt',ok:true,ans:()=>{const c=noteCoverage();return c.ok<c.all?`Pas encore : ${c.all-c.ok} chiffre${c.all-c.ok>1?'s':''} sans phrase source sur ${c.all}`:`Oui : ${c.all} chiffres sur ${c.all} sourcés`},
   mini:()=>{const c=noteCoverage();return `<svg width="48" height="48" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#ececec" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${c.ok===c.all?'#26a86a':'#f2994a'}" stroke-width="3.4" stroke-dasharray="${c.ok/c.all*100} 100" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" style="font:600 9px Inter;fill:#111312">${c.ok}/${c.all}</text></svg>`},
   det:()=>noteDrawer(),blocked:()=>{const c=noteCoverage();return c.ok<c.all},
-  do:()=>{const c=noteCoverage(),it=noteItems();ST.note.status='transmise';ST.note.motif='validée depuis l\'accueil';ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS`,'cabinet prévenu','d6','ok');return `Transmise au cabinet par vous, à ${hhmm()}`}}];
+  do:()=>{const c=noteCoverage(),it=noteItems();ST.note.status='transmise';ST.note.motif='validée depuis l\'accueil';ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS`,'cabinet prévenu','d6','ok');return `Transmise au cabinet par Thomas, à ${hhmm()}`}}];
 function miniLines(){const W=170,H=48,x=y=>2+(y-1994)/(2024-1994)*(W-4),y=v=>H-3-(v-1.65)/(3.0-1.65)*(H-6);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${RORD.map(s=>{const on=s==='us_congress'||s==='italia';return `<path d="${T.yearly.data[s].filter(r=>r[0]>=1994).map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${on?COL[s]:'#d6d6da'}" stroke-width="${on?1.6:1}"/>`}).join('')}</svg>`}
 function miniHeat(t){const H=T.horizon.data.filter(h=>h.w==='toute la période'&&h.theme===t);return `<svg width="170" height="48" viewBox="0 0 170 48">${RORD.map((s,k)=>{const h=H.find(q=>q.s===s),a=h?Math.min(1,Math.abs(h.att)/1.2):0;return `<rect x="${k*34}" y="6" width="31" height="28" rx="3" fill="${h&&h.att>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`}" ${h&&h.att_q<.1?'stroke="#111312" stroke-width="1.2"':''}/><text x="${k*34+15.5}" y="45" text-anchor="middle" style="font-size:9px">${CH[s].short.slice(0,4)}</text>`}).join('')}</svg>`}
+const DSPEC={
+ d1:()=>({verb:'Verser au prochain exercice d\'alerte',icon:'bell-ringing',obj:'Signal : hausse de la colère, U.S. Congress et Camera dei deputati, 2008-2019',figs:[['U.S. Congress, par décennie',pm(TR.us_congress.w.slope,TR.us_congress.w.ci)],['Camera dei deputati, par décennie',pm(TR.italia.w.slope,TR.italia.w.ci)]],src:`${nfmt(TR.us_congress.w.n+TR.italia.w.n)} lignes, à thème et longueur égaux · eda-v2/trends.json · modèle k4`,effects:['Ajouté à l\'exercice S1 2027','Chef du CAPS prévenu','Inscrit au journal','Constat ajouté à la note (2 chiffres)'],note:true}),
+ d3:()=>({verb:'Ajouter le constat à la note',icon:'file-plus',obj:'Constat : dans l\'opposition, un même groupe parle avec plus de colère (Assemblée nationale), pas à la Camera dei deputati',figs:[['Assemblée nationale',pm(OPP.assemblee.eff,OPP.assemblee.ic)+' pt'],['Camera dei deputati',pm(OPP.italia.eff,OPP.italia.ic)+' pt']],src:`${nfmt(OPP.assemblee.n)} discours étiquetés par groupe · eda-v2/partis/results.json`,effects:['Constat ajouté à la note de décembre','Inscrit au journal','Phrases sources à joindre : 2'],note:true}),
+ d2:()=>({verb:'Ajouter le constat à la note',icon:'file-plus',obj:'Constat : l\'écart Assemblée moins Sénat est un régime durable, pas un pic',figs:[['Écart depuis juin 2022',pm(T.juin2022.did,T.juin2022.ci)+' pt']],src:'eda-v2/prospective/results.json',effects:['Constat ajouté à la note','Inscrit au journal','Source jointe : 1 phrase'],note:true}),
+ d4:()=>({verb:'Inscrire au programme du semestre',icon:'calendar-plus',obj:'Thème : Numérique',figs:[['Chambres en hausse (attention)','4 sur 5'],['Sénat, par décennie',pm(0.555,0.252)+' pt']],src:'eda-v2/prospective/results.json (horizon)',effects:['Inscrit au programme du semestre','Constat ajouté à la note','Inscrit au journal'],note:true}),
+ d5:()=>({verb:'Retenir l\'hypothèse 2027',icon:'check-circle',intent:'success',obj:'Hypothèse : l\'Assemblée élue en 2027 n\'a pas de majorité absolue',figs:[['Colère attendue',fr(SCA.pct[1],0,true)+' %'],['Entre',`${fr(SCA.pct[0],0,true)} % et ${fr(SCA.pct[2],0,true)} %`]],src:'eda-v2/prospective/results.json (scenarios)',effects:['Versée à l\'exercice 2027','Ajoutée à la note','Inscrit au journal'],note:true}),
+ d6:()=>{const c=noteCoverage();return {verb:'Valider et transmettre la note',icon:'paper-plane-tilt',intent:'success',obj:`Note de décembre : ${noteItems().length} constats`,figs:[['Chiffres sourcés',`${c.ok} sur ${c.all}`]],effects:['Transmise au cabinet','Chef du CAPS prévenu','Inscrit au journal'],note:'Motif de l\'approbation',steps:['Vérifier les sources','Figer la note','Prévenir le cabinet','Inscrire au journal']}}};
+function askDecide(k,reason){const d=DQ[k];if(reason){confirmThen({verb:'Écarter la décision',intent:'warning',icon:'archive',obj:d.q,reasons:RSN,reason,effects:['Retirée de la file des décisions','Motif écrit au journal'],steps:['Vérifier le motif','Écrire dans l\'ontologie','Inscrire au journal']},r=>decide(k,r||reason));return}
+  confirmThen(DSPEC[d.id](),()=>decide(k))}
 let UNDO=null;
 function decide(k,ecartReason){const d=DQ[k],snap=JSON.stringify(ST);let res;
-  if(ecartReason){createObj('Décision écartée',`${d.verb} · motif : ${ecartReason}`,'retirée de la file',d.id,'wa');res=`Écarté par vous, à ${hhmm()} · motif : ${ecartReason}`;
+  if(ecartReason){createObj('Décision écartée',`${d.verb} · motif : ${ecartReason}`,'retirée de la file',d.id,'wa');res=`Écarté par Thomas, à ${hhmm()} · motif : ${ecartReason}`;
     noteItems();}else res=d.do();
   ST.status[d.id]=ecartReason?'cancel':'done';(ST.done=ST.done||{})[d.id]=res;save();UNDO={id:d.id,snap,t:Date.now()};home();side('0');setTimeout(()=>{if(UNDO&&Date.now()-UNDO.t>=9900){UNDO=null;if((location.hash||'#/0').match(/#\/0|^$/))home()}},10000)}
 function undo(){if(!UNDO)return;ST=JSON.parse(UNDO.snap);save();UNDO=null;toast('Décision annulée');home();side('0')}
-const DFIG={d1:()=>fr(TR.us_congress.w.slope,2,true),d3:()=>fr(OPP.assemblee.eff,2,true),d2:()=>fr(T.juin2022.did,2,true),d4:()=>'4 / 5',d5:()=>fr(SCA.pct[1],0,true)+' %',d6:()=>{const c=noteCoverage();return c.ok+' / '+c.all}};
 const DBTN={d1:['bell-ringing','Verser'],d3:['file-plus','Ajouter à la note'],d2:['file-plus','Ajouter à la note'],d4:['calendar-plus','Inscrire'],d5:['check-circle','Retenir'],d6:['paper-plane-tilt','Transmettre']};
-const DSPARK={d1:()=>sparkline(T.yearly.data.us_congress.map(r=>r[1]),{w:72,h:22,color:COL.us_congress}),d3:()=>ivMini(OPP.assemblee.eff,OPP.assemblee.ic,{w:72}),d2:()=>sparkline(T.juin2022.sem.map(q=>q.gap),{w:72,h:22}),
-  d4:()=>sparkline(RORD.map(s=>{const h=T.horizon.data.find(q=>q.w==='toute la période'&&q.theme==='digital'&&q.s===s);return h?h.att:0}),{w:72,h:22}),d5:()=>ivMini(SCA.pt[1],(SCA.pt[2]-SCA.pt[0])/2,{w:72,min:-0.4,max:0.8}),d6:()=>''};
 const DUE=Object.fromEntries(DEC.map(d=>[d.id,d.due]));const UNDO_MS=10000;
 function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),nd=open.length;
   let hidden=false;try{hidden=localStorage.getItem('thymos-hero-x')==='1'}catch(e){}
-  const cards=[{q:'Ailleurs qu\'aux États-Unis ?',r:'a',a:`Oui, à la Camera (${pm(TR.italia.w.slope,TR.italia.w.ci)} par décennie)`,c:()=>ivChart(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,lo:TR[s].w.slope-TR[s].w.ci,hi:TR[s].w.slope+TR[s].w.ci,color:COL[s],strong:Math.abs(TR[s].w.slope)>TR[s].w.ci})),{W:300,min:-0.3,max:0.4,lw:70,rh:17,ticks:[],vw:44})},
-   {q:'Pourquoi ?',r:'p',a:`La configuration du pouvoir : ${pm(T.juin2022.did,T.juin2022.ci)} depuis juin 2022`,c:()=>gapSteps({W:300,H:92,mini:true})},
-   {q:'Et en 2027 ?',r:'5',a:`Sans majorité absolue : ${fr(SCA.pct[1],0,true)} % [${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}]`,c:()=>ivChart([{label:'Sans majorité',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true},{label:'Groupe opposé',v:SCC.pt[1],lo:SCC.pt[0],hi:SCC.pt[2],strong:true,color:'#d6588f'},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153'}],{W:300,min:-0.3,max:0.8,lw:92,rh:26,ticks:[],vw:44})}];
+  const cards=[{q:'Ailleurs qu\'aux États-Unis ?',r:'a',a:`Oui, à la Camera (${fr(TR.italia.w.slope,2,true)} par décennie) ; plus fort au Congress`,c:()=>hBars(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,ci:TR[s].w.ci})),{W:320,lw:72,rh:18,unit:'',chips:false})},
+   {q:'Pourquoi ?',r:'p',a:`La configuration du pouvoir : ${fr(T.juin2022.did,2,true)} point d'écart depuis juin 2022`,c:()=>gapSteps({W:320,H:92,mini:true})},
+   {q:'Et en 2027 ?',r:'5',a:`Sans majorité absolue : ${fr(SCA.pct[1],0,true)} % (entre ${fr(SCA.pct[0],0,true)} % et ${fr(SCA.pct[2],0,true)} %)`,c:()=>scenBars({W:320,lw:110,rh:24,rows:[[false,false,'Sans majorité'],[false,true,'Et un groupe opposé'],[true,false,'Majorité retrouvée']]}).replace(/ \(entre[^)]*\)/g,'')}];
   const card=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
     if(dn)return `<div class="dcard dn">${st(s)}<div class="dq">${esc(d.q)}</div><div class="dres">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Décidé')}</div><div class="dact">${UNDO&&UNDO.id===d.id?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Annuler</button>`:''}<button class="btn ghost sm" data-det="${k}">Détail ${icon('caret-right')}</button></div></div>`;
     const bl=d.blocked&&d.blocked();
@@ -683,9 +747,9 @@ function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.
       <span class="wcred">Photo : Richard Ying et Tangui Morlier, CC BY-SA 3.0, Wikimedia Commons</span></div>`}
     <div class="cards3" style="padding:0;margin-top:18px">${cards.map(c=>`<a class="qcard" href="#/${c.r}" style="gap:6px;padding:12px 14px"><div class="cq" style="font-size:14px;margin:0">${c.q}</div>${c.c()}<div class="ca">${c.a}</div></a>`).join('')}</div>
     <div class="qh" style="margin-top:22px">Décisions à prendre <span class="tag">${nd}</span></div>${DQ.map(card).join('')}<div style="height:90px"></div></div>
-   <form class="ask" id="ask"><input placeholder="Demandez à Thymos… ou collez un texte pour en mesurer le ton" id="askin"><button class="askgo" title="Envoyer">${icon('arrow-up')}</button></form>`;
-  document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>decide(+b.dataset.do));
-  document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value)decide(+e.dataset.ec,e.value)});
+   <form class="ask" id="ask"><span class="askic">${icon('clipboard-text')}</span><input placeholder="Collez un discours pour mesurer son ton" id="askin"><button class="btn primary sm askm">${icon('waveform')}Mesurer</button></form>`;
+  document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>askDecide(+b.dataset.do));
+  document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value){const v=e.value;e.value='';askDecide(+e.dataset.ec,v)}});
   document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>DQ[+b.dataset.det].det());
   if($('#hx'))$('#hx').onclick=()=>{try{localStorage.setItem('thymos-hero-x','1')}catch(e){}home()};
   if($('#hgo'))$('#hgo').onclick=()=>{const c=document.querySelector('.dcard:not(.dn)');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash')}};
@@ -718,17 +782,17 @@ function ailleurs(){const sel=[...A.sel],sig=sel.filter(s=>Math.abs(TR[s].w.slop
    data:chips+(rj?rBody():bigLines()),
    src:rj?'Un point = un discours du mois, jamais un élu · test.parquet, scores k4_v3_fixed · Camera : lexique fourni (pas de k4)':`${nfmt(RORD.reduce((a,s)=>a+TR[s].w.n,0))} lignes substantielles, 2008-2019 pour la pente, thème et longueur égaux · eda-v2/trends.json · modèle k4`,
    answer:`Oui, à la Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)} point par décennie) et plus fort au U.S. Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}) ; non aux Commons (${pm(TR.uk_commons.w.slope,TR.uk_commons.w.ci)}) ni en France.`,
-   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Marquer cette période</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Verser à l'exercice d'alerte (${sel.map(s=>CH[s].short).join(', ')||'aucune'})</button>`+moreMenu([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par vous à ${hhmm()} · motif : ${m}`);ailleurs()}})]]),
+   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Marquer cette période</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Verser à l'exercice d'alerte (${sel.map(s=>CH[s].short).join(', ')||'aucune'})</button>`+moreMenu([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par Thomas à ${hhmm()} · motif : ${m}`);ailleurs()}})]]),
    result:resLine(rj?'r':'a')});
   document.querySelectorAll('#amode button').forEach(b=>b.onclick=()=>{RS.play=false;A.mode=b.dataset.m;ailleurs()});
   document.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;A.sel.has(s)?A.sel.delete(s):A.sel.add(s);ailleurs()});
-  if(rj){rBind();$('#rmark').onclick=()=>{rMark();done('r',`Période marquée par vous à ${hhmm()}, ajoutée à la note`);$('#res').innerHTML=resLine('r')};return}
-  bindMore([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par vous à ${hhmm()} · motif : ${m}`);ailleurs()}})]]);
+  if(rj){rBind();$('#rmark').onclick=()=>{confirmThen({verb:'Marquer cette période',icon:'bookmark-simple',obj:'Période : '+$('#rwhat').textContent,effects:['Constat ajouté à la note','Inscrit au journal'],note:true},()=>{rMark();done('r',`Période marquée par Thomas à ${hhmm()}, ajoutée à la note`);$('#res').innerHTML=resLine('r')})};return}
+  bindMore([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par Thomas à ${hhmm()} · motif : ${m}`);ailleurs()}})]]);
   document.querySelectorAll('.pt').forEach(p=>p.onclick=()=>{const s=p.dataset.s,y=+p.dataset.y,r=T.yearly.data[s].find(q=>q[0]===y);
     drawer({title:`${CH[s].name}, ${y}`,metrics:[['fire',fr(r[1],2)+' %','colère moyenne'],['rows',nfmt(r[2]),'lignes substantielles'],['trend-up',pm(TR[s].w.slope,TR[s].w.ci),'pente par décennie'],['cpu','k4','version du modèle']],sents:pool('ex_year',`${s}|${y}`).map(x=>({...x,ch:s})),srcLabel:T.yearly.source})});
-  $('#aa').onclick=()=>{const txt=sel.map(s=>`${CH[s].short} ${pm(TR[s].w.slope,TR[s].w.ci)}`).join(', ');createObj('Signal versé à l\'alerte',txt,'versé à l\'exercice S1 2027','d1');
+  $('#aa').onclick=()=>{confirmThen({verb:'Verser au prochain exercice d\'alerte',icon:'bell-ringing',obj:'Signal : hausse de la colère, '+sel.map(s=>CH[s].name).join(' et ')+', 2008-2019',figs:sel.map(s=>[CH[s].name+', par décennie',pm(TR[s].w.slope,TR[s].w.ci)]),src:'eda-v2/trends.json · modèle k4',effects:['Ajouté à l\'exercice S1 2027','Chef du CAPS prévenu','Inscrit au journal','Constat ajouté à la note'],note:true},()=>{const txt=sel.map(s=>`${CH[s].short} ${pm(TR[s].w.slope,TR[s].w.ci)}`).join(', ');createObj('Signal versé à l\'alerte',txt,'versé à l\'exercice S1 2027','d1');
     addConstat('alerte'+sel.join('-'),'Signal versé à l\'alerte : '+sel.map(s=>CH[s].short).join(', '),sel.map(s=>({id:'al'+s,txt:`${CH[s].short} : ${pm(TR[s].w.slope,TR[s].w.ci)} point par décennie (2008-2019)`,key:null,ch:s,yr:2019})),null);
-    done('a',`Versé à l'exercice S1 2027 par vous, à ${hhmm()} (${sel.map(s=>CH[s].short).join(', ')})`);ailleurs()}}
+    done('a',`Versé à l'exercice S1 2027 par Thomas, à ${hhmm()} (${sel.map(s=>CH[s].short).join(', ')})`);ailleurs()})}}
 function rBody(){return `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px" id="hemis">${RORD.map(s=>`<div class="card hemi" data-s="${s}" style="padding:10px 10px 8px;cursor:pointer">
      <div class="ct" style="font-size:12.5px"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s]}"></i>${CH[s].short}<span class="ph ph-check-circle" style="margin-left:auto;color:var(--accent);font-size:15px;visibility:hidden"></span></div>
      <canvas width="440" height="250" style="width:100%;aspect-ratio:220/125;display:block;margin-top:4px"></canvas>
@@ -753,7 +817,7 @@ function pourquoi(){const J=T.juin2022,g=PQ.mode==='groupes';let data,src,answer
     answer=`Un régime, pas un pic : l'écart s'ouvre de ${pm(J.did,J.ci)} point en juin 2022, quand l'Assemblée perd sa majorité absolue, et ne se résorbe pas (pente ${pm(J.slope_gap[0],J.slope_gap[1])} par an) ; un pic ordinaire s'efface en ${fr(T.halflife.data.assemblee.hl,2)} mois.`;key='p-regime';
     add=()=>addConstat('regime','L\'écart Assemblée moins Sénat est un régime durable, pas un pic',[{id:'f1',txt:pm(J.did,J.ci)+' point depuis juin 2022',key:'ex_sem|assemblee|2023S2'}],'d2')}
   else{ACD=adom(CT.hch);const c=CT.hch,years=Object.keys(GR.seats[c]),y=CT.hyear[c],D=GR.data[c][y]||{},ord=GR.order[c].filter(q=>GR.seats[c][y][q]);
-    data=seg+`<div style="max-width:780px;margin:0 auto">${hemiSVG(c,y)}</div>
+    data=seg+`<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center"><div>${hemiSVG(c,y)}</div><div><div class="ct" style="margin-bottom:6px">Même groupe : au gouvernement, puis dans l'opposition</div><div class="cs">Part de mots de colère, en %</div>${oppBars({W:420,H:240})}</div></div>
      <div style="display:flex;align-items:center;gap:10px;max-width:780px;margin:4px auto 0"><button class="btn sm" id="hplay">${icon(CT.hplay?'pause':'play')}${CT.hplay?'Pause':'Lire'}</button><input type="range" id="hyr" min="0" max="${years.length-1}" value="${years.indexOf(y)}" style="flex:1;accent-color:#5e6ad2"><span class="legend">${fr(ACD[0],1)} <span style="width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,${ACOL(ACD[0])},${ACOL(ACD[1])})"></span> ${fr(ACD[1],1)} % · contour = au gouvernement · hachures = effectif faible</span></div>`;
     src=`Hémicycle par groupe, jamais un élu · colère par groupe et par an, eda-v2/partis/aggregats_groupe_annee_chambre.csv · sièges : CAPABILITIES.md, SOURCES`;
     answer=c==='italia'?`À la Camera, le statut ne joue pas (${pm(OPP.italia.eff,OPP.italia.ic)} point dans l'opposition) : le M5S reste le plus en colère en gouvernant ; sous Draghi, la plupart des groupes se calment.`:`À l'Assemblée nationale, un même groupe parle avec ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point de colère de plus dans l'opposition (${OPP.assemblee.groupes} groupes, ${nfmt(OPP.assemblee.n)} discours).`;key='p-groupes';
@@ -762,7 +826,7 @@ function pourquoi(){const J=T.juin2022,g=PQ.mode==='groupes';let data,src,answer
   page({q:'Pourquoi la colère monte-t-elle ?',data,src,answer,action:`<button class="btn primary" id="ap" ${inNote?'disabled':''}>${icon('file-plus')}${inNote?'Dans la note':'Ajouter à la note'}</button>`,result:resLine(key)||(inNote?`${icon('check-circle')}Déjà dans la note`:'')});
 
   document.querySelectorAll('#pmode button').forEach(b=>b.onclick=()=>{PQ.mode=b.dataset.m;pourquoi()});
-  $('#ap').onclick=()=>{add();done(key,`Ajouté à la note par vous, à ${hhmm()}`);pourquoi()};
+  $('#ap').onclick=()=>{confirmThen({verb:'Ajouter le constat à la note',icon:'file-plus',obj:g?'Constat : effet du statut d\'opposition':'Constat : l\'écart Assemblée moins Sénat est un régime durable',figs:g?[['Assemblée nationale',pm(OPP.assemblee.eff,OPP.assemblee.ic)+' pt'],['Camera dei deputati',pm(OPP.italia.eff,OPP.italia.ic)+' pt']]:[['Écart depuis juin 2022',pm(J.did,J.ci)+' pt']],src:src,effects:['Constat ajouté à la note','Inscrit au journal'],note:true},()=>{add();done(key,`Ajouté à la note par Thomas, à ${hhmm()}`);pourquoi()})};
   if(!g)document.querySelectorAll('svg .hit[data-i]').forEach(p=>p.onclick=()=>{const q=J.sem[+p.dataset.i],k=q.s;
     drawer({title:`Semestre ${k.replace('S',' S')}`,ic:'steps',metrics:[['arrows-out-line-vertical',pm(q.gap,q.ic),'écart Assemblée moins Sénat'],['fire',fr(q.an,2)+' %','colère, Assemblée'],['fire',fr(q.se,2)+' %','colère, Sénat'],['rows',nfmt(q.na+q.ns),'lignes']],
      sents:[...pool('ex_sem','assemblee|'+k,2).map(x=>({...x,ch:'assemblee'})),...pool('ex_sem','senat|'+k,1).map(x=>({...x,ch:'senat'}))],srcLabel:T.juin2022.source})});
@@ -787,9 +851,9 @@ function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W
    answer:m==='att'?`Le numérique et le climat gagnent de l'attention dans 4 chambres sur 5, la défense dans 3 ; aucun thème ne gagne en colère dans 3 chambres.`:`Aucun thème ne monte en colère dans 3 chambres ; la santé monte au Congress (+2,21 en attention, colère nette aux Commons et au Congress).`,
    action:`<span class="hint">${icon('arrow-up')}Une action par ligne : « Inscrire au programme »</span>`,result:resLine('t')});
   document.querySelectorAll('#fmeas button').forEach(b=>b.onclick=()=>{CT.meas=b.dataset.m;themes()});
-  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=TH[b.dataset.ins];ST.programme.push(t);createObj('Inscription au programme',`${t} · ${up(b.dataset.ins).length} chambres en hausse`,'ajouté au programme du semestre','d4');
+  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>confirmThen({verb:'Inscrire au programme du semestre',icon:'calendar-plus',obj:'Thème : '+TH[b.dataset.ins],figs:[['Chambres en hausse ('+(m==='att'?'attention':'colère')+')',up(b.dataset.ins).length+' sur 5']],src:'eda-v2/prospective/results.json (horizon)',effects:['Inscrit au programme du semestre','Constat ajouté à la note','Inscrit au journal'],note:true},()=>{const t=TH[b.dataset.ins];ST.programme.push(t);createObj('Inscription au programme',`${t} · ${up(b.dataset.ins).length} chambres en hausse`,'ajouté au programme du semestre','d4');
     noteItems().push({id:'prog'+b.dataset.ins,title:`Inscrit au programme du semestre : ${t}`,from:'Thèmes',figs:[{id:'pg'+b.dataset.ins,txt:`${t} : en hausse dans ${up(b.dataset.ins).length} chambres (${m==='att'?'attention':'colère'})`,key:`ex_theme|us_congress|${b.dataset.ins}`}]});
-    done('t',`« ${t} » inscrit au programme du semestre par vous, à ${hhmm()}`);themes()});
+    done('t',`« ${t} » inscrit au programme du semestre par Thomas, à ${hhmm()}`);themes()}));
   document.querySelectorAll('.hc.hit').forEach(e=>e.onclick=()=>{const h=cell(e.dataset.t,e.dataset.s),s=h.s;
     drawer({title:`${TH[h.theme]}, ${CH[s].name}`,ic:'squares-four',metrics:[['fire',pm(h.anger,h.anger_ci),'colère, pente par décennie'],['eye',pm(h.att,h.att_ci),'attention, pente par décennie'],['percent',fr(h.att_mean,1)+' %','part moyenne des discours'],['rows',nfmt(h.n),'lignes']],sents:pool('ex_theme',`${s}|${h.theme}`).map(x=>({...x,ch:s})),srcLabel:T.horizon.source})})}
 
@@ -797,23 +861,20 @@ function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W
 const S27={maj:false,grp:false};
 function y2027(){const Y=T.yearly.data.assemblee.filter(r=>r[0]>=2022),lvl=Y.reduce((a,r)=>a+r[1]*r[2],0)/Y.reduce((a,r)=>a+r[2],0);
   const combos=[[false,false,'Sans majorité absolue'],[true,false,'Majorité retrouvée'],[false,true,'Sans majorité, un groupe passe dans l\'opposition'],[true,true,'Majorité retrouvée, un groupe passe dans l\'opposition']];
-  const W=1060,H=400,lw=330,x=v=>lw+(v-1.9)/(3.8-1.9)*(W-lw-80);let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto">`;
-  [2,2.5,3,3.5].forEach(v=>g+=`<line x1="${x(v)}" x2="${x(v)}" y1="40" y2="${H-30}" stroke="#f0f0f0"/><text x="${x(v)}" y="${H-10}" text-anchor="middle">${fr(v,1)} % de mots de colère</text>`);
-  g+=`<line x1="${x(SB)}" x2="${x(SB)}" y1="34" y2="${H-30}" stroke="#929294" stroke-dasharray="3 3"/><text x="${x(SB)}" y="16" text-anchor="middle" style="font-size:11px">avant juin 2022 : ${fr(SB,2)}</text>`;
-  g+=`<line x1="${x(lvl)}" x2="${x(lvl)}" y1="34" y2="${H-30}" stroke="#111312" stroke-dasharray="1 3"/><text x="${x(lvl)}" y="30" text-anchor="middle" style="font-size:11px">2022-2024 mesuré : ${fr(lvl,2)}</text>`;
-  combos.forEach(([mj,gp,l],k)=>{const [m,lo,hi,n]=scEffect(mj,gp),on=mj===S27.maj&&gp===S27.grp,yy=70+k*74;
-    g+=`<text class="lbl" x="0" y="${yy+4}" style="${on?'font-weight:600;fill:#111312':'fill:#929294'}">${l}</text><text x="0" y="${yy+20}" style="font-size:10.5px">${n}</text>`;
-    g+=`<line x1="${x(SB+lo)}" x2="${x(SB+hi)}" y1="${yy}" y2="${yy}" stroke="${on?'#5e6ad2':'#c9c9cc'}" stroke-width="${on?10:6}" stroke-linecap="round" opacity="${on?.35:.5}"/><circle cx="${x(SB+m)}" cy="${yy}" r="${on?7:4.5}" fill="${on?'#5e6ad2':'#b1b1b1'}"/><text x="${x(SB+hi)+12}" y="${yy+4}" class="val" style="${on?'':'fill:#929294'}">${fr(SB+m,2)} %</text>`});
-  g+='</svg>';const [m,lo,hi,n]=scEffect(S27.maj,S27.grp),name=combos.find(c=>c[0]===S27.maj&&c[1]===S27.grp)[2];
+  let g=scenBars({W:1000,lw:420,rh:46,rows:combos.map(c=>[c[0],c[1],c[2]])});
+  const selIdx=combos.findIndex(c=>c[0]===S27.maj&&c[1]===S27.grp);g=g.replace(/<text class="lbl"([^>]*)>/g,(m0,a,o)=>m0);
+  g=`<div class="sc27" data-sel="${selIdx}">`+g+`</div>`;
+const [m,lo,hi,n]=scEffect(S27.maj,S27.grp),name=combos.find(c=>c[0]===S27.maj&&c[1]===S27.grp)[2];
+  g=g.replace(/<rect /g,(()=>{let n=-1;return m0=>{n++;return n===selIdx?'<rect stroke="#111312" stroke-width="1.5" ':'<rect opacity=".45" '}})());
   page({q:'Quelle colère attendre à l\'Assemblée nationale en 2027 ?',
    data:`<div class="ctrl"><span class="clab">Majorité absolue en 2027</span><div class="seg" id="tmaj"><button data-v="0" aria-pressed="${!S27.maj}">Non</button><button data-v="1" aria-pressed="${S27.maj}">Oui</button></div>
      <span class="clab" style="margin-left:12px">Un groupe de la majorité passe dans l'opposition</span><div class="seg" id="tgrp"><button data-v="0" aria-pressed="${!S27.grp}">Non</button><button data-v="1" aria-pressed="${S27.grp}">Oui</button></div></div>${g}`,
    src:`Simulation, rien n'est écrit avant « Retenir » · effets mesurés : juin 2022 (sans majorité), groupes qui ont changé de camp depuis 2007, 2017 (nouvelle majorité) · eda-v2/prospective/results.json`,
-   answer:`${name} : ${fr(SB+m,2)} % de mots de colère attendus (${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}], soit ${Math.abs(m/SB*100)<.5?'0':fr(m/SB*100,0,true)} %)${S27.maj?' ; aucune baisse garantie.':'.'}`,
+   answer:`${name} : ${fr(SB+m,2)} % de mots de colère attendus (${fr(m,2,true)} point, entre ${fr(lo,2,true)} et ${fr(hi,2,true)}, soit ${Math.abs(m/SB*100)<.5?'0':fr(m/SB*100,0,true)} %)${S27.maj?' ; aucune baisse garantie.':'.'}`,
    action:`<button class="btn success" id="a27">${icon('check-circle')}Retenir l'hypothèse</button>`,result:resLine('y')});
   ['tmaj','tgrp'].forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S27[id==='tmaj'?'maj':'grp']=b.dataset.v==='1';y2027()}));
-  $('#a27').onclick=()=>{ST.hyp=name;noteItems().push({id:'hyp'+Date.now(),title:`Hypothèse 2027 retenue : ${name}`,figs:[{id:'h'+Date.now(),txt:`${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}] à l'Assemblée nationale, ${n}`,key:!S27.maj?'ex_sem|assemblee|2023S1':null}]});
-    createObj('Hypothèse retenue',`${name} · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');done('y',`Hypothèse « ${name} » retenue par vous, à ${hhmm()}, ajoutée à la note`);y2027()}}
+  $('#a27').onclick=()=>{confirmThen({verb:'Retenir l\'hypothèse 2027',icon:'check-circle',intent:'success',obj:'Hypothèse : '+name,figs:[['Colère attendue',fr(SB+m,2)+' %'],['Écart',`entre ${fr(lo,2,true)} et ${fr(hi,2,true)} point`]],src:'eda-v2/prospective/results.json (scenarios) · '+n,effects:['Versée à l\'exercice 2027','Ajoutée à la note','Inscrit au journal'],note:true},()=>{ST.hyp=name;noteItems().push({id:'hyp'+Date.now(),title:`Hypothèse 2027 retenue : ${name}`,figs:[{id:'h'+Date.now(),txt:`${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}] à l'Assemblée nationale, ${n}`,key:!S27.maj?'ex_sem|assemblee|2023S1':null}]});
+    createObj('Hypothèse retenue',`${name} · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');done('y',`Hypothèse « ${name} » retenue par Thomas, à ${hhmm()}, ajoutée à la note`);y2027()})}}
 
 /* ---- Note drawer ---- */
 function noteDrawer(view){const it=noteItems(),c=noteCoverage(),miss=c.all-c.ok,sent=ST.note.status==='transmise',d=$('#drawer');d.hidden=false;
@@ -827,7 +888,7 @@ function noteDrawer(view){const it=noteItems(),c=noteCoverage(),miss=c.all-c.ok,
     drawer({title:'Joindre une phrase source',ic:'link',metrics:[['hash',esc(f.txt.slice(0,30))+'…','chiffre à sourcer'],['arrow-left','<a href="#" onclick="noteDrawer();return false">Retour</a>','à la note']],sents:candidates(f),srcLabel:'Phrases parmi les 15 % les plus en colère de la cellule, sans nom',
       pick:s=>{ST.src[f.id]=s;createObj('Source jointe',f.txt,'phrase de '+(CH[s.ch]?CH[s.ch].short:'')+', '+s.d,null,'');noteDrawer()}})});
   const m=$('#a6m'),b=$('#a6');if(m&&!miss)m.oninput=()=>b.disabled=!m.value.trim();
-  if(b)b.onclick=()=>{ST.note.status='transmise';ST.note.motif=m.value.trim();ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS · motif : ${ST.note.motif}`,'cabinet prévenu','d6','ok');noteDrawer();const nb=$('#notebtn');if(nb)nb.outerHTML=noteBtn()}}
+  if(b)b.onclick=()=>confirmThen({verb:'Valider et transmettre la note',icon:'paper-plane-tilt',intent:'success',obj:`Note de décembre : ${it.length} constats`,figs:[['Chiffres sourcés',`${c.ok} sur ${c.all}`]],effects:['Transmise au cabinet','Chef du CAPS prévenu','Inscrit au journal'],steps:['Vérifier les sources','Figer la note','Prévenir le cabinet','Inscrire au journal']},()=>{ST.note.status='transmise';ST.note.motif=m.value.trim();ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS · motif : ${ST.note.motif}`,'cabinet prévenu','d6','ok');noteDrawer();const nb=$('#notebtn');if(nb)nb.outerHTML=noteBtn()})}
 
 /* ---------- router ---------- */
 const SCREENS={'0':home,'a':ailleurs,'p':pourquoi,'t':themes,'5':y2027,'7':screen7,'8':()=>{screen8();if(!S8.res&&!S8.busy&&!S8.err)score8()}};
