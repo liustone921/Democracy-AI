@@ -4,3 +4,4 @@ app/groups.js
 app/cache/
 *.parquet
 *.csv
+!results/*.csv

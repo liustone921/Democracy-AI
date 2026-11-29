@@ -1,0 +1,6 @@
+check,version,valence,arousal,metric,source
+leaderboard,v5f_all,0.62,0.70,CCC,models/submissions/registry.jsonl (human_ratings_v5f_all.csv)
+leaderboard,mix_v_frencoder,0.64,0.71,CCC,models/submissions/registry.jsonl (human_ratings_mix_v_frencoder.csv)
+leaderboard,swap_bag,0.64,0.71,CCC,models/submissions/registry.jsonl (human_ratings_swap_bag.csv; final)
+held_out_english_encoder_canadian_hansard,english_encoder,0.75,0.29,held-out agreement with human ratings,held-out human-rating check of the English encoder
+held_out_french_encoder_canadian_french,french_encoder,0.61,,held-out agreement with human ratings,held-out human-rating check of the French encoder
