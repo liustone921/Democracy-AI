@@ -4,7 +4,7 @@ from the pipeline outputs only (entrees/ and the prospective results.json).
 Run: /Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I transforms.py
 Writes one CSV per object type and per link type in ./donnees/, and ./donnees/comptes.json.
 
-Palantir pattern followed (see JOURNAL.md for the page behind each choice):
+Design rules followed:
 - one backing dataset per object type, built by a pipeline (Golden Hammer page: aggregation and
   scoring belong in pipelines, not in actions);
 - the ML model reads object properties of Discours and its outputs are written back as properties,

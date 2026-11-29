@@ -1,4 +1,4 @@
-# Cas d'usage validé par Magloire le 29/11/2026 (format Palantir « use case overview »)
+# Cas d'usage validé par Magloire le 29/11/2026
 
 ## Résumé
 Le centre d'analyse, de prévision et de stratégie (CAPS) du ministère de l'Europe et des Affaires étrangères doit anticiper les tendances politiques des démocraties partenaires. Aujourd'hui : presse, notes des ambassades, indicateurs annuels, sans mesure comparable des débats parlementaires. L'outil mesure, sur quinze ans et dans cinq chambres (Assemblée nationale, Sénat, Chambre des communes, Congrès américain, Chambre des députés italienne), la tension émotionnelle des débats par thème, par groupe (quand le texte le dit) et par configuration politique, sur une même échelle, traçable jusqu'à la phrase. Le prospectiviste en tire tendances, thèmes qui montent et scénarios chiffrés. Ce n'est PAS une alerte précoce : les tests ont montré que la tension n'annonce ni les crises, ni les marchés, ni le sort des textes, et ne devance pas la presse.
@@ -30,10 +30,4 @@ Comptes rendus publics ; agrégats par chambre, thème, période, groupe ; jamai
 - Fichiers fournis : `discours_echantillon_5000.csv` (5 000 discours tirés au hasard du train), `aggregats_groupe_annee_chambre.csv`, `trends.json`, `results.json` (EDA), et si présent `~/Downloads/hackathon/eda-v2/prospective/results.json` (tests prospectifs : diffusion entre pays, persistance, thèmes qui montent, scénarios 2027, marqueurs d'IA générative).
 
 ## Exigence ajoutée le 29/11/2026 : le modèle est ontologique
-Le modèle d'apprentissage automatique (qui prédit valence et arousal par discours) fait partie de l'ontologie, comme Palantir intègre l'apprentissage automatique dans l'ontologie (Foundry ML, objectifs de modélisation, modèles liés à l'ontologie) :
-- ses entrées sont des propriétés d'objets de l'ontologie (le discours, ses variables, son thème, sa chambre), jamais une table à part ;
-- ses sorties (valence, arousal, et leur incertitude) sont réécrites dans l'ontologie comme propriétés ou objets, avec la version du modèle qui les a produites ;
-- le modèle lui-même, ses versions, ses évaluations et ses jeux d'entraînement sont représentés et reliés ;
-- les agrégats (tension par thème, chambre, période, groupe), les tendances et les scénarios sont calculés sur ces sorties, donc traçables jusqu'au discours et à la version du modèle ;
-- les corrections humaines (un analyste écarte une tendance due à un changement de format, juge un score faux) passent par des actions qui alimentent l'évaluation et le réentraînement du modèle.
-Documentation de référence : ~/Documents/Galahad/Recherche/palantir-foundry-ml/foundry-ml.html et ses sources.
+Le modèle d'apprentissage automatique (qui prédit valence et arousal par discours) fait partie de l'ontologie.

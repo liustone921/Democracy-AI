@@ -6,11 +6,11 @@ Thymos is the use case and the app built on our pipeline: the foresight team of 
 
 | Folder | What it holds |
 | --- | --- |
-| `cas-usage/` | The use case in Palantir's « use case overview » template (`fiche-cas-usage.html`), the validated brief (`CAS-USAGE.md`) and the screen spec (`ECRANS.md`: one question, one visual answer, one decision per screen). |
-| `app/` | The Thymos prototype: `app.html` (decision-first screens), `kit.html` (style kit: Linear light measured, Monarch header), `score_server.py` (paste a text, get its scores), the data builders, `CAPABILITIES.md`, `DISTILLATION.md`, logos. |
+| `cas-usage/` | The use case as a one-page use case overview (`fiche-cas-usage.html`), the validated brief (`CAS-USAGE.md`) and the screen spec (`ECRANS.md`: one question, one visual answer, one decision per screen). |
+| `app/` | The Thymos prototype: `app.html` (decision-first screens), `kit.html` (style kit: Linear light measured, dark header), `score_server.py` (paste a text, get its scores), the data builders, `CAPABILITIES.md`, `DISTILLATION.md`, logos. |
 | `analyses/` | The analyses behind the figures: trends, parties and opposition effect, foresight tests, government falls, bond spreads, bill fate, decision cases, forward tests. |
 | `modele/` | Model components and their offline evaluation (`build.py`, `evaluate.py`, `diagnostics.py`, `audit.py`), and the human rating page template. |
-| `ontologie/` | The ontology written from Palantir's documentation (`ontologie.json`), its transforms, and the analyst's questions used to evaluate it. |
+| `ontologie/` | The ontology (`ontologie.json`), its transforms, and the analyst's questions used to evaluate it. |
 
 ## Run the app locally
 

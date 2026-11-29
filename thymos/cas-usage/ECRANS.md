@@ -1,6 +1,6 @@
 # Thymos : écrans (temps 2), une question, une réponse visuelle, une décision
 
-Règle (Magloire, 29/11/2026) : chaque écran répond VISUELLEMENT à une question pour asseoir une décision. Le graphique est la réponse ; le texte se limite à une légende d'une ligne ; le bouton d'action est la décision. Rien à l'écran qui n'aide pas à décider. Structure Palantir : [utilisateur] [interface] [décision] [éléments de décision] [action]. Style : Linear clair mesuré (kit du temps 1), en-tête Monarch avec le logo Thymos.
+Règle (Magloire, 29/11/2026) : chaque écran répond VISUELLEMENT à une question pour asseoir une décision. Le graphique est la réponse ; le texte se limite à une légende d'une ligne ; le bouton d'action est la décision. Rien à l'écran qui n'aide pas à décider. Style : Linear clair mesuré (kit du temps 1), en-tête sombre avec le logo Thymos.
 
 | # | Question (en titre) | Réponse visuelle (le graphique) | Question du challenge servie | Décision et action |
 |---|---|---|---|---|
@@ -17,17 +17,6 @@ Retiré : « Ce que Thymos n'annonce pas » (aucune information pour la décisio
 Partout : clic sur un point du graphique → panneau latéral avec les chiffres de la cellule, 3 phrases sources, la version du modèle.
 Données : seulement les chiffres réels de eda-v2 (results, trends, prospective, partis) et nuit/ (corrélations).
 
-## Doctrine Palantir relue (29/11, pages lues en entier, dans ~/Documents/Galahad/Recherche/Palantir-workshop-design/)
-Source : « What is an operational application? », « Application design best practices », « Component-specific best practices », « Example applications ».
-1. Partir de la décision, pas de l'écran ; ne montrer que les objets, liens et propriétés utiles à la décision.
-2. Tester l'impact AVANT d'engager : scénario = copie de l'ontologie, on applique des actions, on voit le monde résultant sans rien écrire. → l'écran 5 devient un vrai simulateur : choisir la configuration 2027 (majorité absolue ou non, alternance) et voir la tension attendue par chambre, puis « Retenir l'hypothèse ».
-3. L'action est la décision, dans la même application ; règles de soumission (ex. une note ne part que si 100 % des chiffres ont une phrase source).
-4. Boucler : chaque action est un objet du journal d'actions, visible par tous, avec effets (prévenir le cabinet à la transmission de la note).
-5. Synthèse = modèle « boîte de réception » (Alert Inbox) : la file des décisions à prendre, filtrable, un détail par décision, les actions dessus. Pas un tableau de bord.
-6. Mise en page : en F, filtres à gauche, contenu vers la droite ; en-tête de page = plus grand texte ; au plus 10 composants par vue, au plus 5 actions principales dans la navigation, 30 à 40 % de blanc ; une seule zone surélevée (ombre) par page, celle où l'on agit ; panneaux de détail repliables plutôt que fenêtres superposées.
-7. Boutons : un seul bouton principal par groupe, à gauche ; couleur selon l'intention (principal bleu = avancer ; succès vert = valider, transmettre ; avertissement ambre = écarter ; danger rouge = supprimer) ; icône qui dit ce qui arrive ; libellé en phrase simple.
-8. Listes : toujours le compte dans l'en-tête de section.
-9. Vie privée et libertés dans la conception : agrégats seulement, jamais un élu nommé ; point de relecture humaine avant tout envoi.
 
 ## Écran 8, ajouté le 29/11 : « Quel est le ton de ce texte ? » (coller un texte, obtenir les scores)
 - Question : quel est le ton de ce discours ou de cet extrait (relevé par une ambassade, entendu en séance) ?

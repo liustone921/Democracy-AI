@@ -1103,7 +1103,7 @@
    "primaryKey": "modeleId",
    "titleKey": "nom",
    "backingDataset": "donnees/ModeleML.csv",
-   "description": "Le problème de modélisation, au sens du « modeling objective » de Palantir : ce qu'on prédit, la métrique, le seuil de mise en production.",
+   "description": "Le problème de modélisation : ce qu'on prédit, la métrique, le seuil de mise en production.",
    "identityTest": "Un modèle par problème. Les versions successives en sont les implémentations.",
    "competencyQuestions": [
     "Quelle version est en production pour la valence et l'arousal, et sur quelle métrique est-elle jugée ?"
@@ -2770,13 +2770,13 @@
  "aipLogic": [
   {
    "apiName": "redacteurDeConstat",
-   "kind": "AIP Logic, écritures mises en attente pour relecture",
+   "kind": "Logique assistée, écritures mises en attente pour relecture",
    "inputs": "mesures choisies, discours sources",
    "output": "proposition de texte de constat ; l'humain l'applique par ajouterConstat"
   },
   {
    "apiName": "controleurDeNote",
-   "kind": "AIP Logic, lecture seule",
+   "kind": "Logique assistée, lecture seule",
    "inputs": "note",
    "output": "liste des phrases sans source, des noms d'élus, des chiffres sans marge"
   }
