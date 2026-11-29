@@ -1,0 +1,6 @@
+app/data.js
+app/replay.js
+app/groups.js
+app/cache/
+*.parquet
+*.csv

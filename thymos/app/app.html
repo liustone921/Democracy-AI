@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thymos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+/* Tokens: DISTILLATION.md (Linear light, measured). Light only. */
+:root{
+  --page:#ffffff; --side:#f8f8f8; --surf-1:#fbfbfb; --surf-2:#f2f2f2; --hover:#ededed; --sel:#f2f3f8; --sel-list:#f0f4ff;
+  --line:#e5e5e5; --line-soft:#f0f0f0; --line-strong:#d0d0d0;
+  --t1:#111312; --t2:#48494d; --t3:#6b6c6e; --t4:#929294;
+  --accent:#5e6ad2; --prog:#f2c94c; --todo:#b1b1b1; --ok:#26a86a; --warn:#f2994a; --bad:#e15b5c;
+  --ink:#515153; --grid:#e3e3e3; --lead:#dadada;
+  --c-assemblee:#5e6ad2; --c-senat:#f2994a; --c-italia:#4cb782; --c-uk_commons:#26b5ce; --c-us_congress:#d6588f;
+  --side-w:232px; --bar-h:56px;
+  --sans:Inter,system-ui,-apple-system,sans-serif; --fs-xs:11px; --fs-s:12px; --fs-m:13px; --fs-l:14px; --fs-xl:16px; --fs-q:20px; --fs-page:24px; --fs-hero:34px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:clip}
+body{background:var(--page);color:var(--t1);font:400 13px/1.5 var(--sans);font-feature-settings:'cv01','ss03';-webkit-font-smoothing:antialiased;overflow:clip;display:grid;grid-template-rows:var(--bar-h) minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.val,.vfigs b,.lfig,.mono,.cf,.ans,.nf-l,svg text{font-variant-numeric:tabular-nums}
+.ph{font-size:16px;line-height:1;flex:none}
+/* ---- header: Monarch AppBar in Monarch dark chrome ---- */
+.bar{height:var(--bar-h);display:flex;align-items:center;gap:2px;padding:0 12px 0 17px;
+  background:linear-gradient(180deg,rgba(46,46,50,.52),rgba(28,28,30,.42)),#161618;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.55);color:#ececef;position:relative;z-index:3}
+.bar .mark{width:26px;height:26px;display:grid;place-items:center;flex:none;color:#ececef}
+.bar .sp{flex:1}
+.bar .sep{width:1px;height:20px;margin:0 8px;background:rgba(255,255,255,.14);flex:none}
+.bar .name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:510}
+.bar .ib{width:28px;height:28px;border-radius:4px;display:grid;place-items:center;color:#d6d3d1}
+.bar .ib:hover{background:rgba(255,255,255,.08)}
+.bar .ib .ph{font-size:14px}
+.bar .av{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8a8d96;display:grid;place-items:center;font:510 11px/1 var(--sans);color:#ececef;margin-left:4px}
+/* ---- frame ---- */
+.frame{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);height:100%;min-height:0;overflow:hidden}
+.frame>.side,.main{min-height:0}
+.side{position:relative;background:var(--side);border-right:1px solid var(--line);padding:8px 8px 16px;overflow:auto}
+.ws{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;font-weight:510;margin-bottom:6px}
+.ws svg{width:18px;height:18px}
+.nav{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;border-radius:4px;color:var(--t2);font-weight:510;text-decoration:none;white-space:nowrap}
+.nav .ph{color:#606368}
+.nav:hover{background:var(--hover)}
+.nav[aria-current]{background:var(--sel);color:var(--t1)}
+.nav[aria-current] .ph{color:var(--t1)}
+.nav .n{margin-left:auto;font:510 11px/18px var(--sans);min-width:18px;padding:0 5px;border-radius:4px;background:var(--hover);color:var(--t3);text-align:center}
+.nav .lbl{overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;margin-top:14px;color:#747476;font:510 12px/1 var(--sans)}
+.main{display:flex;min-width:0;overflow:hidden;position:relative}
+.view{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
+/* ---- page header (F layout: largest text = question) ---- */
+.ph-head{padding:22px 32px 14px;border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12px;margin-bottom:8px}
+.crumb .ph{font-size:14px}
+.ph-head h1{font:590 20px/1.35 var(--sans);letter-spacing:-.24px}
+.ph-head .lede{color:var(--t2);font-size:14px;margin-top:4px;max-width:90ch}
+.chal{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13px;color:var(--t2);max-width:120ch}
+.chal .tagq{flex:none;font:510 11px/18px var(--sans);padding:0 6px;border-radius:4px;background:#ecedfb;color:#3d47b5}
+.body{padding:20px 32px 28px;display:flex;flex-direction:column;gap:18px;flex:1}
+/* ---- buttons by intent ---- */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:5px;font:510 13px/1 var(--sans);white-space:nowrap;color:var(--t1);background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 1px rgba(0,0,0,.04)}
+.btn .ph{font-size:14px}
+.btn:hover{background:var(--surf-1)}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--t2)}.btn.ghost:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 1px rgba(0,0,0,.1)}.btn.primary:hover{background:#5560c8}
+.btn.success{background:var(--ok);color:#fff;box-shadow:0 1px 1px rgba(0,0,0,.1)}.btn.success:hover{background:#21985f}
+.btn.warning{color:#a35a0a;box-shadow:0 0 0 1px #f3d2a8}.btn.warning .ph{color:var(--warn)}
+.btn.danger{color:#c23535;box-shadow:0 0 0 1px #f2c4c4}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+/* the one raised zone of a page: where one acts */
+.actbar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.raised{box-shadow:0 0 0 1px var(--line),0 6px 20px -8px rgba(0,0,0,.16)!important}
+.actbar.raised{position:sticky;bottom:12px;z-index:2}
+
+.inbox.raised{margin:12px 24px 20px;border-radius:10px;border:0;overflow:hidden;min-height:520px}
+.side-col{border-left:1px solid var(--line);overflow:auto;background:#fff}
+.side-col .props{border:0}
+.fold{border-top:1px solid var(--line)}
+.fold summary{list-style:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;font:510 11px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--t3);cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold .in{padding:4px 16px 14px}
+.actbar .what{color:var(--t3);font-size:12px;margin-left:auto;text-align:right}
+.actbar select{height:30px;border-radius:5px;border:0;box-shadow:0 0 0 1px var(--line);padding:0 8px;font:510 13px var(--sans);color:var(--t2);background:#fff}
+/* ---- chips, tags ---- */
+.tag{font:510 12px/18px var(--sans);color:var(--t3);background:var(--surf-2);border-radius:4px;padding:0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:510 12px/1 var(--sans);color:var(--t2);background:#fff;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;flex:none}
+.chip .ph{font-size:13px}
+.vchip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:4px;background:#ecedfb;color:#3d47b5;font:510 12px/1 var(--sans);white-space:nowrap}
+.seg{display:inline-flex;padding:2px;border-radius:6px;background:var(--surf-2);gap:2px}
+.seg button{height:26px;padding:0 10px;white-space:nowrap;border-radius:4px;font:510 12px var(--sans);color:var(--t3)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--t1);box-shadow:0 0 0 1px var(--line),0 1px 1px rgba(0,0,0,.04)}
+/* ---- status rings ---- */
+.st{width:14px;height:14px;flex:none}
+/* ---- inbox (screen 0) ---- */
+.s0{display:grid;grid-template-columns:minmax(0,1fr) 288px;flex:1;min-height:0}
+.s0 .left{display:flex;flex-direction:column;min-width:0;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 24px 4px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 14px 8px;cursor:pointer;background:#fff}
+.tile:hover{border-color:var(--line-strong)}
+.tile .q{display:flex;align-items:center;gap:6px;font-weight:510}
+.tile .a{color:var(--t3);font-size:12px;margin:2px 0 4px}
+.inbox{display:grid;grid-template-columns:380px minmax(0,1fr);flex:1;min-height:0;border-top:1px solid var(--line);margin-top:12px}
+.inbox .list{border-right:1px solid var(--line);overflow:auto}
+.lhead{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 20px;border-bottom:1px solid var(--line);font-weight:510}
+.ghead{display:flex;align-items:center;gap:8px;height:36px;padding:0 20px;background:var(--surf-1);border-bottom:1px solid var(--line);font-weight:510}
+.ghead .c{color:var(--t4);font-weight:400}
+.row{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;padding:10px 16px 10px 20px;border-bottom:1px solid #f4f4f4;position:relative;cursor:pointer}
+.row:hover{background:var(--surf-1)}
+.row[aria-selected=true]{background:var(--sel-list)}
+.row[aria-selected=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.row .t{font-weight:510;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .m{color:var(--t4);font-size:12px;white-space:nowrap}
+.det{padding:22px 28px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.det h2{font:510 20px/1.25 var(--sans);letter-spacing:-.012em}
+.det p{color:var(--t2);font-size:14px;max-width:62ch}
+/* ---- properties panel (Linear issue properties, grouped) ---- */
+.props{border-left:1px solid var(--line);background:#fff;overflow:auto}
+.props summary{list-style:none;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px;font:510 11px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--t3);cursor:pointer;border-bottom:1px solid var(--line)}
+.props summary::-webkit-details-marker{display:none}
+.pgrp{padding:10px 0 8px;border-bottom:1px solid var(--line-soft)}
+.pgrp>.gh{font:510 12px/1 var(--sans);color:var(--t4);padding:4px 16px 8px}
+.prop{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;min-height:34px;padding:0 16px}
+.prop .k{display:flex;align-items:center;gap:8px;color:var(--t3)}
+.prop .k .ph{font-size:14px;color:var(--t4)}
+.prop .v{display:flex;align-items:center;gap:6px;color:var(--t1);font-weight:510;min-width:0;flex-wrap:wrap}
+.prop .v span.x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:510 11px/1 var(--sans);color:#fff;background:#7c6f64;flex:none}
+.meter{display:inline-flex;gap:2px}.meter b{width:5px;height:12px;border-radius:1.5px;background:#e6e6e6}.meter b.on{background:var(--accent)}
+.mono{font:510 11px/1.3 ui-monospace,Menlo,monospace;color:var(--t3)}
+/* ---- activity ---- */
+.log .ev{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:30px;position:relative;color:var(--t3);font-size:13px}
+.log .ev::before{content:"";position:absolute;left:7px;top:-6px;bottom:-6px;width:1px;background:#ececec}
+.log .ev:first-child::before{top:50%}.log .ev:last-child::before{bottom:50%}
+.log .dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px #c4c4c4;background:#fff;margin-left:4px;position:relative;z-index:1}
+.log .ev.ok .dot{background:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}.log .ev.go .dot{background:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}.log .ev.wa .dot{background:var(--warn);box-shadow:0 0 0 1.5px var(--warn)}
+.log b{color:var(--t1);font-weight:510}.log .when{color:var(--t4);font-size:12px}.log .eff{color:var(--t4)}
+.h3{font:510 14px/1.3 var(--sans);display:flex;align-items:center;gap:8px}
+/* ---- charts ---- */
+.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px 12px;background:#fff;min-width:0}
+.card .ct{font-weight:510;display:flex;align-items:center;gap:8px}.card .cs{color:var(--t3);font-size:12px;margin:2px 0 8px}
+svg text{font:510 12px var(--sans);fill:var(--t3);font-variant-numeric:tabular-nums}
+svg .an{font:510 12px var(--sans);fill:var(--t1)}
+svg .lbl{font:510 12px var(--sans);fill:var(--t2)}
+svg .val{font:510 12px var(--sans);fill:var(--t1)}
+svg .hit{cursor:pointer}
+svg .hit:hover{stroke:var(--t1)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--t3);font-size:12px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* ---- drawer (in flow, never an overlay) ---- */
+.drawer{position:absolute;right:0;top:0;bottom:0;z-index:6;width:372px;flex:none;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 24px -18px rgba(0,0,0,.18)}
+.drawer[hidden]{display:none}
+.dh{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);font-weight:510}
+.dh .x{margin-left:auto}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.metric{display:flex;gap:8px;align-items:flex-start}
+.metric .ph{font-size:14px;color:var(--t4);margin-top:2px}
+.metric b{display:block;font:510 14px/1.2 var(--sans)}.metric small{color:var(--t3);font-size:12px}
+.srch{display:flex;align-items:center;gap:8px;padding:14px 16px 4px;font:510 12px var(--sans);color:var(--t3)}
+.src{margin:8px 16px 0;padding:10px 12px;background:var(--surf-1);border:1px solid #efefef;border-radius:6px}
+.src .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);margin-bottom:6px}
+.src .who b{color:var(--t1);font-weight:510}
+.src q{display:block;font-size:13px;color:var(--t2);quotes:none;line-height:1.5}
+.src .foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--t3)}
+.abar{width:64px;height:5px;border-radius:3px;background:#ececec;overflow:hidden;flex:none}.abar i{display:block;height:100%;background:var(--accent)}
+.src.pick{cursor:pointer}.src.pick:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#161618;color:#ececef;padding:9px 14px;border-radius:7px;font-size:13px;display:flex;gap:8px;align-items:center;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast[hidden]{display:none}
+.empty{color:var(--t4);font-size:13px;padding:10px 0}
+.tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid transparent}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;color:var(--t3);text-decoration:none;font-weight:510;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a .ph{font-size:14px}.tabs a:hover{color:var(--t1)}
+.tabs a[aria-current]{color:var(--t1);border-bottom-color:var(--accent)}
+.withf{display:grid;grid-template-columns:212px minmax(0,1fr);flex:1}
+.frail{background:var(--side);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+.fsec{display:flex;align-items:center;gap:6px;font:510 12px var(--sans);color:var(--t3);margin:10px 0 2px}.fsec:first-child{margin-top:0}
+.fopt{display:flex;align-items:center;gap:8px;height:28px;color:var(--t2);font-weight:510;cursor:pointer;white-space:nowrap}
+.fopt input{accent-color:#5e6ad2}.fopt i{width:8px;height:8px;border-radius:50%}
+.card.sm{cursor:pointer;padding:12px 12px 8px}.card.sm.on{box-shadow:0 0 0 1.5px var(--accent);border-color:transparent}
+.selmark{margin-left:auto;color:var(--accent);font-size:14px;visibility:hidden}.card.sm.on .selmark{visibility:visible}
+.card.mc{display:flex;gap:12px;align-items:flex-start}.card.mc>.ph{font-size:16px;color:var(--accent);margin-top:2px}.card.mc b{display:block;font:510 20px/1.2 var(--sans);letter-spacing:-.01em}.card.mc small{color:var(--t3);font-size:12px}
+.hm{display:grid;gap:3px;font-size:12px}
+.hm .top{color:var(--t3);font-size:12px;text-align:center;padding-bottom:4px;font-weight:510}
+.hm .l{color:var(--t2);display:flex;align-items:center;padding:0 8px;border-radius:4px;cursor:pointer;font-weight:510}.hm .l:hover{background:var(--hover)}.hm .l.on{background:var(--sel-list);box-shadow:inset 2px 0 0 var(--accent)}
+.hc{height:30px;border-radius:4px;display:grid;place-items:center;font:510 12px var(--sans)}
+.trow{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:5px;cursor:pointer;font-weight:510;color:var(--t2)}.trow:hover{background:var(--hover)}.trow.on{background:var(--sel-list)}
+.glist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gchip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:510 12px var(--sans);color:var(--t2);background:#fff}
+.gchip i{width:9px;height:9px;border-radius:50%}.gchip b{font-weight:510;color:var(--t1)}
+.seat{cursor:pointer}.seat:hover{stroke:#111312;stroke-width:1.5}
+.modal{position:fixed;inset:0;background:rgba(17,19,18,.28);display:grid;place-items:center;z-index:8}
+.mbox{width:420px;background:#fff;border-radius:10px;padding:18px 20px;box-shadow:0 20px 50px -10px rgba(0,0,0,.3);border-top:3px solid var(--warn)}
+.opt{display:flex;gap:8px;align-items:center;height:30px;color:var(--t2);cursor:pointer}.opt input{accent-color:#f2994a}
+.mbox textarea{width:100%;margin-top:8px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:8px;font:13px var(--sans);resize:none}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th{text-align:left;font:510 12px var(--sans);color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:0 10px;height:40px;border-bottom:1px solid #f4f4f4;color:var(--t2)}.tb tr{cursor:pointer}.tb tbody tr:hover{background:var(--surf-1)}.tb tr.on{background:var(--sel-list)}
+.tb td b{color:var(--t1)}.tb input{accent-color:#5e6ad2}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) 170px 32px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #f4f4f4}
+.nrow .t{font-weight:510;margin-bottom:6px}.nrow .mini{display:flex;justify-content:flex-end}
+.fig{display:flex;align-items:center;gap:8px;min-height:30px;font-size:13px;color:var(--t2)}.fig .ph{font-size:14px}
+.fig .ftx{font-weight:510;color:var(--t1);white-space:nowrap}.fig .fq{color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sent8{display:flex;flex-direction:column;gap:6px}.s8{display:grid;grid-template-columns:4px minmax(0,1fr) 28px;gap:10px;align-items:stretch;font-size:13px;line-height:1.5;color:var(--t2)}
+.s8 .bar8{border-radius:2px}.s8 .pc{font:510 12px var(--sans);color:var(--t3);text-align:right;align-self:center}
+mark{background:#fde3e3;color:#7f1d21;border-radius:3px;padding:0 2px}
+.band{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 32px;border-bottom:1px solid #f2f2f2}
+.band.grow{flex:1}
+.bl{font:510 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--t4);padding-top:6px}
+.qrow{display:flex;align-items:center;gap:12px}.qrow h1{font:590 20px/1.35 var(--sans);letter-spacing:-.24px;flex:1}
+.dcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.srcl{display:flex;align-items:center;gap:6px;color:var(--t4);font-size:12px}
+.ans{font:510 14px/1.5 var(--sans);color:var(--t1);max-width:110ch;padding-top:2px}
+.arow{display:flex;align-items:center;gap:10px;min-height:32px}.arow .res{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:13px;font-weight:510}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.clab{color:var(--t3);font-size:12px}
+.chips{display:flex;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:510 12px var(--sans);color:var(--t3);background:#fff}
+.cchip i{width:8px;height:8px;border-radius:50%;opacity:.35}.cchip.on{color:var(--t1);box-shadow:inset 0 0 0 1.5px #5e6ad2;background:var(--sel-list)}.cchip.on i{opacity:1}
+.dotw{width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:2px}
+.more{position:relative}.menu{position:absolute;left:0;bottom:36px;background:#fff;border-radius:7px;box-shadow:0 0 0 1px var(--line),0 8px 24px -8px rgba(0,0,0,.2);padding:4px;min-width:160px;z-index:5}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--t2)}.menu button:hover{background:var(--hover)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;padding:16px 32px}
+.qcard{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:#fff}
+.qcard:hover{border-color:#c9c9d6;box-shadow:0 6px 20px -10px rgba(0,0,0,.18)}
+.qcard .cq{font:510 16px/1.3 var(--sans);margin-top:4px}.qcard .cf{font:510 20px var(--sans);letter-spacing:-.01em;margin-top:4px}.qcard .cf span{font:400 12px var(--sans);color:var(--t3)}.qcard .ca{color:var(--t2);font-size:13px;margin-top:2px}
+.queue{padding:4px 32px 24px}.qh{font-weight:510;display:flex;gap:8px;align-items:center;height:36px;border-bottom:1px solid var(--line)}
+.qrow2{display:flex;align-items:center;gap:12px;height:38px;border-bottom:1px solid #f4f4f4;color:var(--t2);text-decoration:none;font-weight:510}.qrow2:hover{background:var(--surf-1)}.qrow2 .m{margin-left:auto;color:var(--t4);font-size:12px;font-weight:400}
+.tools{margin-top:18px}.tools summary{list-style:none;cursor:pointer}.tools summary::-webkit-details-marker{display:none}
+.nd{padding:12px 16px;border-bottom:1px solid #f4f4f4}.nd .t{font-weight:510;margin-bottom:4px}.fq2{color:var(--t3);font-size:12px;margin:0 0 4px 23px}
+.hint{color:var(--t3);font-size:13px;display:flex;align-items:center;gap:6px}.inl{display:inline-flex;gap:6px;align-items:center;color:var(--ok);font-weight:510;font-size:13px}
+.hm .l{cursor:default;gap:8px}
+.drow{display:grid;grid-template-columns:16px minmax(0,1fr) 130px 104px;gap:14px;align-items:center;min-height:58px;padding:6px 4px;border-bottom:1px solid #f4f4f4}
+.drow .dt{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drow .dt b{color:var(--t1);font-weight:510}.drow .da{color:var(--t3);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow.dn{opacity:.6}.drow .dm{display:flex;justify-content:flex-end}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);margin:20px 32px 6px;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#f3f2fb 0%,#f7f3f6 55%,#fbf1ea 100%);min-height:220px}
+.hero .hl{padding:30px 34px 28px}
+.hero .hi{font:400 34px/1.05 'Instrument Serif',Georgia,serif;letter-spacing:-.02em;color:#111312}
+.hero .hs{font:510 16px/1.4 var(--sans);color:var(--t1);margin-top:12px}
+.hero .hn{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:13px;margin-top:6px}
+.hero .hr{position:relative;min-height:220px}
+.dcard{display:grid;grid-template-columns:16px minmax(0,1fr) 176px 330px;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid #f0f0f0}
+.dcard .dq{font:510 14px/1.35 var(--sans);color:var(--t1)}.dcard .da{color:var(--t2);font-size:13px}
+.dcard .dact{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.dcard.dn{grid-template-columns:16px minmax(0,1fr) minmax(0,1.4fr) 200px;padding:8px 6px;opacity:.85}.dcard.dn .dq{font-size:13px;color:var(--t3);font-weight:400}
+.dres{display:flex;gap:6px;align-items:center;color:var(--ok);font-size:13px;font-weight:510}.dcard.dn .st+div+.dres .ph-archive{color:var(--warn)}
+.esel{width:100px;flex:none;height:26px;border:0;border-radius:5px;box-shadow:0 0 0 1px #f3d2a8;color:#a35a0a;font:510 12px var(--sans);padding:0 6px;background:#fff;cursor:pointer}
+.dcard.flash{animation:fl 1.2s}@keyframes fl{0%{background:#eef0ff}100%{background:transparent}}
+.home{max-width:1060px;margin:0 auto;padding:36px 40px 0}
+.hdate{font:510 24px/1.2 var(--sans);letter-spacing:-.015em;color:var(--t1)}
+.hhello{font:400 20px/1.3 'Instrument Serif',Georgia,serif;color:var(--t3);margin-top:4px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin-top:22px}
+.hdark{border-radius:16px;background:linear-gradient(110deg,#1c1c1c 0%,#262626 55%,#3a3a3a 100%);color:#fff;padding:34px 32px 26px;min-height:186px}
+.hdark .hh{font:400 24px/1.15 'Instrument Serif',Georgia,serif;letter-spacing:-.02em}
+.hdark .hc{font-size:14px;line-height:1.5;color:rgba(255,255,255,.86);margin-top:10px;max-width:70ch}
+.hchip{display:inline-block;margin-top:20px;
+background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:510 12px var(--sans)}
+.hstats{border-radius:16px;background:#f4f4f6;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:14px;color:var(--t2)}
+.hstats b{font:400 24px/1 'Instrument Serif',Georgia,serif;color:var(--t1);margin-right:6px;letter-spacing:-.02em}
+.lhead2{display:flex;align-items:center;justify-content:space-between;margin:34px 0 10px;font:510 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.lhead2 .cnt{margin-left:8px;color:var(--t4)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;background:#ecedfb;color:#3d47b5;font:510 12px var(--sans);letter-spacing:0;text-transform:none}
+.lbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 76px 64px 86px 168px 30px;gap:12px;align-items:center;padding:14px 12px 14px 18px;border-bottom:1px solid #f0f0f0}
+.lrow:last-child{border-bottom:0}.lrow:hover{background:#fcfcfd}
+.lrow .lt{font:510 14px/1.35 var(--sans);color:var(--t1)}.lrow .ls{color:var(--t3);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .ls.ok{color:var(--ok);display:flex;gap:6px;align-items:center;font-weight:510}
+.lrow .lfig{font:510 14px var(--sans);text-align:right;font-variant-numeric:tabular-nums;color:var(--t1)}
+.lrow.dn{grid-template-columns:minmax(0,1fr) auto 30px}.lrow .sbtn{justify-self:end}.lrow.dn .lt{color:var(--t3);font-weight:400}
+.sbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:7px;background:#efeff3;color:var(--t1);font:510 13px var(--sans);white-space:nowrap}
+.sbtn:hover{background:#e6e6ee}.sbtn[disabled]{opacity:.45;cursor:not-allowed}.sbtn .ph{font-size:14px}
+.chev{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--t4)}.chev:hover{background:var(--hover);color:var(--t1)}
+.lrow .esel{width:86px;opacity:0;transition:opacity .15s}.lrow:hover .esel,.lrow .esel:focus{opacity:1}
+.ask{position:sticky;bottom:18px;margin:0 auto;width:min(640px,90%);display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 7px 7px 18px;box-shadow:0 8px 30px rgba(20,16,12,.10),0 1px 3px rgba(20,16,12,.08);border:1px solid #eeebe3;z-index:3}
+.askic{color:var(--t4);display:grid;place-items:center}.askic .ph{font-size:16px}.askm{height:34px;border-radius:999px;padding:0 16px}
+.ask input{flex:1;border:0;outline:0;font:14px var(--sans);color:var(--t1);background:transparent}
+.askgo{width:34px;height:34px;border-radius:50%;background:#8a8a8f;color:#fff;display:grid;place-items:center}.askgo:hover{background:#111312}
+.home3{max-width:1140px;width:100%;margin:0 auto;padding:30px 36px 0}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:26px;max-width:1140px;width:100%;margin:0 auto;padding:34px 36px 0}
+.wtitle{font:590 24px/1.35 var(--sans);letter-spacing:-.4px;color:#1a1a1a;margin-bottom:22px}
+.whero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:150px;border-radius:16px;padding:26px 30px;background-size:cover;background-position:center 40%;color:#fff;overflow:hidden}
+.whh{font:400 34px/1.1 'Instrument Serif','Instrument Serif',Georgia,serif;letter-spacing:-.01em}
+.whs{font-size:14px;color:rgba(255,255,255,.92);margin-top:8px}
+.wpill{background:#fff;color:#1a1a1a;border-radius:8px;height:36px;padding:0 16px;font:510 14px var(--sans);flex:none;margin-right:26px}.wpill:hover{background:#f1f1f1}
+.wx{position:absolute;top:12px;right:12px;width:28px;height:28px;display:grid;place-items:center;color:#fff;border-radius:50%}.wx:hover{background:rgba(255,255,255,.18)}
+.wcred{position:absolute;left:30px;bottom:6px;font-size:11px;color:rgba(255,255,255,.7);opacity:0;transition:opacity .2s}.whero:hover .wcred{opacity:1}
+.tcard{margin-top:18px;border-radius:14px;background:#f3f2ef;border:1px solid #eeebe3;padding:10px 12px 10px}
+.tcard-h{display:flex;align-items:center;justify-content:space-between}
+.wseg{background:#ebe9e4}.wseg button[aria-pressed=true]{background:#fff}
+.tcard-row{display:flex;align-items:center;gap:14px;padding:12px 8px 6px}
+.tic{width:36px;height:36px;border-radius:9px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px #eeebe3;flex:none}.tic .ph{font-size:16px;color:#5e6ad2}
+.bpill{margin-left:auto;background:#1a1a1a;color:#fff;border-radius:9px;height:36px;padding:0 16px;font:510 14px var(--sans);flex:none}.bpill:hover{background:#2a2a29}
+.wsec{display:flex;align-items:center;gap:14px;margin:38px 0 10px}
+.wsl{font:510 13px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:#4d4a42}.wmono{font:510 12px ui-monospace,Menlo,monospace;color:#71716e}
+.wlist{background:#fff;border:1px solid #eeebe3;border-radius:14px;overflow:hidden}
+.wrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px 16px 15px 20px;border-bottom:1px solid #f1efe9}
+.wrow:last-child{border-bottom:0}.wrow:hover{background:#f7f6f3}
+.wrow .wt{color:#71716e;font-size:13px}.wq{font:400 14px/1.35 var(--sans);color:#1a1a1a}.wa{color:#71716e;font-size:13px;margin-top:2px}
+.wa.ok{color:var(--ok);display:flex;gap:6px;align-items:center;font-weight:510}.wrow.dn .wq{color:#9a9890}
+.wact{display:flex;align-items:center;gap:8px}.wact .hov{display:none;align-items:center;gap:8px}.wrow:hover .hov,.hov:focus-within{display:flex}
+.wact .esel{width:84px;opacity:1}
+.wstats{align-self:start;margin-top:60px;
+border-radius:16px;background:#f3f2ef;border:1px solid #eeebe3;padding:26px 26px;display:flex;flex-direction:column;gap:14px;font-size:16px;color:#4d4a42}
+.wstats b{font:400 34px/1 'Instrument Serif',Georgia,serif;color:#1a1a1a;margin-right:8px;letter-spacing:-.02em}
+.sc27 svg text.lbl{font-size:14px}
+.vmask{position:fixed;inset:0;background:rgba(20,20,26,.28);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:40;opacity:0;transition:opacity .16s}
+.vmask.on{opacity:1}
+.vbox{width:560px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.28);overflow:hidden;transform:translateY(6px) scale(.985);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.vmask.on .vbox{transform:none}
+.vhead{display:flex;align-items:center;gap:12px;padding:18px 20px 12px}
+.vic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.vic .ph{font-size:16px}
+.vic.primary{background:#ecedfb;color:#3d47b5}.vic.success{background:#e3f5ec;color:#1d7f50}.vic.warning{background:#fdf0e1;color:#a35a0a}
+.vt{font:590 20px/1.35 var(--sans);letter-spacing:-.24px}.vsub{color:var(--t3);font-size:13px}
+.vbody{padding:4px 20px 6px;display:flex;flex-direction:column;gap:10px}
+.vobj{white-space:pre-line;font:510 14px/1.45 var(--sans);color:var(--t1);background:#fafafb;border:1px solid #efeff2;border-radius:10px;padding:10px 12px}
+.vfigs{display:flex;gap:18px;flex-wrap:wrap}.vfigs b{display:block;font:510 20px var(--sans);letter-spacing:-.01em}.vfigs small{color:var(--t3);font-size:12px}
+.vsrc,.vrow{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--t3)}.vrow{font-size:13px;color:var(--t2)}.vrow b{font-weight:510;color:var(--t1)}
+.vlab{font:510 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;letter-spacing:.06em;color:var(--t4);margin-top:4px}
+.vreasons{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.vreasons label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--t2);cursor:pointer}.vreasons input{accent-color:#f2994a}
+.vnote{height:32px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:7px;padding:0 10px;font:13px var(--sans)}
+.veff{list-style:none;display:flex;flex-direction:column;gap:5px;padding:0}.veff li{display:flex;gap:8px;align-items:center;font:400 13px var(--sans);color:var(--t2)}.veff .ph{color:var(--ok);font-size:14px}
+.vfoot{display:flex;gap:8px;padding:14px 20px 18px;border-top:1px solid #f2f2f4;margin-top:8px}
+.btn.warning[data-ok]{background:#f2994a;color:#fff;box-shadow:none}.btn.warning[data-ok] .ph,.btn.success .ph,.btn.primary .ph{color:#fff}
+.orbwrap{display:flex;align-items:center;gap:22px;padding:30px 34px 14px}
+canvas.orb{width:160px;height:160px;flex:none}
+.osteps{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.osteps li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t4);opacity:.45;transition:opacity .2s,color .2s}
+.osteps li.cur{opacity:1;color:var(--t1);font-weight:510}.osteps li.done{opacity:1;color:var(--t1)}
+.ock{width:18px;height:18px;border-radius:50%;border:1.5px solid #e2e2e6;display:grid;place-items:center;flex:none}
+.osteps li.cur .ock{border-color:#5e6ad2}.osteps li.cur .ock::after{content:"";width:6px;height:6px;border-radius:50%;background:#5e6ad2;animation:opt 900ms ease-in-out infinite}
+.osteps li.done .ock{background:#1d7f50;border-color:#1d7f50}.osteps li.done .ock::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);animation:ock .22s cubic-bezier(.16,1,.3,1) both}
+@keyframes opt{0%,100%{opacity:.35}50%{opacity:1}}@keyframes ock{from{transform:rotate(45deg) scale(.3);opacity:0}to{transform:rotate(45deg) translate(-1px,-1px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.vmask,.vbox,.osteps li{transition:none}.osteps li *{animation:none!important}}
+.rteaser{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 16px 10px 226px;cursor:default;min-height:104px}
+.rtf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.rtf div{display:flex;flex-direction:column;align-items:center;gap:2px}.rtf canvas{width:100%;max-width:150px;aspect-ratio:300/170}.rtf span{font-size:11px;color:var(--t3)}
+.rplaybig{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:#5e6ad2;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(94,106,210,.7)}
+.rplaybig .ph{font-size:20px}.rplaybig:hover{background:#4c58c4}
+.rtl{position:absolute;left:84px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;width:132px}.rtl b{font:510 13px var(--sans)}.rtl span{font-size:11px;color:var(--t3)}
+body.rfull .view>.band:last-child{position:sticky;bottom:0;background:#fff;z-index:2;box-shadow:0 -1px 0 #eee}
+body.rfull #hemis{
+grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.nmask{position:fixed;inset:0;background:rgba(20,20,26,.3);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:15;opacity:0;transition:opacity .16s}.nmask.on{opacity:1}
+.nsheet{width:760px;max-width:calc(100vw - 32px);height:min(860px,calc(100vh - 48px));background:#fff;border-radius:16px;box-shadow:0 30px 70px -14px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.nscroll{flex:1;overflow:auto;padding:30px 40px 18px}
+.ntop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding-bottom:16px}
+.ntitle{font:590 20px/1.35 var(--sans);letter-spacing:-.24px}.nmeta{color:var(--t3);font-size:13px;margin-top:6px}
+.nstat{display:flex;align-items:center;gap:14px;padding:14px 0 6px}.nsl{font-size:13px;color:var(--t2);white-space:nowrap}
+.nbar{flex:1;height:6px;border-radius:3px;background:#efeff2;overflow:hidden}.nbar i{display:block;height:100%;background:#5e6ad2}
+.nfind{padding:16px 0;border-bottom:1px solid #f2f2f4}.nf-t{display:flex;gap:10px;align-items:baseline;font:510 14px/1.4 var(--sans)}
+.nnum{font:510 13px var(--sans);color:var(--t4);font-variant-numeric:tabular-nums}
+.nf-b{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:center;margin:10px 0 6px 22px}.nf-l{font-size:13px;color:var(--t1)}
+.nf-s{display:flex;align-items:center;gap:10px;margin-left:22px}
+.schip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:#f2f2f5;color:var(--t2);font:510 12px var(--sans)}.schip.off{background:transparent;box-shadow:inset 0 0 0 1px #e6e6ea;color:var(--t3)}
+.nrm{font-size:12px;color:var(--t4)}.nrm:hover{color:#c23535}
+.nsrcs{margin:8px 0 0 22px;display:flex;flex-direction:column;gap:6px}.nsrc{font-size:13px;color:var(--t2);line-height:1.5;padding-left:10px;border-left:2px solid #e6e6ee}.nsm{font-size:11px;color:var(--t4)}
+.nfoot{display:flex;align-items:center;gap:10px;padding:14px 40px 18px;border-top:1px solid #eee;background:#fff;flex:none}
+.nfoot input{flex:1;min-width:280px;height:34px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:7px;padding:0 12px;font:13px var(--sans)}.nwhy{font-size:12px;color:var(--t3)}
+.nsent{display:flex;gap:8px;align-items:center;color:var(--ok);font-weight:510}
+.card .ct,.qcard .cq,.h3{font-size:14px;font-weight:510;letter-spacing:-.18px}
+.qh,.tcard .wq{font-weight:510}
+.crumbrow{padding:12px 32px 0}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3)}.crumbs a{color:var(--t3);text-decoration:none}.crumbs a:hover{color:var(--t1);text-decoration:underline}.crumbs b{font-weight:510;color:var(--t2)}
+.backl{font:510 12px var(--sans);color:var(--accent);padding:2px 6px 2px 0;margin-right:6px}.backl:hover{text-decoration:underline}
+.lang{display:inline-block;font:510 11px var(--sans);letter-spacing:.04em;color:var(--t3);background:#f1f1f4;border-radius:4px;padding:0 5px;margin-left:6px}
+abbr{text-decoration:none;border-bottom:1px dotted currentColor;cursor:help}
+.tgrid{display:flex;flex-direction:column;gap:4px;margin:24px 0}
+.trow2{display:grid;grid-template-columns:300px repeat(5,minmax(64px,1fr));gap:4px;align-items:center;border-radius:7px;padding:3px 6px;cursor:pointer}
+.trow2.thead{cursor:default;padding-bottom:2px}.trow2.thead .top{text-align:center;font:510 12px var(--sans);color:var(--t3)}
+.trow2:not(.thead):not(.in):hover{background:#f4f4f8}.trow2.on{background:var(--sel-list)}.trow2.in{cursor:default}
+.trow2:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tname{display:flex;align-items:center;gap:8px;font-weight:510;color:var(--t1);min-width:0}.tname input{accent-color:#5e6ad2;width:15px;height:15px;pointer-events:none}
+.rchip{font:510 11px var(--sans);color:#3d47b5;background:#ecedfb;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mcard{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhead .ct{display:flex;align-items:center;gap:8px}
+.mcard textarea{width:100%;border:0;box-shadow:0 0 0 1px var(--line);border-radius:8px;padding:10px 12px;font:13px/1.5 var(--sans);resize:none;overflow:auto;min-height:calc(4 * 1.5em + 20px)}
+.mcard textarea:focus{outline:0;box-shadow:0 0 0 1.5px var(--accent)}
+.mctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mctl select{height:30px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:0 8px;background:#fff}
+.merr{font-size:12px;color:var(--t2)}.merr code{font:11px ui-monospace,Menlo,monospace;background:#f4f4f6;padding:2px 5px;border-radius:4px;user-select:all}
+.mres{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;border-top:1px solid #f0f0f2;padding-top:12px}
+.mact{display:flex;align-items:center;gap:8px}.mact .res{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:510}
+.avmenu{position:absolute;right:12px;top:50px;background:#fff;color:var(--t1);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 12px 30px -10px rgba(0,0,0,.25);padding:6px;min-width:220px;z-index:30}
+.avmenu .avwho{font-size:12px;color:var(--t3);padding:6px 10px 8px;border-bottom:1px solid #f0f0f2;margin-bottom:4px}
+.avmenu button{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--t1)}.avmenu button:hover{background:var(--hover)}
+.bar .av{cursor:pointer;border:0;background:transparent}
+.notei .ph{font-size:13px;color:var(--t3)}
+.dsrc{display:flex;gap:6px;align-items:center;padding:12px 16px 16px;font:400 12px var(--sans);color:var(--t3)}
+.vmask.stacked{backdrop-filter:none;background:rgba(20,20,26,.18)}
+.nsent{display:flex;align-items:center;gap:10px}
+.nfoot{flex-wrap:wrap}.nmotif{flex-basis:100%;font-size:12px;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.nmotif.open{display:block;-webkit-line-clamp:unset;max-height:30vh;overflow:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="thymos" viewBox="0 0 80 80"><path fill-rule="evenodd" fill="currentColor" d="M2 40a24 24 0 1 0 48 0a24 24 0 1 0-48 0Zm28 0a24 24 0 1 0 48 0a24 24 0 1 0-48 0Z"/></symbol>
+  <symbol id="st-done" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#5e6ad2"/><path d="M4.3 7.2 6.2 9l3.5-3.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="st-prog" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#f2c94c" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="#f2c94c"/></symbol>
+  <symbol id="st-todo" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#b1b1b1" stroke-width="1.5"/></symbol>
+  <symbol id="st-cancel" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#b1b1b1"/><path d="m4.8 4.8 4.4 4.4m0-4.4-4.4 4.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="st-hot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#f2994a" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 1 1-3.5 3.5H7Z" fill="#f2994a"/></symbol>
+  <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#fff"/><line x1="0" y1="0" x2="0" y2="4" stroke="#c9c9cc" stroke-width="1.6"/></pattern>
+</defs></svg>
+
+<header class="bar">
+  <span class="mark"><svg width="26" height="26"><use href="#thymos"/></svg></span>
+  <span class="sp"></span>
+  <span class="sep"></span><span class="name">Thymos</span><span class="sep"></span>
+  <button class="ib" title="Reload" onclick="location.reload()"><i class="ph ph-arrow-clockwise"></i></button>
+  <button class="ib" title="Theme"><i class="ph ph-moon"></i></button>
+  <button class="av" id="avbtn" title="Emmanuel, foresight analyst" aria-haspopup="menu">EM</button><div class="avmenu" id="avmenu" hidden role="menu"><div class="avwho">Emmanuel, foresight analyst</div><button role="menuitem" id="resetdemo"><i class="ph ph-arrow-counter-clockwise"></i>Reset demo</button></div>
+</header>
+<div class="frame">
+  <nav class="side" id="side"></nav>
+  <div class="main"><section class="view" id="view"></section><aside class="drawer" id="drawer" hidden></aside></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div id="errs" hidden></div>
+
+<script>window.__errs=[];window.addEventListener('error',e=>{__errs.push(String(e.message)+' @'+e.lineno);document.getElementById('errs').textContent=__errs.join(' | ')});</script>
+<script src="data.js"></script>
+<script src="replay.js"></script>
+<script src="groups.js"></script>
+<script>
+const T=window.THYMOS, $=s=>document.querySelector(s);
+const CH=Object.fromEntries(T.chambers.map(c=>[c.id,c]));
+const COL={assemblee:'#5e6ad2',senat:'#f2994a',italia:'#4cb782',uk_commons:'#26b5ce',us_congress:'#d6588f'};
+const MINUS='−';
+const fr=(x,d=2,sign=false)=>{if(x==null||isNaN(x))return '–';const s=Math.abs(x).toFixed(d);return (x<0?MINUS:(sign&&x>0?'+':''))+s};
+const pm=(x,ci,d=2)=>`${fr(x,d,true)} ± ${fr(ci,d)}`;
+const nfmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=id=>`<svg class="st"><use href="#st-${id}"/></svg>`;
+const chip=s=>`<span class="chip"><i style="background:${COL[s]}"></i>${CH[s].short}</span>`;
+const icon=n=>`<i class="ph ph-${n}"></i>`;
+const MV=T.model_version||'k4_v3_fixed';
+const SHORT={assemblee:'AN',senat:'Sén.',uk_commons:'Com.',us_congress:'Cong.',italia:'Cam.'};
+const LANG={assemblee:'FR',senat:'FR',italia:'IT',uk_commons:'EN',us_congress:'EN'};
+// sentence guard: no speaker names, no forms of address, no procedure
+const HONR="(?:Mr|Mrs|Ms|Mx|Dr|Sen|Senator|Rep|Representative|Chairman|Chairwoman|Chair|Speaker|President|Lady|Lord|Sir|Dame|hon|Hon|Gentleman|Gentlewoman|M|MM|Mme|Mmes|Monsieur|Madame|Messieurs|Mesdames|Président|Présidente|ministre|député|députée|sénateur|sénatrice|collègue|on|On|Onorevole|onorevole|ministro|ministra|sottosegretario|Presidente|signor|signora|senatore|senatrice|deputato|deputata)";
+const NAMEPATS=[/^\W*(?:Mc|Mac|O')?[A-Z][A-Z'\-]{2,}\./,/\b(?:Mc|Mac)?[A-Z]{3,}[a-z]*\b/,new RegExp("\\b"+HONR+"\\.?\\s+(?:le |la |de |du |des )?[A-ZÉÈ][\\wÀ-ÿ'\\-]+"),/\b(?:le|la) (?:ministre|député|députée|sénateur|sénatrice|rapporteur|rapporteure) [A-ZÉ][a-zé]+/,/\b(?:il|la) (?:ministro|ministra|collega|deputato|senatore) [A-Z][a-z]+/,/\b[A-Z][a-z]+-[A-Z][a-z]+\b/,/(?<=[a-zé,;:] )[A-ZÉ][a-zéèï]+ [A-ZÉ][a-zéèï]{2,}\b/,/\b(?:gentleman|gentlewoman|gentlelady|colleague from|collègue de|my friend the|il collega)\b/i,/\b(?:roll ?call|yield(?:s|ed)? (?:back|the|myself)|been present|would have voted)\b/i];
+const okSentence=t=>!!t&&!NAMEPATS.some(r=>r.test(t));
+const pool=(k,key,n=3)=>((T[k]&&T[k].data[key])||[]).filter(x=>okSentence(x.t)).slice(0,n);
+
+/* ---------- state: decisions, note, programme, action log (local only) ---------- */
+const S0={log:[
+  {who:'Emmanuel',what:'opened the week of 23 November',eff:'7 decisions to take',t:'Mon 23 Nov, 09:02',k:''},
+  {who:'Emmanuel',what:'added “lasting regime” to the note',eff:'1 finding',t:'Fri 27 Nov, 09:40',k:'go',d:'d2'}],
+  done:{d2:'Added to the note by Emmanuel, Fri 27 Nov at 09:40'},status:{d1:'todo',d2:'done',
+d3:'prog',d4:'todo',d5:'todo',d6:'prog',d7:'hot'},programme:[],note:null,hyp:null,src:{}};
+let ST;try{ST=JSON.parse(localStorage.getItem('thymos-en-v1'))}catch(e){}
+if(!ST||!ST.status)ST=JSON.parse(JSON.stringify(S0));
+let NOSAVE=false;const save=()=>{if(NOSAVE)return;try{localStorage.setItem('thymos-en-v1',JSON.stringify(ST))}catch(e){}};
+const now=()=>{const d=new Date();return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function act(what,eff,k='go',d){ST.log.push({who:'Emmanuel',what,eff,t:now(),k,d});save();toast(what.charAt(0).toUpperCase()+what.slice(1)+(eff?' · '+eff:''))}
+function toast(m){const t=$('#toast');t.innerHTML=icon('check-circle')+esc(m);t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- small chart helpers (SVG strings) ---------- */
+// horizontal interval rows: [{label, v, lo, hi, color, strong, sub}] on a shared axis
+function sparkline(vals,{w=96,h=22,color='var(--accent)'}={}){const mn=Math.min(...vals),mx=Math.max(...vals),p=vals.map((v,i)=>[2+i*(w-4)/(vals.length-1),h-3-(v-mn)/((mx-mn)||1)*(h-6)]);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="2.2" fill="${color}"/></svg>`}
+const meter=(r)=>`<span class="meter">${[.2,.4,.6,.75,.9].map(t=>`<b class="${r>=t?'on':''}"></b>`).join('')}</span>`;
+
+/* plain charts (no interval glyphs): bars from zero, values written, margin as grey text */
+const CLS=(v,ci)=>Math.abs(v)<=ci?'flat':v>0?'up':'down';const CCOL={up:'#5e6ad2',flat:'#c4c4c8',down:'#e5806f'};
+function hBars(rows,{W=420,lw=86,max,rh=26,unit=' per decade',chips=true,fmtv=v=>fr(v,2,true),vw:VW}={}){max=max||Math.max(...rows.map(r=>Math.abs(r.v)))*1.05;
+  const neg=rows.some(r=>r.v<0),vw=VW||(chips?190:120),z=neg?lw+(W-lw-vw)*.32:lw,sc=(W-vw-z)/max,H=rows.length*rh+4;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><line x1="${z}" x2="${z}" y1="0" y2="${H}" stroke="#e6e6e8"/>`;
+  rows.forEach((r,i)=>{const y=i*rh+4,c=r.cls||CLS(r.v,r.ci||0),w=Math.abs(r.v)*sc,x0=r.v>=0?z:z-w,xe=r.v>=0?z+w:z;
+    g+=`<text class="lbl" x="0" y="${y+rh/2+1}">${esc(r.label)}</text><rect x="${x0.toFixed(1)}" y="${y+4}" width="${Math.max(w,1.5).toFixed(1)}" height="${rh-12}" rx="3" fill="${CCOL[c]}"/>
+     <text x="${(r.v>=0?xe:z)+6}" y="${y+rh/2+1}" class="val">${r.txt||fmtv(r.v)+unit}${r.ci!=null?`<tspan style="font-weight:400;fill:#a0a0a4"> ± ${fr(r.ci,2)}</tspan>`:''}</text>
+     ${chips&&r.ci!=null?`<text x="${W-2}" y="${y+rh/2+1}" text-anchor="end" style="font:510 11px var(--sans);fill:${c==='flat'?'#a0a0a4':CCOL[c]}">${c==='flat'?'not clear':'clear'}</text>`:''}`});
+  return g+'</svg>'}
+function oppBars({W=420,H=200,keys=['assemblee','senat','italia'],mini=false}={}){const CG=T.campglobal.data,bw=mini?14:34,gap=mini?6:10,grp=(W-20)/keys.length,y0=H-(mini?4:30),sc=(H-(mini?10:64))/3;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#e6e6e8"/>`;
+  keys.forEach((k,i)=>{const a=CG[k].gouvernement.colere,b=CG[k].opposition.colere,cx=10+grp*i+grp/2,eff=OPP[k],clear=Math.abs(eff.eff)>eff.ic;
+    [[a,'#c4c4c8','Gov.'],[b,clear?'#5e6ad2':'#c4c4c8','Opp.']].forEach(([v,c,l],j)=>{const x=cx-bw-gap/2+j*(bw+gap),h=v*sc;
+      g+=`<rect x="${x}" y="${y0-h}" width="${bw}" height="${h}" rx="3" fill="${c}"/>`;if(!mini)g+=`<text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" class="val">${fr(v,2)}</text><text x="${x+bw/2}" y="${y0+14}" text-anchor="middle" style="font-size:12px">${l}</text>`});
+    if(!mini)g+=`<text x="${cx}" y="${y0+28}" text-anchor="middle" class="lbl">${CH[k].short}</text><text x="${cx}" y="16" text-anchor="middle" style="font:510 12px var(--sans);fill:${clear?'#3d47b5':'#929294'}">${clear?fr(eff.eff,2,true)+' point':'no effect'}</text>`});
+  return g+'</svg>'}
+function scenBars({W=420,rh=28,lw=150,rows,vw}={}){rows=rows||[[false,false,'No absolute majority'],[false,true,'A group moves to the opposition'],[true,false,'Majority restored']];
+  return hBars(rows.map(([mj,gp,l])=>{const [m,lo,hi]=scEffect(mj,gp),pc=v=>Math.abs(v/SB*100)<.5?'0%':fr(v/SB*100,0,true)+'%';return {label:l,v:m/SB*100,cls:Math.abs(m)<(hi-m)?'flat':m>0?'up':'down',txt:`${pc(m)} (between ${pc(lo)} and ${pc(hi)})`}}),{W,lw,rh,unit:'',chips:false,max:40,vw})}
+function miniOpp(){return oppBars({W:170,H:48,keys:['assemblee','italia'],mini:true})}
+
+function gapSteps({W=560,H=170,mini=false}={}){const S=T.juin2022.sem,pad=mini?16:44,x=i=>pad+i*(W-pad*2)/(S.length-1),mn=-0.3,mx=0.75,y=v=>H-22-(v-mn)/(mx-mn)*(H-34);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;const xj=(x(2)+x(3))/2;
+  s+=`<rect x="${xj}" y="4" width="${W-pad+4-xj}" height="${H-26}" fill="#f3f3f9"/>`;
+  s+=`<line x1="${pad-4}" y1="${y(0)}" x2="${W-pad+4}" y2="${y(0)}" stroke="#e0e0e3"/>`;
+  if(!mini){s+=`<text x="${pad-8}" y="${y(0)+4}" text-anchor="end">0</text><text x="${pad-8}" y="${y(0.5)+4}" text-anchor="end">+0.5</text><line x1="${pad-4}" y1="${y(.5)}" x2="${W-pad+4}" y2="${y(.5)}" stroke="#f3f3f3"/>`;
+    s+=`<text class="an" x="${xj+10}" y="22">Since June 2022: Assemblée without an absolute majority</text><text x="${xj+10}" y="38" style="font:510 14px var(--sans);fill:#3d47b5">${fr(T.juin2022.did,2,true)} point gap</text>`}
+  s+=`<path d="${S.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p.gap)).join(' ')}" fill="none" stroke="#5e6ad2" stroke-width="${mini?1.75:2.25}"/>`;
+  S.forEach((p,i)=>{s+=`<circle class="${mini?'':'hit'}" data-i="${i}" cx="${x(i)}" cy="${y(p.gap)}" r="${mini?2.5:5}" fill="#fff" stroke="#5e6ad2" stroke-width="1.75"/>`;
+    if(!mini)s+=`<text x="${x(i)}" y="${y(p.gap)-10}" text-anchor="middle" class="val">${fr(p.gap,2,true)}</text>`;
+    s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${mini?(i%2?'':p.s.slice(0,4)):p.s.replace('S',' S')}</text>`});
+  return s+'</svg>'}
+
+/* ---------- decisions (the inbox) ---------- */
+const TR=T.trends.data, OPP=T.oppeffect.data, AG=T.model.agree, SC=Object.fromEntries(T.scenarios.data.map(s=>[s.id,s]));
+/* ---------- navigation ---------- */
+const NAV=[['0','house','Home'],['r','play-circle','Replay'],['a','bell-ringing','Flag for early warning'],['p','file-plus','Keep a finding'],['t','calendar-plus','Add to the programme'],['5','flask','Keep a 2027 hypothesis']];
+function side(cur){const top=cur.split('/')[0];
+  $('#side').innerHTML=`<div class="ws"><svg style="color:#111312"><use href="#thymos"/></svg>Thymos</div>`+NAV.map(n=>`<a class="nav" href="#/${n[0]}" data-nav="${n[0]==='a'?'a/courbes':n[0]==='p'?'p/regime':n[0]}" ${top===n[0]?'aria-current="page"':''}>${icon(n[1])}<span class="lbl">${n[2]}</span></a>`).join('')+
+  `<div class="sec" style="margin-top:18px">Tools</div><a class="nav" href="#/8" data-nav="8" ${top==='8'?'aria-current="page"':''}>${icon('text-aa')}<span class="lbl">Paste a text</span></a><a class="nav" href="#/7" data-nav="7" ${top==='7'?'aria-current="page"':''}>${icon('gauge')}<span class="lbl">Model</span></a>`}
+function head({crumb,title,lede,chal}){return `<div class="ph-head"><div class="crumb">${crumb}</div><h1>${title}</h1>${lede?`<div class="lede">${lede}</div>`:''}${chal?`<div class="chal"><span class="tagq">Challenge question</span><span>${chal}</span></div>`:''}</div>`}
+
+/* ---------- drawer ---------- */
+function drawer({title,ic='chart-line-up',metrics=[],sents=[],srcLabel,pick}){const d=$('#drawer');d.hidden=false;
+  d.innerHTML=`<div class="dh"><button class="backl" onclick="closeOverlay()">‹ Back</button>${icon(ic)}<span>${esc(title)}</span><button class="btn ghost sm x" onclick="closeOverlay()" title="Close">${icon('x')}</button></div>
+  <div class="metrics">${metrics.map(m=>`<div class="metric">${icon(m[0])}<div><b>${m[1]}</b><small>${m[2]}</small></div></div>`).join('')}</div>
+  <div class="srch">${icon('quotes')}Source sentences <span class="tag">${sents.length}</span></div>
+  ${sents.length?sents.map((s,i)=>`<div class="src ${pick?'pick':''}" data-i="${i}"><div class="who"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s.ch]||'#999'}"></i><b>${CH[s.ch]?CH[s.ch].name:''}</b><span>${s.d?new Date(s.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}</span><span class="lang">${LANG[s.ch]||''}</span></div><q>“${esc(s.t)}”</q>
+   <div class="foot">${icon('fire')}<span class="abar"><i style="width:${Math.min(100,s.g/12*100)}%"></i></span><span>${fr(s.g,1)}% anger words</span><span style="margin-left:auto" class="vchip">${icon('cpu')}${MV.split(' ')[0].replace('_v3_fixed','')}</span></div>${pick?`<div class="foot"><span class="btn sm">${icon('link')}Attach to the figure</span></div>`:''}</div>`).join(''):'<div class="src"><q>No substantive sentence without a name in this cell.</q></div>'}
+  <div class="dsrc">${icon('database')}Source: contest corpus, substantive speeches, model k4</div>`;
+  if(pick)d.querySelectorAll('.src.pick').forEach(e=>e.onclick=()=>pick(sents[+e.dataset.i]))}
+function closeDrawer(){$('#drawer').hidden=true}
+
+/* ---------- note coverage (screen 6 uses the same state) ---------- */
+function noteItems(){if(!ST.note)ST.note={status:'draft',items:[
+  {id:'regime',title:'The Assemblée minus Sénat gap is a lasting regime, not a spike',figs:[{id:'f1',txt:`${pm(T.juin2022.did,T.juin2022.ci)} point since June 2022`,key:'ex_sem|assemblee|2023S2'}]}]};return ST.note.items}
+function noteCoverage(){const it=noteItems();return {ok:it.filter(x=>x.figs.every(f=>ST.src[f.id])).length,all:it.length}}
+
+/* ---------- Rejouer: one dot = one speech of the month ---------- */
+const RP=window.REPLAY,RORD=['assemblee','senat','uk_commons','us_congress','italia'],M0=1988*12,MN=(2026-1988+1)*12;
+const mLabel=i=>{const y=Math.floor(i/12)+1988,m=i%12;return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+y};
+const EVTS=[[2008*12+8-M0,'Financial crisis'],[2016*12+5-M0,'Brexit vote'],[2021*12+1-M0,'Draghi government'],[2022*12+5-M0,'French legislative elections']];
+const RS={cur:(()=>{for(let i=MN-1;i>=0;i--)if(RORD.every(s=>RP.ch[s][i]))return i;return 0})(),
+play:false,speed:4,sel:new Set(['assemblee','senat']),last:0,dec:{}};
+function rDots(s,i){const e=RP.ch[s][i];if(!e)return null;const k=s+i;if(!RS.dec[k]){const b=atob(e[3]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);RS.dec[k]=a}return {mv:e[0],ma:e[1],n:e[2],b:RS.dec[k]}}
+const seatCache={};
+function seats(n,W,H){const k=n+'|'+W;if(seatCache[k])return seatCache[k];const R=W/2-8,r0=R*(n>300?.36:.42),rows=n>300?Math.round(Math.sqrt(n/4.4)):6,cx=W/2,cy=H-10,pts=[];
+  const rad=[...Array(rows)].map((_,j)=>r0+(R-r0)*j/(rows-1)),tot=rad.reduce((a,b)=>a+b,0);let left=n;
+  rad.forEach((r,j)=>{const c=j===rows-1?left:Math.round(n*r/tot);left-=c;for(let q=0;q<c;q++){const t=c===1?.5:q/(c-1),ang=Math.PI*(1-t);pts.push([cx+r*Math.cos(ang),cy-r*Math.sin(ang),ang])}});
+  pts.sort((a,b)=>b[2]-a[2]);return seatCache[k]=pts}
+function vcol(z,alpha){// diverging: -2.5 red #e5484d, 0 grey #c8c8cc, +2.5 indigo #5e6ad2
+  const t=Math.max(-1,Math.min(1,z/2)),A=[229,72,77],G=[200,200,204],B=[94,106,210],to=t<0?A:B,u=Math.abs(t);
+  return `rgba(${G.map((g,i)=>Math.round(g+(to[i]-g)*u)).join(',')},${alpha})`}
+function drawHemi(cv,s,i,f){const ctx=cv.getContext('2d'),W=cv.width/2,H=cv.height/2;ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);
+  const one=(d,alpha)=>{if(!d)return;const n=d.b.length/3,P=seats(n,W,H);for(let q=0;q<n;q++){const zv=d.b[q*3]/50-2.5,za=d.b[q*3+1]/50-2.5,p=P[q],r=1.6+(za+2.5)/5*2.6;
+     if(za>1.2){ctx.shadowColor=vcol(zv,.7);ctx.shadowBlur=6}else ctx.shadowBlur=0;ctx.fillStyle=vcol(zv,alpha*(.55+.45*(za+2.5)/5));ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill()}ctx.shadowBlur=0};
+  const a=rDots(s,i),b=rDots(s,i+1);
+  if(!a){ctx.strokeStyle='#e5e5e5';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(W/2,H-10,W/2-8,Math.PI,0);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#929294';ctx.font='500 12px var(--sans)';ctx.textAlign='center';ctx.fillText('no data',W/2,H-24);return}
+  one(a,b?1-f:1);if(b)one(b,f)}
+function rSpark(s){const W=200,H=34,xs=i=>i/(MN-1)*W,v=[],a=[],E=Object.entries(RP.ch[s]).map(([i,e])=>[+i,e]);
+  E.forEach(([i],k)=>{const w=E.filter(([j])=>Math.abs(j-i)<=6);const n=w.reduce((x,[,e])=>x+e[2],0);v.push([i,w.reduce((x,[,e])=>x+e[0]*e[2],0)/n]);a.push([i,w.reduce((x,[,e])=>x+e[1]*e[2],0)/n])});
+  const path=(arr,lo,hi)=>{let d='',prev=-9;arr.forEach(([i,x])=>{d+=(i-prev>1?'M':'L')+xs(i).toFixed(1)+' '+(H-3-(x-lo)/(hi-lo)*(H-6)).toFixed(1);prev=i});return d};
+  const vv=v.map(x=>x[1]),aa=a.map(x=>x[1]);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block"><path d="${path(v,Math.min(...vv),Math.max(...vv))}" fill="none" stroke="#5e6ad2" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${path(a,Math.min(...aa),Math.max(...aa))}" fill="none" stroke="#e5484d" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><line class="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="#111312" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`}
+function rTick(t){if(!RS.play||!$('#rrange'))return;const dt=(t-RS.last)/1000;RS.last=t;RS.cur+=dt*RS.speed*4;if(RS.cur>=MN-1){RS.cur=MN-1;RS.play=false;$('#rplay').innerHTML=icon('play')+'Play'}
+  rPaint(RS.cur%1);$('#rrange').value=Math.floor(RS.cur);requestAnimationFrame(rTick)}
+function rWin(){const e=Math.floor(RS.cur);return [e-11,e]}
+function rPaint(f){const i=Math.floor(RS.cur);$('#rmonth').textContent=mLabel(i);
+  document.querySelectorAll('.hemi').forEach(h=>{const s=h.dataset.s,cv=h.querySelector('canvas');drawHemi(cv,s,i,f);const e=RP.ch[s][i];
+    h.querySelector('.mv').textContent=e?fr(e[0],3):'–';h.querySelector('.ma').textContent=e?fr(e[1],3):'–';h.querySelector('.nn').textContent=e?nfmt(e[2])+' sp.':'no data';
+    h.querySelector('.cur').setAttribute('x1',(RS.cur/(MN-1)*200).toFixed(1));h.querySelector('.cur').setAttribute('x2',(RS.cur/(MN-1)*200).toFixed(1));
+    const on=RS.sel.has(s);h.style.boxShadow=on?'0 0 0 1.5px #5e6ad2':'';h.querySelector('.ph-check-circle').style.visibility=on?'visible':'hidden'});
+  const [a,b]=rWin();$('#rwhat').textContent=`Period: ${mLabel(Math.max(0,a))} to ${mLabel(b)} · ${RS.sel.size} chamber${RS.sel.size>1?'s':''}: ${[...RS.sel].map(s=>CH[s].short).join(', ')||'none'}`}
+function rMark(){if(!RS.sel.size){toast('Pick at least one chamber');return}const [a,b]=rWin();
+  const figs=[...RS.sel].map(s=>{const ms=Object.entries(RP.ch[s]).filter(([i])=>+i>=a&&+i<=b).map(x=>x[1]);if(!ms.length)return null;
+    const n=ms.reduce((x,e)=>x+e[2],0),v=ms.reduce((x,e)=>x+e[0]*e[2],0)/n,ar=ms.reduce((x,e)=>x+e[1]*e[2],0)/n,src=RP.src[s];
+    return {id:'r'+s+a,txt:`${CH[s].short}: valence ${fr(v,3)} (average ${fr(src.v_mean,3)}), arousal ${fr(ar,3)} (average ${fr(src.a_mean,3)}), ${nfmt(n)} speeches`,key:null,ch:s,yr:Math.floor(b/12)+1988}}).filter(Boolean);
+  if(!figs.length){toast('No data for this period');return}
+  noteItems().push({id:'rp'+Date.now(),title:`Period ${mLabel(Math.max(0,a))} to ${mLabel(b)}`,figs,from:'Replay'});
+  act(`marked the period ${mLabel(Math.max(0,a))} to ${mLabel(b)}`,`Finding created, ${figs.length} figure${figs.length>1?'s':''} to source`,'go','d6');side('r')}
+
+/* ---------- objects + action types (each decision writes an object and a log row) ---------- */
+function createObj(type,params,eff,dec,k='go'){(ST.objects=ST.objects||[]).push({type,params,t:now()});if(dec&&ST.status[dec]!==undefined){(ST.done=ST.done||{})[dec]=`${type} by Emmanuel at ${hhmm()}${eff?' · '+eff:''}`}
+if(dec&&ST.status[dec]!==undefined)ST.status[dec]=k==='wa'?'cancel':'done';
+  act(`created “${type}” (${params})`,eff,k,dec);side(location.hash.replace('#/','').split('/')[0]||'0')}
+function addConstat(id,title,figs,dec){const it=noteItems();if(it.some(x=>x.id===id)){toast('This finding is already in the note');return}
+  it.push({id,title,figs});createObj('Note finding',title,`${figs.length} figure${figs.length>1?'s':''} added to the note`,dec)}
+
+/* ---------- validation widget (centered) + thinking orb ---------- */
+const WHO='Emmanuel, foresight analyst';
+const RMS=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confirmThen(sp,fn){// sp: {verb, intent:'primary'|'success'|'warning', obj, figs:[[label,value]], src, effects:[], reasons:[], note:true}
+  const w=document.createElement('div');w.className='vmask';
+  w.innerHTML=`<div class="vbox" role="dialog" aria-modal="true"><div class="vhead"><span class="vic ${sp.intent||'primary'}">${icon(sp.icon||'check')}</span><div><div class="vt">${esc(sp.verb)}</div><div class="vsub">What will be written</div></div><button class="btn ghost sm" data-x style="margin-left:auto">${icon('x')}</button></div>
+   <div class="vbody"><div class="vobj">${esc(sp.obj)}</div>
+    ${sp.figs&&sp.figs.length?`<div class="vfigs">${sp.figs.map(f=>`<div><b>${f[1]}</b><small>${esc(f[0])}</small></div>`).join('')}</div>`:''}
+    ${sp.src?`<div class="vsrc">${icon('database')}${esc(sp.src)}</div>`:''}
+    <div class="vrow">${icon('user')}<span>Decided by: <b>${WHO}</b></span></div>
+    ${sp.reasons?`<div class="vlab">Reason (required)</div><div class="vreasons">${sp.reasons.map((r,i)=>`<label><input type="radio" name="vr" value="${esc(r)}" ${sp.reason===r?'checked':''}>${esc(r)}</label>`).join('')}</div>`:''}
+    ${sp.note?`<div class="vlab">Note (optional)</div><input class="vnote" placeholder="${esc(sp.note===true?'A detail for the log':sp.note)}">`:''}
+    <div class="vlab">Effects</div><ul class="veff">${sp.effects.map(e=>`<li>${icon('check')}${esc(e)}</li>`).join('')}</ul></div>
+   <div class="vfoot"><button class="btn ${sp.intent||'primary'}" data-ok ${sp.reasons&&!sp.reason?'disabled':''}>${icon('check')}Validate</button><button class="btn ghost" data-x>Cancel</button></div></div>`;
+  const prevFocus=document.activeElement;document.body.appendChild(w);requestAnimationFrame(()=>{w.classList.add('on');const f=w.querySelector('[data-ok]:not([disabled])')||w.querySelector('input,[data-x]');if(f)f.focus()});
+  w.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const fs=[...w.querySelectorAll('button:not([disabled]),input,select,textarea')];if(!fs.length)return;const i=fs.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();fs.at(-1).focus()}else if(!e.shiftKey&&i===fs.length-1){e.preventDefault();fs[0].focus()}});
+  const close=()=>{w.classList.remove('on');setTimeout(()=>{w.remove();if(prevFocus&&prevFocus.focus&&document.body.contains(prevFocus))prevFocus.focus()},160);document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape'&&!w.dataset.busy)close()};
+  document.addEventListener('keydown',esc_);const t0=Date.now();w.onclick=e=>{if(e.target===w&&!w.dataset.busy&&Date.now()-t0>300)close()};if(document.querySelector('.nmask'))w.classList.add('stacked');w.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+  const ok=w.querySelector('[data-ok]');w.querySelectorAll('input[name=vr]').forEach(r=>r.onchange=()=>ok.disabled=false);
+  ok.onclick=()=>{const reason=(w.querySelector('input[name=vr]:checked')||{}).value,note=((w.querySelector('.vnote')||{}).value||'').trim();w.dataset.busy='1';const before=JSON.stringify(ST.done||{}),nlog=ST.log.length;fn(reason,note);
+    if(note){ST.log.slice(nlog).forEach(e=>e.eff=(e.eff?e.eff+' · ':'')+'note: '+note);const b=JSON.parse(before);Object.keys(ST.done||{}).forEach(k=>{if(ST.done[k]!==b[k])(ST.notes=ST.notes||{})[k]=note});const r=document.getElementById('res');if(r)r.title='Note: '+note;if(curPath().path==='0'&&!document.querySelector('.nmask'))home()}save();
+
+    const steps=sp.steps||['Check sources','Write to the ontology','Notify the head of CAPS','Log the action'];
+    w.querySelector('.vbox').innerHTML=`<div class="orbwrap"><canvas class="orb" width="320" height="320"></canvas><ol class="osteps">${steps.map(t=>`<li><span class="ock"></span>${esc(t)}</li>`).join('')}</ol></div><div class="vsub" style="text-align:center;padding:0 0 22px">${esc(sp.verb)}…</div>`;
+    const stop=orb(w.querySelector('canvas.orb'));const li=w.querySelectorAll('.osteps li');let k=0;li[0].classList.add('cur');
+    const tick=()=>{li[k].classList.remove('cur');li[k].classList.add('done');k++;if(k<li.length){li[k].classList.add('cur');setTimeout(tick,RMS?250:720)}else setTimeout(()=>{stop();close()},RMS?150:380)};
+    setTimeout(tick,RMS?250:720)}}
+function orb(cv){// dotted sphere that breathes and swirls (port of the ThinkingOrb look: ink dots on light ground)
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,N=520,P=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=i*2.39996;P.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+  let raf,t0=performance.now();const draw=t=>{const e=(t-t0)/1000,R=W*.34*(1+.04*Math.sin(e*2.1)),a=e*.9,b=Math.sin(e*.7)*.5;ctx.clearRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,H/2,R*.1,W/2,H/2,R*1.5);g.addColorStop(0,'rgba(94,106,210,.16)');g.addColorStop(1,'rgba(94,106,210,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(W/2,H/2,R*1.5,0,7);ctx.fill();
+    P.forEach(([x,y,z],i)=>{const sw=Math.sin(e*1.6+y*3)*.35;let X=x*Math.cos(a+sw)-z*Math.sin(a+sw),Z=x*Math.sin(a+sw)+z*Math.cos(a+sw),Y=y*Math.cos(b)-Z*Math.sin(b);Z=y*Math.sin(b)+Z*Math.cos(b);
+      const d=(Z+1)/2;ctx.fillStyle=`rgba(27,27,27,${(.12+.75*d).toFixed(3)})`;ctx.beginPath();ctx.arc(W/2+X*R,H/2+Y*R,.6+1.9*d,0,7);ctx.fill()});
+    if(!RMS)raf=requestAnimationFrame(draw)};draw(t0);return ()=>cancelAnimationFrame(raf)}
+function reasonForm({title,opts,ok,obj,effects}){confirmThen({verb:title,intent:'warning',icon:'archive',obj:obj||title,reasons:opts,effects:effects||['Removed from the decision queue','Reason written to the log'],steps:['Check the reason','Write to the ontology','Log the action']},r=>ok(r))}
+
+/* ---------- Constats: tabs 1 to 4 ---------- */
+const TH={economy:'Economy',finance:'Public finance',social:'Social',immigration:'Immigration',europe:'Europe',climate:'Climate',health:'Health',institutions:'Institutions',defense:'Defence',digital:'Digital'};
+const CT={ch:new Set(RORD),win:'w',win4:'full',sel1:new Set(['us_congress','italia']),meas:'att',theme:'digital',hch:'italia',hyear:{italia:'2020',assemblee:'2011'},hplay:null};
+// tab 3: groups, hemicycle by group (never a seat identity)
+const GR=window.GROUPS;
+const GN={LEU:'LeU',PD:'PD',IV:'Italia Viva',M5S:'M5S',MISTO:'Misto',IPF:'Insieme per il futuro',CI:'Coraggio Italia',FI:'Forza Italia',LEGA:'Lega',FDI:'Fratelli d\'Italia',COM:'Communists (GDR)',ECO:'Greens',SOC:'Socialists (SRC)',RRDP:'Left radicals (RRDP)',NI:'Non-attached',UDI:'Centre right (NC, UDI)',LR:'UMP, then LR'};
+const ADOM={};function adom(c){if(ADOM[c])return ADOM[c];let lo=9,hi=0;Object.values(GR.data[c]).forEach(Y=>Object.values(Y).forEach(d=>{if(d.n>=100){lo=Math.min(lo,d.colere);hi=Math.max(hi,d.colere)}}));return ADOM[c]=[Math.floor(lo*10)/10,Math.ceil(hi*10)/10]}
+let ACD=[2,3.4];const ACOL=v=>{const t=Math.max(0,Math.min(1,(v-ACD[0])/(ACD[1]-ACD[0]))),G=[222,222,226],B=[64,74,190];return `rgb(${G.map((g,i)=>Math.round(g+(B[i]-g)*t)).join(',')})`};
+function hemiSVG(c,y){const S=GR.seats[c][y],D=(GR.data[c][y])||{},ord=GR.order[c].filter(g=>S[g]),N=ord.reduce((a,g)=>a+S[g],0),W=640,H=300,cx=W/2,cy=H-26,R=262,r0=R*.38,rows=Math.round(Math.sqrt(N/4.6)),gap=.035;
+  const rad=[...Array(rows)].map((_,j)=>r0+(R-r0)*j/(rows-1)),tot=rad.reduce((a,b)=>a+b,0),span=Math.PI-gap*(ord.length-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto;margin:0 auto">`,a0=Math.PI;
+  ord.forEach(g=>{const d=D[g],gov=d&&d.camp==='gouvernement',faible=d&&d.n<100,n=S[g],w=span*n/N,a1=a0-w;let left=n;
+    rad.forEach((r,j)=>{const c2=j===rows-1?left:Math.round(n*r/tot);left-=c2;for(let q=0;q<c2;q++){const ang=c2===1?(a0+a1)/2:a0-(q+.5)/c2*w,px=cx+r*Math.cos(ang),py=cy-r*Math.sin(ang);
+      s+=`<circle class="seat" data-g="${g}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.9" fill="${!d?'#f0f0f2':faible?'url(#hatch)':ACOL(d.colere)}" stroke="${gov?'#3a3a3e':faible&&d?ACOL(d.colere):'none'}" stroke-width="${gov?.7:1}"/>`}});
+    const am=(a0+a1)/2,lx=cx+(R+14)*Math.cos(am),ly=cy-(R+14)*Math.sin(am);
+    if(n/N>.03)s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${Math.cos(am)>.2?'start':Math.cos(am)<-.2?'end':'middle'}" class="lbl" style="font-size:12px">${GN[g]&&GN[g].length<12?GN[g]:g}</text>`;
+    a0=a1-gap});
+  return s+`<text x="${cx}" y="${cy-18}" text-anchor="middle" style="font:510 20px var(--sans);fill:#111312">${y}</text><text x="${cx}" y="${cy}" text-anchor="middle">${N} seats</text></svg>`}
+const pool2=a=>(a||[]).filter(x=>okSentence(x.t)).slice(0,3);
+
+/* ---------- scenario model (nothing is written until « Keep ») ---------- */
+const SB=T.scenarios.base_avant,R17=T.scenarios.repere_2017,SCA=SC.A_sans_majorite,SCC=SC.C_groupe_passe_opposition;
+function scEffect(maj,grp){// returns [mid, lo, hi, nature]
+  const A=[SCA.pt[1],(SCA.pt[2]-SCA.pt[0])/2],B=[R17[0],R17[1]],C=[SCC.pt[1],(SCC.pt[2]-SCC.pt[0])/2];
+  const base=maj?B:A,parts=grp?[base,C]:[base],m=parts.reduce((a,p)=>a+p[0],0),hw=Math.sqrt(parts.reduce((a,p)=>a+p[1]*p[1],0));
+  const nat=!maj&&!grp?'measured in 2022':maj&&!grp?'2017 benchmark: new majority':!maj?'sum of two measured effects (additivity not tested)':'2017 benchmark plus a measured effect (additivity not tested)';
+  return [m,m-hw,m+hw,nat]}
+if(!ST.scen)ST.scen=[{id:'s1',name:'No absolute majority',maj:false,grp:false,on:true},{id:'s2',name:'Majority restored',maj:true,grp:false,on:true},{id:'s3',name:'No majority, a group moves to the opposition',maj:false,grp:true,on:true}];
+/* ---------- screen 6: the note (submission rule: every figure has a source sentence) ---------- */
+/* ---------- screen 8: paste a text, get its tone (local k3 service) ---------- */
+const S8={ch:'assemblee',text:T.model.speech.text,res:null,err:null,busy:false};
+const pctTxt=p=>{const n=Math.round(p*100),t=n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th';return n+t+' percentile'};
+function pctStrip(label,v,p,col){const W=420;return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);font-weight:510">${label} <b style="color:var(--t1)">${fr(v,3)}</b></span><span style="color:var(--t3)">${pctTxt(p)} of the chamber</span></div>
+  <svg viewBox="0 0 ${W} 26" width="${W}" style="display:block;max-width:100%;height:auto;margin-top:4px"><defs><linearGradient id="pg${label}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".06"/><stop offset="1" stop-color="${col}" stop-opacity=".35"/></linearGradient></defs>
+  <rect x="0" y="6" width="${W}" height="10" rx="5" fill="url(#pg${label})"/>${[.25,.5,.75].map(q=>`<line x1="${q*W}" x2="${q*W}" y1="4" y2="18" stroke="#fff" stroke-width="2"/>`).join('')}
+  <circle cx="${Math.max(7,Math.min(W-7,p*W))}" cy="11" r="6.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="0" y="26" style="font-size:12px">0</text><text x="${W/2}" y="26" text-anchor="middle" style="font-size:12px">median</text><text x="${W}" y="26" text-anchor="end" style="font-size:12px">100</text></svg></div>`}
+function screen8(){const r=S8.res;
+  $('#view').innerHTML=`<div class="crumbrow">${crumbHTML([['Paste a text']])}</div>`+head({crumb:icon('text-aa')+'Tools',title:'What is the tone of this text?',lede:'Paste a speech or an extract (an embassy report, a sitting). The text is placed on the distribution of its chamber.'})+
+  `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start">
+   <div class="card"><div class="ct">${icon('clipboard-text')}Text</div>
+    <textarea id="t8" rows="9" style="width:100%;margin-top:10px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:10px 12px;font:14px/1.55 var(--sans);color:var(--t1);resize:vertical">${esc(S8.text)}</textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="color:var(--t3);font-size:12px">Chamber</span><div class="seg" id="c8">${['assemblee','senat','uk_commons','us_congress'].map(s=>`<button data-c="${s}" aria-pressed="${S8.ch===s}">${CH[s].short}</button>`).join('')}</div></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn primary" id="go8" ${S8.busy?'disabled':''}>${icon('waveform')}${S8.busy?'Measuring…':'Measure'}</button><span class="vchip">${icon('cpu')}Measured by our models (k3), no generative AI</span></div>
+    ${S8.err?`<div class="src" style="margin:12px 0 0;border-color:#f3d2a8"><div class="who"><b>The scoring service is stopped</b></div><q>Start it in a terminal: <span class="mono">/Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I /Users/magloireguillet/code/scratch/thymos-v2/score_server.py</span></q></div>`:''}</div>
+   <div class="card" style="min-height:300px">${r?`<div class="ct">Where this text sits in ${CH[r.chamber].name} <span class="vchip" style="margin-left:auto">k3 · ${fr(r.ms,0)} ms</span></div><div style="height:12px"></div>
+     ${pctStrip('Valence',r.valence,r.pct_valence,'#5e6ad2')}${pctStrip('Arousal',r.arousal,r.pct_arousal,'#e5484d')}
+     <div class="ct" style="margin-top:6px">Anger per sentence <span class="tag">${r.sentences.length}</span></div><div class="cs">Chamber percentile of arousal × (1 − valence)</div>
+     <div class="sent8">${r.sentences.map(s=>`<div class="s8"><span class="bar8" style="background:rgba(229,72,77,${(.12+.88*s.anger).toFixed(2)})"></span><span class="tx">${hl(s.text,r)}</span><span class="pc">${Math.round(s.anger*100)}</span></div>`).join('')}</div>
+     <div class="ct" style="margin-top:12px">Words that weigh most</div><div class="cs">Contribution to the arousal score: red pushes it up, grey pushes it down</div>
+     <div style="display:flex;flex-wrap:wrap;gap:6px">${r.top_words.arousal.slice(0,10).map(w=>`<span class="chip" style="${w.weight>0?'background:#fdecec;box-shadow:inset 0 0 0 1px #f6c9ca;color:#a8262b':''}">${esc(w.term)}<b style="font-weight:510">${w.weight>0?'+':MINUS}${fr(Math.abs(w.weight)*100,1)}</b></span>`).join('')}</div>`
+     :`<div class="empty" style="display:grid;place-items:center;height:260px;text-align:center">${icon('waveform')}<div>Scores appear here.</div></div>`}</div></div>
+   <div class="actbar raised"><button class="btn primary" id="a8" ${r?'':'disabled'}>${icon('file-plus')}Add to the note as evidence</button><button class="btn warning" id="a8x" ${r?'':'disabled'}>${icon('archive')}Set aside</button><span class="what">${r?`Valence ${fr(r.valence,3)} (${pctTxt(r.pct_valence)}), arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}) · version k3`:'Measure the tone first'}</span></div></div>`;
+  document.querySelectorAll('#c8 button').forEach(b=>b.onclick=()=>{S8.ch=b.dataset.c;S8.text=$('#t8').value;if(S8.res)score8();else screen8()});
+  $('#go8').onclick=()=>{S8.text=$('#t8').value;score8()};
+  if($('#a8'))$('#a8').onclick=()=>{confirmThen({verb:'Add to the note as evidence',icon:'file-plus',obj:'Evidence: pasted text, '+CH[r.chamber].name,figs:[['Valence',fr(r.valence,3)],['Arousal',fr(r.arousal,3)+' ('+pctTxt(r.pct_arousal)+')']],src:'Measured by our models (k3), no generative AI',effects:['Evidence added to the note with its scores','Logged'],note:true},()=>{const id='p'+Date.now();noteItems().push({id,title:'Evidence: pasted text ('+CH[r.chamber].name+')',from:'Pasted text',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
+    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Note evidence',`pasted text, ${CH[r.chamber].short}, k3`,'added to the note with its scores',null);})};
+  if($('#a8x'))$('#a8x').onclick=()=>reasonForm({title:'Set the text aside',opts:['Out of scope','Text too short','Language not covered','Duplicate'],ok:m=>{createObj('Text set aside','reason: '+m,'not added to the note',null,'wa');S8.res=null;screen8()}})}
+function hl(t,r){let h=esc(t);r.top_words.arousal.filter(w=>w.weight>0&&w.term.length>2&&!w.term.includes('/')).slice(0,6).forEach(w=>{const re=new RegExp('(^|[^\\p{L}])('+w.term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\p{L}]|$)','giu');h=h.replace(re,'$1<mark>$2</mark>')});return h}
+async function score8(){S8.busy=true;S8.err=null;screen8();try{const q=await fetch('http://127.0.0.1:8777/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:S8.text,chamber:S8.ch})});S8.res=await q.json()}catch(e){S8.err=String(e);S8.res=null}S8.busy=false;if((location.hash||'')==='#/8')screen8()}
+
+/* ---------- screen 7: can we trust the score? ---------- */
+const THR=0.5;
+const VLAB={v1:'v1',v3:'v3',k4:'k4 shipped'},VTXT={v1:'first scored submission',v3:'only file with a known score; 86,725 chair turns at a constant value',k4:'v3 corrected: graded chair turns, short formulas rescored, identical texts aligned; shipped on 29 Nov 2026 at 11:21'};
+function screen7(){const C4=['assemblee','senat','uk_commons','us_congress'],W=640,H=272,gw=(W-60)/4,y=v=>H-44-v*(H-64),bad=[];
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto">`;
+  [0,.25,.5,.75,1].forEach(v=>g+=`<line x1="40" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v===THR?'#e15b5c':'#f0f0f0'}" ${v===THR?'stroke-dasharray="4 3"':''}/><text x="32" y="${y(v)+4}" text-anchor="end">${fr(v,2)}</text>`);
+
+  C4.forEach((s,i)=>{const a=AG[s],x0=50+i*gw;[['V',a.V,a.V5],['A',a.A,a.A5]].forEach(([k,v,v5],j)=>{const bx=x0+12+j*(gw/2-8),bw=gw/2-26,low=v<THR;if(low)bad.push(`${CH[s].short} ${k==='V'?'valence':'arousal'} ${fr(v,2)}`);
+    g+=`<rect x="${bx}" y="${y(v5)}" width="${bw}" height="${y(0)-y(v5)}" fill="#ececf3" rx="2"/><rect class="hit" x="${bx+5}" y="${y(v)}" width="${bw-10}" height="${y(0)-y(v)}" fill="${low?'#e15b5c':'#5e6ad2'}" rx="2"/><text x="${bx+bw/2}" y="${y(v)-5}" text-anchor="middle" class="val">${fr(v,2)}</text><text x="${bx+bw/2}" y="${H-28}" text-anchor="middle">${k==='V'?'valence':'arousal'}</text>`});
+    g+=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" class="lbl">${CH[s].short}</text>`});g+='</svg>';
+
+  const sp=T.model.speech,vers=T.model.versions,promoted=(ST.objects||[]).some(o=>o.type==='Version promotion');
+  $('#view').innerHTML=`<div class="crumbrow">${crumbHTML([['Model']])}</div>`+head({crumb:icon('gauge')+'Tools',title:'Can we trust the score?',lede:'Agreement (correlation r) between the shipped score k4 and an independent model k3 on raw text, per chamber. Grey bar: agreement with the k5 model committee.'})+
+  `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start">
+    <div class="card"><div class="ct">Agreement per chamber and dimension</div><div class="cs">Arousal diverges in the Commons and the Congress, so the score is less reliable there.</div>${g}
+     <div class="legend"><span><i style="background:#5e6ad2"></i>k4 vs k3</span><span><i style="background:#ececf3"></i>k4 vs k5 committee</span><span><i style="background:#e15b5c"></i>below the 0.50 threshold (dashed line)</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card" style="padding:0"><div class="lhead" style="padding:0 16px">Versions <span class="tag">${vers.length}</span></div>
+      ${vers.map(v=>`<div class="prop" style="min-height:44px;grid-template-columns:96px minmax(0,1fr)">
+<span class="v"><span class="vchip">${VLAB[v.id]||v.label}</span></span><span style="color:var(--t2);font-size:13px">${esc(VTXT[v.id]||v.text)}</span></div>`).join('')}
+      <div class="prop" style="min-height:40px;grid-template-columns:70px minmax(0,1fr);border-top:1px solid #f4f4f4"><span class="k">${icon('equals')}</span><span style="font-size:13px;color:var(--t3)">v1 vs v3: r = ${fr(T.model.v1v3.V)} (valence), ${fr(T.model.v1v3.A)} (arousal) · k4 vs v3: ${fr(T.model.k4v3.V)}, ${fr(T.model.k4v3.A)}</span></div></div>
+     <div class="card"><div class="ct">${icon('quotes')}A test speech, ${CH[sp.chambre].name}, ${sp.date} <span class="lang">${LANG[sp.chambre]}</span></div><q style="display:block;quotes:none;color:var(--t2);font-size:13px;margin:8px 0">“${esc(sp.text)}”</q>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:13px"><div><span class="vchip">k4</span> V ${fr(sp.V,3)} · A ${fr(sp.A,3)}</div><div><span class="vchip" style="background:#f2f2f2;color:var(--t2)">k3</span> V ${fr(sp.V_k3,3)} · A ${fr(sp.A_k3,3)}</div></div>
+      <div id="corr" style="margin-top:10px"></div></div></div></div>
+   <div class="actbar raised"><button class="btn success" id="a7" ${bad.length||promoted?'disabled':''}>${icon('rocket-launch')}${promoted?'k4 promoted':'Promote version k4'}</button><button class="btn warning" id="a7c">${icon('pencil-simple')}Correct a score</button>
+    <span class="what" style="color:${bad.length?'#c05f0a':'var(--t3)'}">${bad.length?`Blocked: ${bad.length} cell${bad.length>1?'s':''} below the threshold (${bad.join(', ')})`:'Criterion met: agreement above the threshold everywhere'}</span></div></div>`;
+  $('#a7').onclick=()=>{confirmThen({verb:'Promote version k4',icon:'rocket-launch',intent:'success',obj:'Version: k4_v3_fixed becomes the version used on screens',effects:['Screen version changed','Logged'],note:true},()=>{createObj('Version promotion','k4_v3_fixed','now the version used on screens','d7','ok');screen7()})};
+  $('#a7c').onclick=()=>{$('#corr').innerHTML=`<div style="display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;font-size:13px">${['V','A'].map(k=>`<span>${k==='V'?'Valence':'Arousal'}</span><input type="range" min="0" max="1" step="0.01" value="${sp[k]}" data-k="${k}" style="accent-color:#f2994a"><b data-o="${k}">${fr(sp[k],2)}</b>`).join('')}</div>
+     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn warning sm" id="c7">${icon('check')}Save the correction</button></div>`;
+    document.querySelectorAll('#corr input').forEach(i=>i.oninput=()=>document.querySelector(`[data-o=${i.dataset.k}]`).textContent=fr(+i.value,2));
+    $('#c7').onclick=()=>{confirmThen({verb:'Correct the score',icon:'pencil-simple',intent:'warning',obj:'Human correction of speech '+sp.id+', written next to k4',effects:['Correction written, k4 kept','Logged'],note:true},()=>{const v=document.querySelectorAll('#corr input');createObj('Score correction',`speech ${sp.id}: V ${fr(sp.V,2)} to ${fr(+v[0].value,2)}, A ${fr(sp.A,2)} to ${fr(+v[1].value,2)}`,'written as a human correction, k4 not overwritten',null,'wa');screen7()})}}}
+
+/* ========== simplified app: every screen = Question → Data → Answer → Action ========== */
+const BL=l=>`<div class="bl">${l}</div>`;
+function noteBtn(){const c=noteCoverage(),n=noteItems().length;return `<button class="btn" id="notebtn" onclick="openNote()">${icon('file-text')}Note (${n})${c.ok<c.all?`<span class="dotw"></span>`:''}</button>`}
+function crumbHTML(cr){return `<nav class="crumbs" aria-label="Breadcrumb"><button class="backl" onclick="goBack()">‹ Back</button><a href="#/0" data-nav="0">Home</a>${(cr||[]).map((c,i)=>` <span>›</span> `+(c[1]&&i<cr.length-1?`<a href="#/${c[1]}" data-nav="${c[1]}">${esc(c[0])}</a>`:`<b>${esc(c[0])}</b>`)).join('')}</nav>`}
+function page({q,data,src,answer,action,result,crumbs}){
+  $('#view').innerHTML=`<div class="crumbrow">${crumbHTML(crumbs)}</div><div class="band"><div>${BL('Question')}</div><div class="qrow"><h1>${q}</h1>${noteBtn()}</div></div>
+   <div class="band grow"><div>${BL('Data')}</div><div class="dcol">${data}<div class="srcl">${icon('database')}${src}</div></div></div>
+   <div class="band"><div>${BL('Answer')}</div><div class="ans">${answer}</div></div>
+   <div class="band"><div>${BL('Action')}</div><div class="arow">${action}<span class="res" id="res">${result||''}</span></div></div>`}
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function done(key,txt){(ST.done=ST.done||{})[key]=txt;save()}
+const resLine=key=>ST.done&&ST.done[key]?`<span title="${esc(ST.notes&&ST.notes[key]?'Note: '+ST.notes[key]:'')}">${icon('check-circle')}${esc(ST.done[key])}${ST.notes&&ST.notes[key]?` <span class="notei">${icon('note')}</span>`:''}</span>`:'';
+function moreMenu(items){return `<div class="more"><button class="btn ghost" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden" title="More actions">${icon('dots-three')}</button><div class="menu" hidden>${items.map((it,i)=>`<button data-mi="${i}">${icon(it[0])}${it[1]}</button>`).join('')}</div></div>`}
+function bindMore(items){document.querySelectorAll('.menu [data-mi]').forEach(b=>b.onclick=()=>{b.parentElement.hidden=true;items[+b.dataset.mi][2]()})}
+
+/* ---- Accueil ---- */
+const RSN=['Slope not clear','Theme mix effect','Format break','Outside this semester'];
+const OPP_TITLE='In opposition, the same group speaks with more anger (Assemblée nationale), not in the Camera dei deputati';
+const REG_TITLE='The Assemblée minus Sénat gap is a lasting regime, not a spike';
+const DQ=[
+ {id:'d1',q:'Is anger rising outside the United States?',verb:'Flag for early warning',ic:'bell-ringing',ans:()=>`Yes: Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)} per decade`,
+  mini:()=>miniLines(),det:()=>{go('a/courbes')},ecart:true,
+  do:()=>{createObj('Early-warning signal',`Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)}`,'added to the S1 2027 exercise','d1');
+    addConstat('alerteus_congress-italia','Early-warning signal: Congress, Camera',['us_congress','italia'].map(s=>({id:'al'+s,txt:`${CH[s].short}: ${pm(TR[s].w.slope,TR[s].w.ci)} point per decade (2008-2019)`,key:null,ch:s,yr:2019})),null);return `Flagged for the S1 2027 exercise by Emmanuel at ${hhmm()}`}},
+ {id:'d3',q:'Why: does being in opposition matter?',verb:'Add to the note',ic:'file-plus',ans:()=>`Yes in France: ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point in opposition. Not in the Camera (${pm(OPP.italia.eff,OPP.italia.ic)})`,
+  mini:()=>miniOpp(),det:()=>{go('p/groupes/assemblee')},
+  do:()=>{addConstat('opposition',OPP_TITLE,[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3');return `Added to the note by Emmanuel at ${hhmm()}`}},
+ {id:'d2',q:'Why: is the June 2022 jump lasting?',verb:'Add to the note',ic:'file-plus',ans:()=>`Yes: ${pm(T.juin2022.did,T.juin2022.ci)} point since June 2022, not fading`,
+  mini:()=>gapSteps({W:170,H:48,mini:true}).replace(/<text[^>]*>[^<]*<\/text>/g,''),det:()=>{go('p/regime')},
+  do:()=>{addConstat('regime',REG_TITLE,[{id:'f1',txt:pm(T.juin2022.did,T.juin2022.ci)+' point since June 2022',key:'ex_sem|assemblee|2023S2'}],'d2');return `Added to the note by Emmanuel at ${hhmm()}`}},
+ {id:'d4',q:'Which theme goes on the semester programme?',verb:'Add to the programme',ic:'calendar-plus',ans:()=>'“Digital”: attention rising in 4 chambers out of 5',
+  mini:()=>miniHeat('digital'),det:()=>{go('t')},ecart:true,
+  do:()=>{if(!ST.programme.includes('Digital'))ST.programme.push('Digital');createObj('Programme entry','Digital · 4 chambers rising (attention)','added to the semester programme','d4');
+    noteItems().push({id:'progdigital',title:'Added to the semester programme: Digital',from:'Themes',figs:[{id:'pgdigital',txt:'Digital: rising in 4 chambers (attention)',key:'ex_theme|us_congress|digital'}]});return `“Digital” added to the programme by Emmanuel at ${hhmm()}`}},
+ {id:'d5',q:'How much anger should we expect in the Assemblée nationale in 2027?',verb:'Keep the hypothesis',ic:'check-circle',ok:true,ans:()=>`No absolute majority: ${fr(SCA.pct[1],0,true)}% (between ${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%)`,
+  mini:()=>scenMini(),det:()=>{go('5')},ecart:true,
+  do:()=>{const [m,lo,hi,n]=scEffect(false,false);ST.hyp='No absolute majority';noteItems().push({id:'hypA',title:'2027 hypothesis kept: no absolute majority',figs:[{id:'hA',txt:`${fr(m,2,true)} point (between ${fr(lo,2,true)} and ${fr(hi,2,true)}) in the Assemblée nationale, ${n}`,key:'ex_sem|assemblee|2023S1'}]});
+    createObj('2027 hypothesis','No absolute majority · '+fr(m,2,true)+' pt (between '+fr(lo,2,true)+' and '+fr(hi,2,true)+')','added to the 2027 exercise and to the note','d5','ok');return `Hypothesis kept by Emmanuel at ${hhmm()}`}},
+ {id:'d6',q:'Can the December note go out?',verb:'Validate and send',ic:'paper-plane-tilt',ok:true,ans:()=>{const c=noteCoverage();return c.ok<c.all?`Not yet: ${c.all-c.ok} finding${c.all-c.ok>1?'s':''} out of ${c.all} without sources`:`Yes: all ${c.all} findings have their sources`},
+  mini:()=>{const c=noteCoverage();return `<svg width="48" height="48" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#ececec" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${c.ok===c.all?'#26a86a':'#f2994a'}" stroke-width="3.4" stroke-dasharray="${c.ok/c.all*100} 100" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" style="font:510 11px var(--sans);fill:#111312">${c.ok}/${c.all}</text></svg>`},
+  det:()=>openNote(),blocked:()=>{const c=noteCoverage();return c.ok<c.all},
+  do:()=>{const c=noteCoverage(),it=noteItems();ST.note.status='sent';ST.note.motif='validated from Home';ST.status.d6='done';createObj('Note sent',`${it.length} findings, all sourced · approved by the head of CAPS`,'minister\'s office notified','d6','ok');return `Sent to the minister's office by Emmanuel at ${hhmm()}`}}];
+function miniLines(){const W=170,H=48,x=y=>2+(y-1994)/(2024-1994)*(W-4),y=v=>H-3-(v-1.65)/(3.0-1.65)*(H-6);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${RORD.map(s=>{const on=s==='us_congress'||s==='italia';return `<path d="${T.yearly.data[s].filter(r=>r[0]>=1994).map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${on?COL[s]:'#d6d6da'}" stroke-width="${on?1.6:1}"/>`}).join('')}</svg>`}
+function scenMini(){const rows=[[false,false,'No maj.'],[false,true,'+ group*'],[true,false,'Maj.']];return `<svg width="170" height="52" viewBox="0 0 170 52">${rows.map(([a,b,l],i)=>{const v=scEffect(a,b)[0]/SB*100,w=Math.max(1.5,Math.abs(v)/40*96);return `<text x="0" y="${i*17+12}" style="font-size:11px">${l}</text><rect x="58" y="${i*17+3}" width="${w}" height="10" rx="2" fill="${i===1?'#b3b8ec':'#5e6ad2'}"/><text x="${62+w}" y="${i*17+12}" style="font-size:11px">${Math.abs(v)<.5?'0':fr(v,0,true)}%</text>`}).join('')}</svg>`}
+function miniHeat(t){const H=T.horizon.data.filter(h=>h.w==='toute la période'&&h.theme===t);return `<svg width="170" height="48" viewBox="0 0 170 48">${RORD.map((s,k)=>{const h=H.find(q=>q.s===s),a=h?Math.min(1,Math.abs(h.att)/1.2):0;return `<rect x="${k*34}" y="6" width="31" height="28" rx="3" fill="${h&&h.att>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`}" ${h&&h.att_q<.1?'stroke="#111312" stroke-width="1.2"':''}/><text x="${k*34+15.5}" y="46" text-anchor="middle" style="font-size:11px"><title>${CH[s].name}</title>${SHORT[s]}</text>`}).join('')}</svg>`}
+const DSPEC={
+ d1:()=>({verb:'Flag for the next early-warning exercise',icon:'bell-ringing',obj:'Signal: rising anger, U.S. Congress and Camera dei deputati, 2008-2019',figs:[['U.S. Congress, per decade',pm(TR.us_congress.w.slope,TR.us_congress.w.ci)],['Camera dei deputati, per decade',pm(TR.italia.w.slope,TR.italia.w.ci)]],src:`${nfmt(TR.us_congress.w.n+TR.italia.w.n)} rows, same theme and length · eda-v2/trends.json · model k4`,effects:['Added to the S1 2027 exercise','Head of CAPS notified','Logged','Finding added to the note (2 figures)'],note:true}),
+ d3:()=>({verb:'Add the finding to the note',icon:'file-plus',obj:'Finding: '+OPP_TITLE,figs:[['Assemblée nationale',pm(OPP.assemblee.eff,OPP.assemblee.ic)+' pt'],['Camera dei deputati',pm(OPP.italia.eff,OPP.italia.ic)+' pt']],src:`${nfmt(OPP.assemblee.n)} speeches labelled by group · eda-v2/partis/results.json`,effects:['Finding added to the December note','Logged','Source sentences to attach: 2'],note:true}),
+ d2:()=>({verb:'Add the finding to the note',icon:'file-plus',obj:'Finding: '+REG_TITLE,figs:[['Gap since June 2022',pm(T.juin2022.did,T.juin2022.ci)+' pt']],src:'eda-v2/prospective/results.json',effects:['Finding added to the note','Logged'],note:true}),
+ d4:()=>({verb:'Add to the semester programme',icon:'calendar-plus',obj:'Theme: Digital',figs:[['Chambers rising (attention)','4 of 5'],['Sénat, per decade',pm(0.555,0.252)+' pt']],src:'eda-v2/prospective/results.json (horizon)',effects:['Added to the semester programme','Finding added to the note','Logged'],note:true}),
+ d5:()=>({verb:'Keep the 2027 hypothesis',icon:'check-circle',intent:'success',obj:'Hypothesis: the Assemblée elected in 2027 has no absolute majority',figs:[['Expected anger',fr(SCA.pct[1],0,true)+'%'],['Between',`${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%`]],src:'eda-v2/prospective/results.json (scenarios)',effects:['Added to the 2027 exercise','Added to the note','Logged'],note:true}),
+ d6:()=>{const c=noteCoverage();return {verb:'Validate and send the note',icon:'paper-plane-tilt',intent:'success',obj:`December note: ${noteItems().length} findings`,figs:[['Findings with sources',`${c.ok} of ${c.all}`]],effects:['Sent to the minister\'s office','Head of CAPS notified','Logged'],note:'Reason for approval',steps:['Check sources','Freeze the note','Notify the minister\'s office','Log the action']}}};
+function askDecide(k,reason){const d=DQ[k];if(reason){confirmThen({verb:'Set the decision aside',intent:'warning',icon:'archive',obj:d.q,reasons:RSN,reason,effects:['Removed from the decision queue','Reason written to the log'],steps:['Check the reason','Write to the ontology','Log the action']},r=>decide(k,r||reason));return}
+  confirmThen(DSPEC[d.id](),()=>decide(k))}
+let UNDO=null;
+function decide(k,ecartReason){const d=DQ[k],snap=JSON.stringify(ST);let res;
+  if(ecartReason){createObj('Decision set aside',`${d.verb} · reason: ${ecartReason}`,'removed from the queue',d.id,'wa');res=`Set aside by Emmanuel at ${hhmm()} · reason: ${ecartReason}`;
+    noteItems();}else res=d.do();
+  ST.status[d.id]=ecartReason?'cancel':'done';(ST.done=ST.done||{})[d.id]=res;save();UNDO={id:d.id,snap,t:Date.now()};home();side('0');setTimeout(()=>{if(UNDO&&Date.now()-UNDO.t>=9900){UNDO=null;if((location.hash||'#/0').match(/#\/0|^$/))home()}},10000)}
+function undo(){if(!UNDO)return;ST=JSON.parse(UNDO.snap);save();UNDO=null;toast('Decision undone');if(document.querySelector('.nmask'))noteDrawer();if(curPath().path==='0')home();side(curPath().path.split('/')[0])}
+const DBTN={d1:['bell-ringing','Flag'],d3:['file-plus','Add to the note'],d2:['file-plus','Add to the note'],d4:['calendar-plus','Add to programme'],d5:['check-circle','Keep'],d6:['paper-plane-tilt','Send']};
+function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),nd=open.length;
+  const hidden=false;
+  const cards=[{q:'Outside the United States?',r:'a/courbes',a:`Yes, in the Camera (${fr(TR.italia.w.slope,2,true)} per decade). Stronger in the Congress.`,c:()=>hBars(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,ci:TR[s].w.ci})),{W:320,lw:72,rh:18,unit:'',chips:false})},
+   {q:'Why?',r:'p/regime',a:`The balance of power: a ${fr(T.juin2022.did,2,true)} point gap since June 2022`,c:()=>gapSteps({W:320,H:92,mini:true})},
+   {q:'And in 2027?',r:'5',a:`No absolute majority: ${fr(SCA.pct[1],0,true)}% (between ${fr(SCA.pct[0],0,true)}% and ${fr(SCA.pct[2],0,true)}%). “Plus a group”: two measured effects added; their combination is not tested.`,c:()=>scenBars({W:320,lw:110,rh:24,rows:[[false,false,'No majority'],[false,true,'Plus a group'],[true,false,'Majority back']]}).replace(/ \(between[^)]*\)/g,'')}];
+  const card=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
+    if(dn)return `<div class="dcard dn">${st(s)}<div class="dq">${esc(d.q)}</div><div class="dres" title="${esc(ST.notes&&ST.notes[d.id]?'Note: '+ST.notes[d.id]:'')}">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Decided')}${ST.notes&&ST.notes[d.id]?` <span class="notei">${icon('note')}</span>`:''}</div><div class="dact">${UNDO&&UNDO.id===d.id?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Undo</button>`:''}<button class="btn ghost sm" data-det="${k}">Detail ${icon('caret-right')}</button></div></div>`;
+    const bl=d.blocked&&d.blocked();
+    return `<div class="dcard">${st(s)}<div style="min-width:0"><div class="bl" style="padding:0 0 3px">Question</div><div class="dq">${esc(d.q)}</div><div class="bl" style="padding:8px 0 3px">Answer</div><div class="da">${d.ans()}</div></div>
+     <div><div class="bl" style="padding:0 0 4px">Data</div>${d.mini()}</div>
+     <div class="dact">${d.ecart?`<select class="esel" data-ec="${k}" title="Set aside, with a reason"><option value="">Set aside</option>${RSN.map(r=>`<option>${r}</option>`).join('')}</select>`:''}
+      <button class="btn ${d.ok?'success':'primary'} sm" data-do="${k}" ${bl?'disabled title="Some findings have no source sentence yet"':''}>${icon(bi)}${bv}</button>
+      <button class="btn ghost sm" data-det="${k}">Detail ${icon('caret-right')}</button></div></div>`};
+  const first=open[0];
+  $('#view').innerHTML=`<div class="home3"><div class="qrow"><h1 class="wtitle" style="margin:0">Welcome back, Emmanuel</h1><button class="pill" onclick="openNote()">${icon('file-text')}Note (${noteItems().length})</button></div>
+    ${hidden?'':`<div class="whero" style="margin-top:18px;background-image:linear-gradient(90deg,rgba(14,16,30,.86) 0%,rgba(14,16,30,.55) 45%,rgba(14,16,30,.08) 100%),url(img/hemicycle.jpg)">
+      <div><div class="whh">${nd} decision${nd>1?'s':''} to take for <abbr title="Centre for Analysis, Forecasting and Strategy, French Ministry for Europe and Foreign Affairs">CAPS</abbr></div><div class="whs">Before the early-warning exercise on Friday 4 December</div></div>
+      ${first?`<button class="wpill" id="hgo">Start</button>`:''}
+      <span class="wcred">Photo: Richard Ying and Tangui Morlier, CC BY-SA 3.0, Wikimedia Commons</span></div>`}
+    <div class="cards3" style="padding:0;margin-top:18px">${cards.map(c=>`<a class="qcard" href="#/${c.r}" data-nav="${c.r}" style="gap:6px;padding:12px 14px"><div class="cq" style="font-size:14px;margin:0">${c.q}</div>${c.c()}<div class="ca">${c.a}</div></a>`).join('')}</div>
+    ${measureCard()}${replayTeaser()}<div class="qh" style="margin-top:22px">Decisions to take <span class="tag">${nd}</span></div>${DQ.map(card).join('')}<div style="height:40px"></div></div>`;
+  document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>askDecide(+b.dataset.do));
+  document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value){const v=e.value;e.value='';askDecide(+e.dataset.ec,v)}});
+  document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>DQ[+b.dataset.det].det());
+  paintTeaser();
+  if($('#hx'))$('#hx').onclick=()=>{try{localStorage.setItem('thymos-hero-x','1')}catch(e){}home()};
+  if($('#hgo'))$('#hgo').onclick=()=>{const c=document.querySelector('.dcard:not(.dn)');if(c){const v=$('#view');v.scrollTo({top:c.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop-v.clientHeight/2+c.offsetHeight/2,behavior:'smooth'});
+c.classList.add('flash')}};
+  bindMeasure()}
+/* ---- Home: measure a speech (same scorer as « Paste a text ») ---- */
+const HM={text:'',ch:'assemblee',res:null,busy:false,err:false,done:''};
+function addEvidence(r,after){confirmThen({verb:'Add as evidence to the note',icon:'file-plus',obj:'Evidence: pasted text, '+CH[r.chamber].name,figs:[['Valence',fr(r.valence,3)],['Arousal',fr(r.arousal,3)+' ('+pctTxt(r.pct_arousal)+')']],src:'Measured by our models (k3), no generative AI',effects:['Evidence added to the note with its scores','Logged'],note:true},()=>{const id='p'+Date.now();noteItems().push({id,title:'Evidence: pasted text ('+CH[r.chamber].name+')',from:'Pasted text',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
+    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Note evidence',`pasted text, ${CH[r.chamber].short}, k3`,'added to the note with its scores',null);if(after)after('Added as evidence to the note by Emmanuel at '+hhmm())})}
+function setAsideText(after){reasonForm({title:'Set the text aside',opts:['Out of scope','Text too short','Language not covered','Duplicate'],ok:m=>{createObj('Text set aside','reason: '+m,'not added to the note',null,'wa');if(after)after('Set aside by Emmanuel at '+hhmm()+' · reason: '+m)}})}
+const SRVCMD='/Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I /Users/magloireguillet/code/scratch/thymos-v2/score_server.py';
+function measureCard(){const r=HM.res;
+  return `<section class="mcard" id="mcard"><div class="mhead"><span class="ct" style="font-size:14px">${icon('waveform')}Measure a speech</span><span class="vchip">${icon('cpu')}Measured by our models (k3), no generative AI</span></div>
+   <textarea id="mtext" rows="4" placeholder="Paste a speech or an excerpt" aria-label="Speech to measure">${esc(HM.text)}</textarea>
+   <div class="mctl"><label class="clab" for="mch">Chamber</label><select id="mch">${['assemblee','senat','uk_commons','us_congress'].map(s=>`<option value="${s}" ${HM.ch===s?'selected':''}>${CH[s].name}</option>`).join('')}</select>
+    <button class="btn primary" id="mgo" ${HM.busy?'disabled':''}>${icon('waveform')}${HM.busy?'Measuring…':'Measure'}</button>
+    ${HM.err?`<span class="merr">The scoring service is not running. Start it with: <code>${SRVCMD}</code></span>`:''}</div>
+   ${r?`<div class="mres"><div class="mgauges">${pctStrip('Valence',r.valence,r.pct_valence,'#5e6ad2')}${pctStrip('Arousal',r.arousal,r.pct_arousal,'#e5484d')}</div>
+     <div><div class="cs" style="margin:0 0 6px">Anger per sentence (chamber percentile of arousal × (1 − valence))</div><div class="sent8">${r.sentences.map(s=>`<div class="s8"><span class="bar8" style="background:rgba(229,72,77,${(.12+.88*s.anger).toFixed(2)})"></span><span class="tx">${hl(s.text,r)}</span><span class="pc">${Math.round(s.anger*100)}</span></div>`).join('')}</div>
+     <div class="cs" style="margin:10px 0 6px">Words that weigh on arousal (red pushes up, grey pushes down)</div><div style="display:flex;flex-wrap:wrap;gap:6px">${r.top_words.arousal.slice(0,10).map(w=>`<span class="chip" style="${w.weight>0?'background:#fdecec;box-shadow:inset 0 0 0 1px #f6c9ca;color:#a8262b':''}">${esc(w.term)}<b style="font-weight:510">${w.weight>0?'+':MINUS}${fr(Math.abs(w.weight)*100,1)}</b></span>`).join('')}</div></div></div>
+    <div class="mact">${HM.done?`<span class="res">${icon('check-circle')}${esc(HM.done)}</span>`:`<button class="btn primary" id="mev">${icon('file-plus')}Add as evidence to the note</button><button class="btn warning" id="mset">${icon('archive')}Set aside</button>`}</div>`:''}</section>`}
+function bindMeasure(){const ta=$('#mtext');if(!ta)return;const grow=()=>{ta.style.height='auto';const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;ta.style.height=Math.min(ta.scrollHeight,lh*10+20)+'px'};grow();
+  ta.oninput=()=>{HM.text=ta.value;grow()};$('#mch').onchange=e=>{HM.ch=e.target.value;if(HM.res)measure()};
+  $('#mgo').onclick=measure;
+  const after=t=>{HM.done=t;repaintMeasure()};
+  if($('#mev'))$('#mev').onclick=()=>addEvidence(HM.res,after);if($('#mset'))$('#mset').onclick=()=>setAsideText(after)}
+function repaintMeasure(){const c=$('#mcard');if(!c)return;c.outerHTML=measureCard();bindMeasure()}
+async function measure(){HM.text=$('#mtext').value.trim();if(!HM.text)return;HM.busy=true;HM.err=false;HM.done='';repaintMeasure();
+  try{const q=await fetch('http://127.0.0.1:8777/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:HM.text,chamber:HM.ch})});if(!q.ok)throw 0;HM.res=await q.json()}catch(e){HM.err=true;HM.res=null}
+  HM.busy=false;repaintMeasure()}
+
+/* ---- Flag for early warning: five chambers on one scale, or the replay ---- */
+const A={mode:'courbes',sel:new Set(['us_congress','italia'])};
+function bigLines(){const W=1060,H=500,x=y=>48+(y-1988)/(2026-1988)*(W-150),y=v=>H-28-(v-1.6)/(3.0-1.6)*(H-44);
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><rect x="${x(2008)}" y="8" width="${x(2020)-x(2008)}" height="${H-36}" fill="#f6f6f8"/><text x="${x(2008)+6}" y="22">2008-2019: slope window</text>`;
+  [1.8,2.2,2.6,3.0].forEach(v=>g+=`<line x1="48" x2="${W-102}" y1="${y(v)}" y2="${y(v)}" stroke="#efefef"/><text x="40" y="${y(v)+4}" text-anchor="end">${fr(v,1)}%</text>`);
+  [1990,1995,2000,2005,2010,2015,2020,2025].forEach(yy=>g+=`<text x="${x(yy)}" y="${H-8}" text-anchor="middle">${yy}</text>`);
+  const ord=RORD.filter(s=>!A.sel.has(s)).concat(RORD.filter(s=>A.sel.has(s)));
+  ord.forEach(s=>{const Y=T.yearly.data[s],on=A.sel.has(s),c=on?COL[s]:'#c9c9cc',t=TR[s].w,last=Y.at(-1);
+    g+=`<path d="${Y.map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${on?2.2:1.3}"/>`;
+    if(on)Y.forEach(r=>g+=`<circle class="hit pt" data-s="${s}" data-y="${r[0]}" cx="${x(r[0])}" cy="${y(r[1])}" r="3.4" fill="#fff" stroke="${c}" stroke-width="1.5"/>`);
+    g+=`<text x="${x(last[0])+8}" y="${y(last[1])+4}" style="font:510 12px var(--sans);fill:${on?COL[s]:'#a0a0a4'}">${CH[s].short} ${fr(t.slope,2,true)}</text>`});
+  return g+'</svg>'}
+const SET_ASIDE=['Format break in the series','Procedure effect','Theme mix effect','Slope not clear'];
+function setAsideTrend(sel){reasonForm({title:'Set the trend aside',opts:SET_ASIDE,ok:m=>{createObj('Trend set aside',sel.map(s=>CH[s].short).join(', ')+' · reason: '+m,'removed from the exercise','d1','wa');done('a',`Set aside by Emmanuel at ${hhmm()} · reason: ${m}`);ailleurs()}})}
+function ailleurs(){const sel=[...A.sel],rj=A.mode==='rejouer';
+  const chips=`<div class="ctrl"><div class="seg" id="amode"><button data-m="courbes" aria-pressed="${!rj}">Curves</button><button data-m="rejouer" aria-pressed="${rj}">Replay</button></div>
+    ${!rj?`<div class="chips">${RORD.map(s=>`<button class="cchip ${A.sel.has(s)?'on':''}" data-s="${s}"><i style="background:${COL[s]}"></i>${CH[s].short}</button>`).join('')}</div>`:''}</div>`;
+  page({crumbs:[['Flag for early warning','a/courbes'],[rj?'Replay':'Curves']],q:'Is anger rising outside the United States?',
+   data:chips+(rj?rBody():bigLines()),
+   src:rj?'One dot is one speech of the month, never a member · test.parquet, k4_v3_fixed scores · Camera: contest lexicon (no k4)':`${nfmt(RORD.reduce((a,s)=>a+TR[s].w.n,0))} substantive rows, 2008-2019 for the slope, same theme and length · eda-v2/trends.json · model k4`,
+   answer:`Yes, in the Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)} point per decade) and more strongly in the U.S. Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}). Not in the Commons (${pm(TR.uk_commons.w.slope,TR.uk_commons.w.ci)}) and not in France.`,
+   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Mark this period</button>`:(['done','cancel'].includes(ST.status.d1)?`<button class="btn primary" id="aa" disabled>${icon('bell-ringing')}${ST.status.d1==='cancel'?'Already set aside':'Already flagged'}</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Flag for early warning (${sel.map(s=>CH[s].short).join(', ')||'none'})</button>`)+moreMenu([['archive','Set aside',()=>setAsideTrend(sel)]]),
+   result:resLine(rj?'r':'a')||(!rj?resLine('d1'):'')});
+  document.querySelectorAll('#amode button').forEach(b=>b.onclick=()=>{RS.play=false;go('a/'+b.dataset.m)});
+  document.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;A.sel.has(s)?A.sel.delete(s):A.sel.add(s);go('a/courbes/'+[...A.sel].join(','),{replace:true})});
+  if(rj){rBind();$('#rmark').onclick=markPeriod;return}
+  bindMore([['archive','Set aside',()=>setAsideTrend(sel)]]);
+  document.querySelectorAll('.pt').forEach(p=>p.onclick=()=>openD('pt:'+p.dataset.s+':'+p.dataset.y));
+  $('#aa').onclick=()=>{confirmThen({verb:'Flag for the next early-warning exercise',icon:'bell-ringing',obj:'Signal: rising anger, '+sel.map(s=>CH[s].name).join(' and ')+', 2008-2019',figs:sel.map(s=>[CH[s].name+', per decade',pm(TR[s].w.slope,TR[s].w.ci)]),src:'eda-v2/trends.json · model k4',effects:['Added to the S1 2027 exercise','Head of CAPS notified','Logged','Finding added to the note'],note:true},()=>{const txt=sel.map(s=>`${CH[s].short} ${pm(TR[s].w.slope,TR[s].w.ci)}`).join(', ');createObj('Early-warning signal',txt,'added to the S1 2027 exercise','d1');
+    addConstat('alerte'+sel.join('-'),'Early-warning signal: '+sel.map(s=>CH[s].short).join(', '),sel.map(s=>({id:'al'+s,txt:`${CH[s].short}: ${pm(TR[s].w.slope,TR[s].w.ci)} point per decade (2008-2019)`,key:null,ch:s,yr:2019})),null);
+    done('a',`Flagged for the S1 2027 exercise by Emmanuel at ${hhmm()} (${sel.map(s=>CH[s].short).join(', ')})`);ailleurs()})}}
+function markPeriod(){confirmThen({verb:'Mark this period',icon:'bookmark-simple',obj:$('#rwhat').textContent,effects:['Finding added to the note','Logged'],note:true},()=>{rMark();done('r',`Period marked by Emmanuel at ${hhmm()}, added to the note`);$('#res').innerHTML=resLine('r')})}
+function rBody(){return `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px" id="hemis">${RORD.map(s=>`<div class="card hemi" data-s="${s}" style="padding:10px 10px 8px;cursor:pointer">
+     <div class="ct" style="font-size:13px"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s]}"></i>${CH[s].short}<span class="ph ph-check-circle" style="margin-left:auto;color:var(--accent);font-size:14px;visibility:hidden"></span></div>
+     <canvas width="440" height="250" style="width:100%;aspect-ratio:220/125;display:block;margin-top:4px"></canvas>
+     <div style="display:flex;gap:8px;margin:4px 2px 2px;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden"><span>V <b class="mv" style="color:#5e6ad2;font-weight:510">–</b></span><span>A <b class="ma" style="color:#e5484d;font-weight:510">–</b></span><span class="nn" style="margin-left:auto"></span></div>${rSpark(s)}</div>`).join('')}</div>
+   <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn sm" id="rplay" style="width:76px;justify-content:center">${icon('play')}Play</button>
+     <div class="seg" id="rspeed">${[1,4,16].map(x=>`<button aria-pressed="${RS.speed===x}" data-x="${x}">×${x}</button>`).join('')}</div><b id="rmonth" style="font:510 14px var(--sans);min-width:90px"></b>
+     <div class="legend" style="margin-left:auto"><span style="display:inline-flex;align-items:center;gap:6px">valence <span style="width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e5484d,#c8c8cc,#5e6ad2)"></span></span><span>size: arousal</span></div></div>
+   <div style="position:relative;margin-top:8px;height:74px">
+<input type="range" id="rrange" min="0" max="${MN-1}" value="${Math.floor(RS.cur)}" style="width:100%;accent-color:#5e6ad2;margin:0" aria-label="Month">
+     <div style="position:absolute;left:0;right:0;top:20px;font-size:11px;color:var(--t3)">${[1990,1995,2000,2005,2010,2015,2020,2025].map(y=>`<span style="position:absolute;left:${(y-1988)*12/(MN-1)*100}%;transform:translateX(-50%);color:var(--t4)">${y}</span>`).join('')}
+     ${EVTS.map(([i,l],k)=>`<span style="position:absolute;left:${i/(MN-1)*100}%;top:${[16,32,16,48][k]}px;white-space:nowrap;border-left:1px solid #c9c9cc;padding-left:4px;line-height:14px;${k>=2?'transform:translateX(-100%);border-left:0;border-right:1px solid #c9c9cc;padding:0 4px 0 0':''}">${l}</span>`).join('')}</div></div>
+   <div class="srcl" id="rwhat" style="margin-top:0"></div>`}
+function rBind(){document.querySelectorAll('.hemi').forEach(h=>h.onclick=()=>{const s=h.dataset.s;RS.sel.has(s)?RS.sel.delete(s):RS.sel.add(s);rPaint(0)});
+  $('#rplay').onclick=()=>{RS.play=!RS.play;$('#rplay').innerHTML=RS.play?icon('pause')+'Pause':icon('play')+'Play';RS.last=performance.now();if(RS.play)requestAnimationFrame(rTick)};
+  document.querySelectorAll('#rspeed button').forEach(b=>b.onclick=()=>{RS.speed=+b.dataset.x;document.querySelectorAll('#rspeed button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#rrange').oninput=e=>{RS.cur=+e.target.value;rPaint(0)};rPaint(0)}
+
+/* ---- Keep a finding: regime or groups, one visual at a time ---- */
+const PQ={mode:'regime'};
+function pourquoi(){const J=T.juin2022,g=PQ.mode==='groupes';let data,src,answer,key,add,crumb3;
+  const seg=`<div class="ctrl"><div class="seg" id="pmode"><button data-m="regime" aria-pressed="${!g}">Regime</button><button data-m="groupes" aria-pressed="${g}">Groups</button></div>${g?`<div class="seg" id="hch">${['italia','assemblee'].map(x=>`<button data-c="${x}" aria-pressed="${x===CT.hch}">${CH[x].short}</button>`).join('')}</div>`:''}</div>`;
+  if(!g){data=seg+gapSteps({W:1060,H:500});src=`Anger gap, Assemblée nationale minus Sénat, per half-year, 95% margin, ${nfmt(J.sem.reduce((a,s)=>a+s.na+s.ns,0))} rows, 2021-2024 · eda-v2/prospective/results.json · model k4`;
+    answer=`A regime, not a spike. The gap opens by ${pm(J.did,J.ci)} point in June 2022, when the Assemblée loses its absolute majority, and it does not fade (slope ${pm(J.slope_gap[0],J.slope_gap[1])} per year). An ordinary spike fades within ${fr(T.halflife.data.assemblee.hl,2)} months.`;key='p-regime';crumb3='Regime';
+    add=()=>addConstat('regime',REG_TITLE,[{id:'f1',txt:pm(J.did,J.ci)+' point since June 2022',key:'ex_sem|assemblee|2023S2'}],'d2')}
+  else{ACD=adom(CT.hch);const c=CT.hch,y=CT.hyear[c];crumb3='Groups · '+CH[c].short;
+    data=seg+`<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center"><div>${hemiSVG(c,y)}</div><div><div class="ct" style="margin-bottom:6px">Same group: in government, then in opposition</div><div class="cs">Share of anger words, %</div>${oppBars({W:420,H:240})}</div></div>
+     <div style="display:flex;align-items:center;gap:10px;max-width:780px;margin:4px auto 0"><button class="btn sm" id="hplay">${icon(CT.hplay?'pause':'play')}${CT.hplay?'Pause':'Play'}</button><input type="range" id="hyr" min="0" max="${Object.keys(GR.seats[c]).length-1}" value="${Object.keys(GR.seats[c]).indexOf(y)}" style="flex:1;accent-color:#5e6ad2" aria-label="Year"><span class="legend">${fr(ACD[0],1)} <span style="width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,${ACOL(ACD[0])},${ACOL(ACD[1])})"></span> ${fr(ACD[1],1)}% · outline: in government · hatched: few speeches</span></div>`;
+    src=`Hemicycle by group, never a member · anger by group and year, eda-v2/partis/aggregats_groupe_annee_chambre.csv · seats: CAPABILITIES.md, SOURCES`;
+    answer=c==='italia'?`In the Camera, opposition status makes no difference (${pm(OPP.italia.eff,OPP.italia.ic)} point in opposition). M5S stays the angriest group while in government. Under Draghi, most groups calm down.`:`In the Assemblée nationale, the same group speaks with ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point more anger in opposition (${OPP.assemblee.groupes} groups, ${nfmt(OPP.assemblee.n)} speeches).`;key='p-groupes';
+    add=()=>addConstat('opposition',OPP_TITLE,[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3')}
+  const inNote=noteItems().some(x=>x.id===(g?'opposition':'regime'));
+  page({crumbs:[['Keep a finding','p/regime'],[crumb3]],q:'Why is anger rising?',data,src,answer,action:`<button class="btn primary" id="ap" ${inNote?'disabled':''}>${icon('file-plus')}${inNote?'In the note':'Add to the note'}</button>`,result:resLine(key)||(inNote?`${icon('check-circle')}Already in the note`:'')});
+  document.querySelectorAll('#pmode button').forEach(b=>b.onclick=()=>go(b.dataset.m==='groupes'?`p/groupes/${CT.hch}/${CT.hyear[CT.hch]}`:'p/regime'));
+  $('#ap').onclick=()=>{confirmThen({verb:'Add the finding to the note',icon:'file-plus',obj:'Finding: '+(g?OPP_TITLE:REG_TITLE),figs:g?[['Assemblée nationale',pm(OPP.assemblee.eff,OPP.assemblee.ic)+' pt'],['Camera dei deputati',pm(OPP.italia.eff,OPP.italia.ic)+' pt']]:[['Gap since June 2022',pm(J.did,J.ci)+' pt']],src:src,effects:['Finding added to the note','Logged'],note:true},()=>{add();done(key,`Added to the note by Emmanuel at ${hhmm()}`);pourquoi()})};
+  if(!g)document.querySelectorAll('svg .hit[data-i]').forEach(p=>p.onclick=()=>openD('sem:'+p.dataset.i));
+  else{const c=CT.hch,years=Object.keys(GR.seats[c]);
+    document.querySelectorAll('#hch button').forEach(b=>b.onclick=()=>go(`p/groupes/${b.dataset.c}/${CT.hyear[b.dataset.c]}`));
+    $('#hyr').oninput=e=>go(`p/groupes/${c}/${years[+e.target.value]}`,{replace:true});
+    $('#hplay').onclick=()=>{if(CT.hplay){clearInterval(CT.hplay);CT.hplay=null}else CT.hplay=setInterval(()=>{if(!$('#hyr')){clearInterval(CT.hplay);CT.hplay=null;return}const i=(years.indexOf(CT.hyear[CT.hch])+1)%years.length;CT.hyear[CT.hch]=years[i];history.replaceState(null,'',`#/p/groupes/${CT.hch}/${years[i]}`);pourquoi()},1100);pourquoi()};
+    document.querySelectorAll('.seat').forEach(e=>e.onclick=()=>openD('grp:'+e.dataset.g))}}
+
+/* ---- Add to the programme: selectable rows, one action ---- */
+function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W),m=CT.meas;
+  const val=h=>m==='anger'?[h.anger,h.anger_ci]:[h.att,h.att_ci];
+  const qv=h=>m==='anger'?h.anger_q:h.att_q;
+  const up=t=>H.filter(h=>h.theme===t&&qv(h)<.05&&val(h)[0]>0).map(h=>h.s);
+  const ths=Object.keys(TH).sort((a,b)=>up(b).length-up(a).length||a.localeCompare(b));
+  if(!CT.tsel||CT.tselm!==m){CT.tsel=new Set(ths.filter(t=>up(t).length>=3&&!ST.programme.includes(TH[t])));CT.tselm=m}
+  const sel=[...CT.tsel].filter(t=>!ST.programme.includes(TH[t])),rising=ths.filter(t=>up(t).length>=3);
+  const cellHTML=(t,s)=>{const h=H.find(q=>q.theme===t&&q.s===s);if(!h)return `<span class="hc" style="background:#fafafa;color:var(--t4)">–</span>`;const [v,ci]=val(h),a=Math.min(1,Math.abs(v)/(m==="anger"?0.6:1.2)),clear=qv(h)<.05;
+    return `<span class="hc hit" data-t="${t}" data-s="${s}" style="background:${v>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`};color:${a>.6&&v>0?'#fff':'var(--t1)'};${clear?'box-shadow:inset 0 0 0 1.5px #111312;font-weight:510':''}">${fr(v,2,true)}</span>`};
+  const row=t=>{const inP=ST.programme.includes(TH[t]),on=CT.tsel.has(t)&&!inP,r=up(t).length>=3;
+    return `<div class="trow2 ${on?'on':''} ${inP?'in':''}" data-row="${t}" ${inP?'':'role="checkbox" tabindex="0" aria-checked="'+on+'"'}>
+      <span class="tname">${inP?`<span class="ph ph-check-circle" style="color:var(--ok);font-size:16px"></span>`:`<input type="checkbox" tabindex="-1" ${on?'checked':''} aria-hidden="true">`}<span>${TH[t]}</span>${r?`<span class="rchip">Rising in 3+ chambers</span>`:''}${inP?`<span class="inl" style="margin-left:6px">On the programme</span>`:''}</span>
+      ${RORD.map(s=>cellHTML(t,s)).join('')}</div>`};
+  const names=sel.map(t=>TH[t]);
+  page({crumbs:[['Add to the programme','t'],[m==='att'?'Attention':'Anger']],q:'Which themes go on the semester programme?',
+   data:`<div class="ctrl"><div class="seg" id="fmeas"><button data-m="att" aria-pressed="${m==='att'}">Attention</button><button data-m="anger" aria-pressed="${m==='anger'}">Anger</button></div></div>
+    <div class="tgrid"><div class="trow2 thead"><span class="tname" style="color:var(--t3);font-size:12px">Theme</span>${RORD.map(s=>`<span class="top">${CH[s].short}</span>`).join('')}</div>${ths.map(row).join('')}</div>`,
+   src:`Slope per decade of ${m==='anger'?'anger (points of % of words)':'attention (points of % of speeches)'}, whole period. Bold border = clear trend, after correcting for the number of tests
+ · eda-v2/prospective/results.json · model k4`,
+   answer:rising.length?`${rising.map(t=>TH[t]).join(', ')} ${rising.length>1?'are':'is'} rising in ${m==='att'?'attention':'anger'} in at least 3 chambers out of 5.`:`No theme rises in ${m==='att'?'attention':'anger'} in 3 chambers or more.`,
+   action:`<button class="btn primary" id="tadd" ${sel.length?'':'disabled'}>${icon('calendar-plus')}Add ${sel.length} theme${sel.length===1?'':'s'} to the programme</button><span class="hint">${sel.length?'Selected: '+names.join(', '):'Select themes in the table'}</span>`,result:resLine('t')});
+  document.querySelectorAll('#fmeas button').forEach(b=>b.onclick=()=>go('t/'+b.dataset.m));
+  const toggle=t=>{if(ST.programme.includes(TH[t]))return;CT.tsel.has(t)?CT.tsel.delete(t):CT.tsel.add(t);const sc=$('#view').scrollTop;themes();$('#view').scrollTop=sc};
+  document.querySelectorAll('.trow2[data-row]').forEach(r=>{r.onclick=e=>{if(e.target.closest('.hc.hit'))return;toggle(r.dataset.row)};r.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(r.dataset.row)}}});
+  document.querySelectorAll('.hc.hit').forEach(e=>e.onclick=()=>openD('cell:'+e.dataset.t+':'+e.dataset.s));
+  $('#tadd').onclick=()=>confirmThen({verb:`Add ${sel.length} theme${sel.length===1?'':'s'} to the semester programme`,icon:'calendar-plus',obj:sel.map(t=>`Theme: ${TH[t]} (rising in ${up(t).length} of 5 chambers, ${m==='att'?'attention':'anger'})`).join('\n'),
+    figs:sel.slice(0,4).map(t=>[TH[t],up(t).length+' of 5']),src:'eda-v2/prospective/results.json (horizon)',effects:['Added to the semester programme','One finding per theme added to the note','Logged'],note:true},()=>{
+      sel.forEach(t=>{const n=TH[t];if(!ST.programme.includes(n))ST.programme.push(n);
+        noteItems().push({id:'prog'+t,title:`Added to the semester programme: ${n}`,from:'Themes',figs:[{id:'pg'+t,txt:`${n}: rising in ${up(t).length} chambers (${m==='att'?'attention':'anger'})`,key:`ex_theme|us_congress|${t}`}]})});
+      createObj('Programme entry',names.join(', '),'added to the semester programme','d4');CT.tsel.clear();
+      done('t',`${names.join(', ')} added to the semester programme by Emmanuel at ${hhmm()}`);themes()})}
+
+/* ---- Keep a 2027 hypothesis: two toggles, one chart ---- */
+const S27={maj:false,grp:false};
+function y2027(){const combos=[[false,false,'No absolute majority'],[true,false,'Majority restored'],[false,true,'No majority, a group moves to the opposition'],[true,true,'Majority restored, a group moves to the opposition']];
+  let g=scenBars({W:1000,lw:420,rh:46,vw:230,rows:combos.map(c=>[c[0],c[1],c[2]])});
+  const selIdx=combos.findIndex(c=>c[0]===S27.maj&&c[1]===S27.grp);
+  const [m,lo,hi,n]=scEffect(S27.maj,S27.grp),name=combos[selIdx][2];
+  g=g.replace(/<rect /g,(()=>{let k=-1;return ()=>{k++;return k===selIdx?'<rect stroke="#111312" stroke-width="1.5" ':'<rect opacity=".45" '}})());
+  page({crumbs:[['Keep a 2027 hypothesis','5'],[name]],q:'How much anger should we expect in the Assemblée nationale in 2027?',
+   data:`<div class="ctrl"><span class="clab">Absolute majority in 2027</span><div class="seg" id="tmaj"><button data-v="0" aria-pressed="${!S27.maj}">No</button><button data-v="1" aria-pressed="${S27.maj}">Yes</button></div>
+     <span class="clab" style="margin-left:12px">A group of the majority moves to the opposition</span><div class="seg" id="tgrp"><button data-v="0" aria-pressed="${!S27.grp}">No</button><button data-v="1" aria-pressed="${S27.grp}">Yes</button></div></div><div class="sc27">${g}</div><div class="cs" style="margin-top:4px">The two rows with “a group moves to the opposition” add two measured effects; their combination is not tested.</div>`,
+   src:`Simulation: nothing is written before “Keep”. Measured effects: June 2022 (no majority), groups that changed side since 2007, 2017 (new majority) · eda-v2/prospective/results.json`,
+   answer:`${name}: ${fr(SB+m,2)}% anger words expected (${fr(m,2,true)} point, between ${fr(lo,2,true)} and ${fr(hi,2,true)}, that is ${Math.abs(m/SB*100)<.5?'0':fr(m/SB*100,0,true)}%)${S27.maj?'. No fall is guaranteed.':'.'}`,
+   action:`<button class="btn success" id="a27">${icon('check-circle')}Keep the hypothesis</button>`,result:resLine('y')});
+  ['tmaj','tgrp'].forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{const v=b.dataset.v==='1',mj=id==='tmaj'?v:S27.maj,gp=id==='tgrp'?v:S27.grp;go(`5/${mj?1:0}${gp?1:0}`,{replace:true})}));
+  $('#a27').onclick=()=>{confirmThen({verb:'Keep the 2027 hypothesis',icon:'check-circle',intent:'success',obj:'Hypothesis: '+name,figs:[['Expected anger',fr(SB+m,2)+'%'],['Change',`between ${fr(lo,2,true)} and ${fr(hi,2,true)} point`]],src:'eda-v2/prospective/results.json (scenarios) · '+n,effects:['Added to the 2027 exercise','Added to the note','Logged'],note:true},()=>{ST.hyp=name;noteItems().push({id:'hyp'+Date.now(),title:`2027 hypothesis kept: ${name}`,figs:[{id:'h'+Date.now(),txt:`${fr(m,2,true)} point (between ${fr(lo,2,true)} and ${fr(hi,2,true)}) in the Assemblée nationale, ${n}`,key:!S27.maj?'ex_sem|assemblee|2023S1':null}]});
+    createObj('2027 hypothesis',`${name} · ${fr(m,2,true)} pt (between ${fr(lo,2,true)} and ${fr(hi,2,true)})`,'added to the 2027 exercise and to the note','d5','ok');done('y',`Hypothesis “${name}” kept by Emmanuel at ${hhmm()}, added to the note`);y2027()})}}
+
+/* ---- drawers addressable by URL (?d=key) ---- */
+function openD(key){const p=curPath();go(p.path+'?d='+encodeURIComponent(key))}
+function showDrawer(key){const [k,a,b]=key.split(':');
+  if(k==='pt'){const s=a,y=+b,r=(T.yearly.data[s]||[]).find(q=>q[0]===y);if(!r)return;
+    drawer({title:`${CH[s].name}, ${y}`,metrics:[['fire',fr(r[1],2)+'%','average anger'],['rows',nfmt(r[2]),'substantive rows'],['trend-up',pm(TR[s].w.slope,TR[s].w.ci),'slope per decade'],['cpu','k4','model version']],sents:pool('ex_year',`${s}|${y}`).map(x=>({...x,ch:s})),srcLabel:'eda-v2/cache/train.parquet + italy.parquet, substantive rows, years with at least 300 rows'})}
+  if(k==='sem'){const q=T.juin2022.sem[+a];if(!q)return;const hs=q.s.replace('S',' H');
+    drawer({title:`Half-year ${hs}`,ic:'steps',metrics:[['arrows-out-line-vertical',pm(q.gap,q.ic),'gap, Assemblée minus Sénat'],['fire',fr(q.an,2)+'%','anger, Assemblée'],['fire',fr(q.se,2)+'%','anger, Sénat'],['rows',nfmt(q.na+q.ns),'rows']],
+     sents:[...pool('ex_sem','assemblee|'+q.s,2).map(x=>({...x,ch:'assemblee'})),...pool('ex_sem','senat|'+q.s,1).map(x=>({...x,ch:'senat'}))],srcLabel:'eda-v2/prospective/results.json (juin2022_semestres)'})}
+  if(k==='grp'){const c=CT.hch,y=CT.hyear[c],D=GR.data[c][y]||{},q=a,d=D[q];
+    drawer({title:`${GN[q]||q}, ${CH[c].name}, ${y}`,ic:'users-three',metrics:d?[['fire',pm(d.colere,d.ic),'anger, % of words'],['flag',d.camp==='gouvernement'?'government':d.camp==='opposition'?'opposition':'not classified','side this year'],['rows',nfmt(d.n)+(d.n<100?' (few)':''),'labelled speeches'],['chair',String(GR.seats[c][y][q]||'–'),'group seats']]:[['minus','–','no labelled speeches']],sents:pool2(GR.sent[c+'|'+q]).map(x=>({...x,ch:c,grp:q})),srcLabel:'eda-v2/partis/aggregats_groupe_annee_chambre.csv; sentences: rows_labelled.parquet'})}
+  if(k==='cell'){const h=T.horizon.data.find(q=>q.w==='toute la période'&&q.theme===a&&q.s===b);if(!h)return;
+    drawer({title:`${TH[h.theme]}, ${CH[b].name}`,ic:'squares-four',metrics:[['fire',pm(h.anger,h.anger_ci),'anger, slope per decade'],['eye',pm(h.att,h.att_ci),'attention, slope per decade'],['percent',fr(h.att_mean,1)+'%','average share of speeches'],['rows',nfmt(h.n),'rows']],sents:pool('ex_theme',`${b}|${h.theme}`).map(x=>({...x,ch:b})),srcLabel:'eda-v2/prospective/results.json (horizon)'})}}
+
+/* ---- Note drawer ---- */
+
+const KW={regime:['majorité','gouvernement','49.3','opposition','motion de censure','passer en force','vote bloqué','assemblée','sénat','texte','passer en force','démocrat'],
+ opposition:['gouvernement','majorité','opposition','ministre','vous','politique','responsab'],
+ alerte:['crisis','crise','outrage','disgrace','shame','failed','fail','vergogna','crisi','scandal','scandale','attack','debt','deficit','american','paese','governo'],
+ digital:['numérique','digital','internet','données','data','cyber','technolog','online','tecnolog','rete','plateforme','platform','broadband','intelligence artificielle'],
+ climate:['climat','climate','carbone','carbon','émission','emission','énergie','energy','clima','ambiente'],
+ defense:['défense','defence','defense','armée','military','militar','guerre','war','difesa','sécurité'],
+ hyp:['majorité','gouvernement','49.3','opposition','motion de censure','passer en force','vote bloqué'],
+ period:['gouvernement','government','governo','crise','crisis','crisi','majorité','majority','vote','loi','bill','legge']};
+function topicOf(it){if(it.id==='regime')return 'regime';if(it.id==='opposition')return 'opposition';if(it.id.startsWith('alerte'))return 'alerte';if(it.id.startsWith('prog'))return it.id.slice(4);if(it.id.startsWith('hyp'))return 'hyp';if(it.from==='Rejouer')return 'period';return 'period'}
+function candFor(it,f){const T_=topicOf(it);let c=[];
+  if(T_==='regime'||T_==='hyp')['2022S2','2023S1','2023S2','2024S1'].forEach(k=>c.push(...pool('ex_sem','assemblee|'+k,9).map(x=>({...x,ch:'assemblee'}))));
+  else if(T_==='opposition'){const ch=f&&f.id==='f4'?'italia':'assemblee';(GR.order[ch]||[]).forEach(g=>c.push(...pool2(GR.sent[ch+'|'+g]).map(x=>({...x,ch,grp:g}))))}
+  else if(T_==='alerte'){const ch=f&&f.ch||'us_congress';for(let y=2008;y<=2019;y++)c.push(...pool('ex_year',`${ch}|${y}`,9).map(x=>({...x,ch})))}
+  else if(TH[T_]){RORD.forEach(ch=>c.push(...pool('ex_theme',`${ch}|${T_}`,9).map(x=>({...x,ch}))))}
+  else if(f&&f.ch&&f.yr){for(let y=f.yr-1;y<=f.yr;y++)c.push(...pool('ex_year',`${f.ch}|${y}`,9).map(x=>({...x,ch:f.ch})))}
+  const kw=KW[T_]||KW.period,score=x=>kw.reduce((a,k)=>a+(x.t.toLowerCase().includes(k)?1:0),0);
+  return c.map(x=>({...x,sc:score(x)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||b.g-a.g).slice(0,3)}
+function itemSources(it){return it.figs.map(f=>ST.src[f.id]?[ST.src[f.id]]:[]).flat().concat(it.srcs||[])}
+function itemSourced(it){return it.figs.every(f=>ST.src[f.id])}
+
+function miniOf(it){const t=topicOf(it);if(t==='regime')return gapSteps({W:220,H:60,mini:true});if(t==='opposition')return oppBars({W:220,H:60,keys:['assemblee','italia'],mini:true});
+  if(t==='alerte')return miniLines();if(TH[t])return miniHeat(t);if(t==='hyp')return scenBars({W:220,rh:16,lw:0,rows:[[false,false,''],[true,false,'']]}).replace(/<text[^>]*>[^<]*<\/text>/g,'');
+  const f=it.figs[0];return f&&f.ch&&T.yearly.data[f.ch]?sparkline(T.yearly.data[f.ch].map(r=>r[1]),{w:200,h:40,color:COL[f.ch]}):''}
+let NOTE_OPEN={};
+const enDate=(d,o)=>new Date(d).toLocaleDateString('en-GB',o);
+function noteDrawer(){closeDrawer();const it=noteItems(),okItems=it.filter(itemSourced).length,sent=ST.note.status==='sent',miss=it.length-okItems;
+  let m=document.querySelector('.nmask'),fresh=!m;if(!m){m=document.createElement('div');m.className='nmask';document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));
+    m.onclick=e=>{if(e.target===m)closeOverlay()}}
+  m.innerHTML=`<div class="nsheet" role="dialog" aria-modal="true" aria-label="Note to the head of CAPS"><div class="nscroll">
+   <button class="backl" onclick="closeOverlay()">‹ Back</button>
+   <div class="ntop"><div><div class="ntitle">Note to the head of <abbr title="Centre for Analysis, Forecasting and Strategy, French Ministry for Europe and Foreign Affairs">CAPS</abbr>, December 2026</div><div class="nmeta">Sun 29 Nov 2026 · Emmanuel, foresight analyst · ${it.length} finding${it.length>1?'s':''}</div></div><button class="btn ghost sm" onclick="closeOverlay()" title="Close">${icon('x')}</button></div>
+   <div class="nstat"><div class="nsl">${sent?'Note sent to the minister\'s office.':`${okItems} finding${okItems===1?'':'s'} out of ${it.length} ${okItems===1?'has':'have'} sources.`
+}</div><div class="nbar"><i style="width:${it.length?okItems/it.length*100:0}%"></i></div>
+    ${!sent&&miss?`<button class="btn sm" id="nattach">${icon('link')}Attach missing sources</button>`:''}</div>
+   ${it.map((x,k)=>{const srcs=itemSources(x),none=x.nosrc;return `<section class="nfind"><div class="nf-t"><span class="nnum">${k+1}</span>${esc(x.title)}</div>
+     <div class="nf-b"><div class="nf-c">${miniOf(x)}</div><div class="nf-l">${x.figs.map(f=>esc(f.txt)).join(' · ')}</div></div>
+     <div class="nf-s">${srcs.length?`<button class="schip" data-k="${k}">${icon(NOTE_OPEN[x.id]?'caret-down':'caret-right')}${srcs.length} source sentence${srcs.length>1?'s':''}</button>`:none?`<span class="schip off">no relevant sentence</span>`:`<span class="schip off">sources to attach</span>`}
+      ${!sent?`<button class="nrm" data-rm="${k}">Remove</button>`:''}</div>
+     ${NOTE_OPEN[x.id]&&srcs.length?`<div class="nsrcs">${srcs.map(q=>`<div class="nsrc"><div class="nsm">${CH[q.ch]?CH[q.ch].name:''}${q.grp?' · '+(GN[q.grp]||q.grp):''} · ${q.d?enDate(q.d,{day:'numeric',month:'short',year:'numeric'}):''} <span class="lang">${LANG[q.ch]||''}</span></div>“${esc(q.t)}”</div>`).join('')}</div>`:''}</section>`}).join('')}
+   </div><div class="nfoot">${sent?`<div class="nsent">${icon('check-circle')}<span>Sent to the minister's office by Emmanuel</span>${UNDO&&UNDO.id==='d6'?`<button class="btn sm" onclick="undo()">${icon('arrow-counter-clockwise')}Undo</button>`:''}</div><div class="nmotif" title="Click to show the full reason" onclick="this.classList.toggle('open')">Reason: ${esc(ST.note.motif||'')}</div>`:
+     `<input id="a6m" placeholder="Reason for approval (required)" ${miss?'disabled':''}><button class="btn success" id="a6" disabled>${icon('paper-plane-tilt')}Validate and send</button>${miss?`<span class="nwhy">Available once every finding has sources</span>`:''}`}</div></div>`;
+  if(fresh){const f=m.querySelector('.backl');if(f)f.focus()}
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.k];NOTE_OPEN[x.id]=!NOTE_OPEN[x.id];noteDrawer()});
+  m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.rm];confirmThen({verb:'Remove the finding',intent:'warning',icon:'trash',obj:x.title,effects:['Removed from the note','Logged'],steps:['Remove from the note','Log the action']},()=>{it.splice(it.indexOf(x),1);createObj('Finding removed',x.title,'removed from the note',null,'wa');noteDrawer()})});
+  const na=$('#nattach');if(na)na.onclick=()=>{const todo=it.filter(x=>!itemSourced(x)),plan=todo.map(x=>{const used=new Set(itemSources(x).map(q=>q.t));return {x,per:x.figs.filter(f=>!ST.src[f.id]).map(f=>{const q=candFor(x,f).find(c=>!used.has(c.t));if(q)used.add(q.t);return [f,q]})}});
+    const found=plan.reduce((a,p)=>a+p.per.filter(q=>q[1]).length,0),total=plan.reduce((a,p)=>a+p.per.length,0);
+    confirmThen({verb:'Attach missing sources',icon:'link',obj:`${todo.length} finding${todo.length>1?'s':''}: for each figure, the sentence closest to the topic, same chamber and same period`,figs:[['Relevant sentences found',`${found} of ${total}`]],effects:['Sentences attached to the figures','Logged'].concat(found<total?['Figures without a relevant sentence flagged']:[]),steps:['Search the same chamber and period','Rank by closeness to the topic','Attach to the figures','Log the action']},()=>{
+      plan.forEach(p=>{p.per.forEach(([f,q])=>{if(q)ST.src[f.id]=q});if(p.per.some(q=>!q[1]))p.x.nosrc=true});createObj('Sources attached',`${found} sentence${found>1?'s':''} for ${total} figures`,'',null,'');noteDrawer()})};
+  const mi=$('#a6m'),b=$('#a6');if(mi){let sv='';try{sv=sessionStorage.getItem('thymos-reason')||''}catch(e){}if(sv&&!mi.value)mi.value=sv;mi.oninput=()=>{try{sessionStorage.setItem('thymos-reason',mi.value)}catch(e){}if(!miss)b.disabled=!mi.value.trim()};if(!miss)b.disabled=!mi.value.trim()}
+  if(b)b.onclick=()=>confirmThen({verb:'Validate and send the note',icon:'paper-plane-tilt',intent:'success',obj:`Note to the head of CAPS: ${it.length} findings`,figs:[['Findings with sources',`${okItems} of ${it.length}`]],effects:['Sent to the minister\'s office','Head of CAPS notified','Logged'],steps:['Check sources','Freeze the note','Notify the minister\'s office','Log the action']},()=>{const snap=JSON.stringify(ST);ST.note.status='sent';ST.note.motif=mi.value.trim();try{sessionStorage.removeItem('thymos-reason')}catch(e){}UNDO={id:'d6',snap,t:Date.now()};setTimeout(()=>{if(UNDO&&UNDO.id==='d6'&&Date.now()-UNDO.t>=9900){UNDO=null;if(document.querySelector('.nmask'))noteDrawer()}},10000);ST.status.d6='done';(ST.done=ST.done||{}).d6=`Sent to the minister's office by Emmanuel at ${hhmm()}`;createObj('Note sent',`${it.length} findings · reason: ${ST.note.motif}`,'minister\'s office notified','d6','ok');noteDrawer();if(curPath().path==='0')home()})}
+function closeNote(){const m=document.querySelector('.nmask');if(m)m.remove()}
+
+
+/* ---- Rejouer : five hemicycles, full width ---- */
+let RAUTO=false;
+function rejouer(){document.body.classList.add('rfull');page({crumbs:[['Replay']],q:'How did the tone of each chamber move, month by month?',
+   data:rBody(),src:'One dot is one speech of the month, never a member · colour: valence, size: arousal, each chamber compared with its own average · test.parquet, k4_v3_fixed scores · Camera: contest lexicon (no k4)',
+   answer:'Red: speeches more negative than their chamber\'s average. Big and glowing: more intense. Pick the chambers, stop on a period, then mark it.',
+   action:`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Mark this period</button>`,result:resLine('r')});
+  rBind();$('#rmark').onclick=markPeriod;
+  if(RAUTO){RAUTO=false;RS.cur=0;$('#rplay').click()}}
+function replayTeaser(){return `<div class="rteaser" id="rteaser"><div class="rtf">${RORD.map(s=>`<div><canvas width="300" height="170" data-s="${s}"></canvas><span>${CH[s].short}</span></div>`).join('')}</div>
+  <button class="rplaybig" id="rgo" title="Replay">${icon('play')}</button><div class="rtl"><b>Replay 1988-2026</b><span>Each dot is a speech, not a member · ${mLabel(Math.floor(RS.cur))}</span></div></div>`}
+function paintTeaser(){document.querySelectorAll('#rteaser canvas').forEach(cv=>drawHemi(cv,cv.dataset.s,Math.floor(RS.cur),0));const g=$('#rgo');if(g)g.onclick=()=>{RAUTO=true;go('r')}}
+
+/* ---------- router: every view and overlay has its own URL; Back and Forward work everywhere ---------- */
+const SCREENS={'0':home,'r':rejouer,'a':ailleurs,'p':pourquoi,'t':themes,'5':y2027,'7':screen7,'8':()=>{screen8();if(!S8.res&&!S8.busy&&!S8.err)score8()}};
+const SCROLL={};
+function curPath(){const h=location.hash.replace(/^#\/?/,'')||'0',[path,qs]=h.split('?');return {path,q:new URLSearchParams(qs||'')}}
+function go(h,{replace}={}){const v=$('#view');if(v)SCROLL[curPath().path]=v.scrollTop;const url='#/'+h;if(replace)history.replaceState({},'',url);else history.pushState({},'',url);route()}
+function goBack(){if(history.length>1)history.back();else go('0')}
+function openNote(){go(curPath().path+'?note=1')}
+function closeOverlay(){const p=curPath();if(p.q.has('d')||p.q.has('note'))history.back();else{closeDrawer();closeNote()}}
+let LASTPATH=null;
+function route(){const {path,q}=curPath(),parts=path.split('/'),k=parts[0];
+  if(LASTPATH!==null&&LASTPATH!==path){const v=$('#view');if(v&&SCROLL[LASTPATH]===undefined)SCROLL[LASTPATH]=v.scrollTop}
+  if(k==='a'){A.mode=parts[1]==='rejouer'?'rejouer':'courbes';if(parts[2])A.sel=new Set(parts[2].split(',').filter(s=>CH[s]))}
+  if(k==='p'){PQ.mode=parts[1]==='groupes'?'groupes':'regime';if(parts[2]&&GR.seats[parts[2]])CT.hch=parts[2];if(parts[3]&&GR.seats[CT.hch][parts[3]])CT.hyear[CT.hch]=parts[3]}
+  if(k==='t')CT.meas=parts[1]==='anger'?'anger':'att';
+  if(k==='5'&&parts[1]){S27.maj=parts[1][0]==='1';S27.grp=parts[1][1]==='1'}
+  const same=LASTPATH===path&&$('#view').children.length;LASTPATH=path;
+  closeNote();closeDrawer();side(k);
+  if(!same){RS.play=false;document.body.classList.remove('rfull');if(CT.hplay&&k!=='p'){clearInterval(CT.hplay);CT.hplay=null}
+    (SCREENS[k]||(()=>{$('#view').innerHTML=head({crumb:'',title:'Page not found',lede:'Go back to Home.'})}))();$('#view').scrollTop=SCROLL[path]||0}
+  if(q.has('d'))showDrawer(q.get('d'));
+  if(q.has('note'))noteDrawer()}
+document.getElementById('avbtn').onclick=e=>{e.stopPropagation();const m=document.getElementById('avmenu');m.hidden=!m.hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('#avmenu'))document.getElementById('avmenu').hidden=true});
+document.getElementById('resetdemo').onclick=()=>{document.getElementById('avmenu').hidden=true;confirmThen({verb:'Reset the demo',intent:'warning',icon:'arrow-counter-clockwise',obj:'Clear every decision, the note and the programme stored in this browser',effects:['Decisions, note and programme cleared','The page starts again from Home'],steps:['Clear stored decisions','Restart']},()=>{NOSAVE=true;try{localStorage.removeItem('thymos-en-v1');sessionStorage.clear()}catch(e){}
+setTimeout(()=>{location.hash='#/0';location.reload()},1400)})};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-nav]');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(a.dataset.nav)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('.vmask'))return;if(document.querySelector('.nmask')||!$('#drawer').hidden){e.preventDefault();closeOverlay()}});
+window.addEventListener('popstate',route);window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
