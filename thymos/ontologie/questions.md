@@ -19,7 +19,7 @@ Centre d'analyse, de prévision et de stratégie (CAPS). Origine indiquée pour 
 
 - **Q7.** Combien de points de colère après la perte de majorité de juin 2022, Assemblée moins Sénat ?  
 - **Q8.** Quel effet quand un groupe passe de la majorité à l'opposition ?  
-  Origine : Doctrinale effetMesure ; exigence 3 (+0,40 point).
+  Origine : effetMesure ; exigence 3 (+0,40 point).
 - **Q9.** Quels scénarios 2027 sont chiffrés, sur quelles hypothèses et sur quels effets mesurés ?  
 - **Q10.** Pour quels groupes connaît-on le camp, sur quelles années, et quelle part des discours a un groupe connu ?  
 
@@ -52,7 +52,3 @@ Centre d'analyse, de prévision et de stratégie (CAPS). Origine indiquée pour 
 
 ## Questions de compétence non reprises
 
-- Magellan part_parole_de_fond : prérequis de calcul, pas une question de décision ; couvert dans Q1 (discours de fond seulement).
-- Magellan exam (thème le plus en colère par chambre et période) : couvert par Q1 et Q4.
-- Magellan exam_3 (ruptures et événements par chambre) : couvert par P1 et Q5.
-- Magellan exam_7 (marqueurs d'IA générative) : aucune décision de l'analyste n'en dépend ; ni A ni B n'a d'objet.
