@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thymos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@500&family=Instrument+Serif&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+/* Tokens: DISTILLATION.md (Linear light, measured). Light only. */
+:root{
+  --page:#ffffff; --side:#f8f8f8; --surf-1:#fbfbfb; --surf-2:#f2f2f2; --hover:#ededed; --sel:#f2f3f8; --sel-list:#f0f4ff;
+  --line:#e5e5e5; --line-soft:#f0f0f0; --line-strong:#d0d0d0;
+  --t1:#111312; --t2:#48494d; --t3:#6b6c6e; --t4:#929294;
+  --accent:#5e6ad2; --prog:#f2c94c; --todo:#b1b1b1; --ok:#26a86a; --warn:#f2994a; --bad:#e15b5c;
+  --ink:#515153; --grid:#e3e3e3; --lead:#dadada;
+  --c-assemblee:#5e6ad2; --c-senat:#f2994a; --c-italia:#4cb782; --c-uk_commons:#26b5ce; --c-us_congress:#d6588f;
+  --side-w:232px; --bar-h:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--page);color:var(--t1);font:400 13px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ph{font-size:16px;line-height:1;flex:none}
+/* ---- header: Monarch AppBar in Monarch dark chrome ---- */
+.bar{height:var(--bar-h);display:flex;align-items:center;gap:2px;padding:0 12px 0 17px;
+  background:linear-gradient(180deg,rgba(46,46,50,.52),rgba(28,28,30,.42)),#161618;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.55);color:#ececef;position:relative;z-index:3}
+.bar .mark{width:22px;height:22px;display:grid;place-items:center;flex:none;color:#ececef}
+.bar .sp{flex:1}
+.bar .sep{width:1px;height:20px;margin:0 8px;background:rgba(255,255,255,.14);flex:none}
+.bar .name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.bar .ib{width:28px;height:28px;border-radius:4px;display:grid;place-items:center;color:#d6d3d1}
+.bar .ib:hover{background:rgba(255,255,255,.08)}
+.bar .ib .ph{font-size:14px}
+.bar .av{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8a8d96;display:grid;place-items:center;font:500 10.6px/1 Geist,Inter,sans-serif;color:#ececef;margin-left:4px}
+/* ---- frame ---- */
+.frame{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);height:calc(100vh - var(--bar-h))}
+.side{position:relative;background:var(--side);border-right:1px solid var(--line);padding:8px 8px 16px;overflow:auto}
+.ws{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;font-weight:500;margin-bottom:6px}
+.ws svg{width:18px;height:18px}
+.nav{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;border-radius:4px;color:var(--t2);font-weight:500;text-decoration:none;white-space:nowrap}
+.nav .ph{color:#606368}
+.nav:hover{background:var(--hover)}
+.nav[aria-current]{background:var(--sel);color:var(--t1)}
+.nav[aria-current] .ph{color:var(--t1)}
+.nav .n{margin-left:auto;font:500 11px/18px Inter;min-width:18px;padding:0 5px;border-radius:4px;background:var(--hover);color:var(--t3);text-align:center}
+.nav .lbl{overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;margin-top:14px;color:#747476;font:500 12px/1 Inter}
+.main{display:flex;min-width:0;overflow:hidden}
+.view{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
+/* ---- page header (F layout: largest text = question) ---- */
+.ph-head{padding:22px 32px 14px;border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12px;margin-bottom:8px}
+.crumb .ph{font-size:14px}
+.ph-head h1{font:600 22px/1.25 Inter;letter-spacing:-.014em}
+.ph-head .lede{color:var(--t2);font-size:14px;margin-top:4px;max-width:90ch}
+.chal{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:12.5px;color:var(--t2);max-width:120ch}
+.chal .tagq{flex:none;font:500 11px/18px Inter;padding:0 6px;border-radius:4px;background:#ecedfb;color:#3d47b5}
+.body{padding:20px 32px 28px;display:flex;flex-direction:column;gap:18px;flex:1}
+/* ---- buttons by intent ---- */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:5px;font:500 12.5px/1 Inter;white-space:nowrap;color:var(--t1);background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 1px rgba(0,0,0,.04)}
+.btn .ph{font-size:14px}
+.btn:hover{background:var(--surf-1)}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--t2)}.btn.ghost:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 1px rgba(0,0,0,.1)}.btn.primary:hover{background:#5560c8}
+.btn.success{background:var(--ok);color:#fff;box-shadow:0 1px 1px rgba(0,0,0,.1)}.btn.success:hover{background:#21985f}
+.btn.warning{color:#a35a0a;box-shadow:0 0 0 1px #f3d2a8}.btn.warning .ph{color:var(--warn)}
+.btn.danger{color:#c23535;box-shadow:0 0 0 1px #f2c4c4}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+/* the one raised zone of a page: where one acts */
+.actbar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.raised{box-shadow:0 0 0 1px var(--line),0 6px 20px -8px rgba(0,0,0,.16)!important}
+.actbar.raised{position:sticky;bottom:12px;z-index:2}
+
+.inbox.raised{margin:12px 24px 20px;border-radius:10px;border:0;overflow:hidden;min-height:520px}
+.side-col{border-left:1px solid var(--line);overflow:auto;background:#fff}
+.side-col .props{border:0}
+.fold{border-top:1px solid var(--line)}
+.fold summary{list-style:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;font:500 11px/1 Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold .in{padding:4px 16px 14px}
+.actbar .what{color:var(--t3);font-size:12px;margin-left:auto;text-align:right}
+.actbar select{height:30px;border-radius:5px;border:0;box-shadow:0 0 0 1px var(--line);padding:0 8px;font:500 12.5px Inter;color:var(--t2);background:#fff}
+/* ---- chips, tags ---- */
+.tag{font:500 12px/18px Inter;color:var(--t3);background:var(--surf-2);border-radius:4px;padding:0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 12px/1 Inter;color:var(--t2);background:#fff;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;flex:none}
+.chip .ph{font-size:13px}
+.vchip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:4px;background:#ecedfb;color:#3d47b5;font:500 11.5px/1 Geist,Inter;white-space:nowrap}
+.seg{display:inline-flex;padding:2px;border-radius:6px;background:var(--surf-2);gap:2px}
+.seg button{height:26px;padding:0 10px;white-space:nowrap;border-radius:4px;font:500 12px Inter;color:var(--t3)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--t1);box-shadow:0 0 0 1px var(--line),0 1px 1px rgba(0,0,0,.04)}
+/* ---- status rings ---- */
+.st{width:14px;height:14px;flex:none}
+/* ---- inbox (screen 0) ---- */
+.s0{display:grid;grid-template-columns:minmax(0,1fr) 288px;flex:1;min-height:0}
+.s0 .left{display:flex;flex-direction:column;min-width:0;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 24px 4px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 14px 8px;cursor:pointer;background:#fff}
+.tile:hover{border-color:var(--line-strong)}
+.tile .q{display:flex;align-items:center;gap:6px;font-weight:500}
+.tile .a{color:var(--t3);font-size:12px;margin:2px 0 4px}
+.inbox{display:grid;grid-template-columns:380px minmax(0,1fr);flex:1;min-height:0;border-top:1px solid var(--line);margin-top:12px}
+.inbox .list{border-right:1px solid var(--line);overflow:auto}
+.lhead{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 20px;border-bottom:1px solid var(--line);font-weight:500}
+.ghead{display:flex;align-items:center;gap:8px;height:36px;padding:0 20px;background:var(--surf-1);border-bottom:1px solid var(--line);font-weight:500}
+.ghead .c{color:var(--t4);font-weight:400}
+.row{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;padding:10px 16px 10px 20px;border-bottom:1px solid #f4f4f4;position:relative;cursor:pointer}
+.row:hover{background:var(--surf-1)}
+.row[aria-selected=true]{background:var(--sel-list)}
+.row[aria-selected=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.row .t{font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .m{color:var(--t4);font-size:12px;white-space:nowrap}
+.det{padding:22px 28px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.det h2{font:600 20px/1.25 Inter;letter-spacing:-.012em}
+.det p{color:var(--t2);font-size:14px;max-width:62ch}
+/* ---- properties panel (Linear issue properties, grouped) ---- */
+.props{border-left:1px solid var(--line);background:#fff;overflow:auto}
+.props summary{list-style:none;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px;font:500 11px/1 Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);cursor:pointer;border-bottom:1px solid var(--line)}
+.props summary::-webkit-details-marker{display:none}
+.pgrp{padding:10px 0 8px;border-bottom:1px solid var(--line-soft)}
+.pgrp>.gh{font:500 12px/1 Inter;color:var(--t4);padding:4px 16px 8px}
+.prop{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;min-height:34px;padding:0 16px}
+.prop .k{display:flex;align-items:center;gap:8px;color:var(--t3)}
+.prop .k .ph{font-size:14px;color:var(--t4)}
+.prop .v{display:flex;align-items:center;gap:6px;color:var(--t1);font-weight:500;min-width:0;flex-wrap:wrap}
+.prop .v span.x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:500 9px/1 Geist,Inter;color:#fff;background:#7c6f64;flex:none}
+.meter{display:inline-flex;gap:2px}.meter b{width:5px;height:12px;border-radius:1.5px;background:#e6e6e6}.meter b.on{background:var(--accent)}
+.mono{font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t3)}
+/* ---- activity ---- */
+.log .ev{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:30px;position:relative;color:var(--t3);font-size:12.5px}
+.log .ev::before{content:"";position:absolute;left:7px;top:-6px;bottom:-6px;width:1px;background:#ececec}
+.log .ev:first-child::before{top:50%}.log .ev:last-child::before{bottom:50%}
+.log .dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px #c4c4c4;background:#fff;margin-left:4px;position:relative;z-index:1}
+.log .ev.ok .dot{background:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}.log .ev.go .dot{background:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}.log .ev.wa .dot{background:var(--warn);box-shadow:0 0 0 1.5px var(--warn)}
+.log b{color:var(--t1);font-weight:500}.log .when{color:var(--t4);font-size:12px}.log .eff{color:var(--t4)}
+.h3{font:600 14px/1.3 Inter;display:flex;align-items:center;gap:8px}
+/* ---- charts ---- */
+.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px 12px;background:#fff;min-width:0}
+.card .ct{font-weight:500;display:flex;align-items:center;gap:8px}.card .cs{color:var(--t3);font-size:12px;margin:2px 0 8px}
+svg text{font:400 11px Inter,system-ui,sans-serif;fill:var(--t3)}
+svg .an{font:500 12px Inter;fill:var(--t1)}
+svg .lbl{font:500 12px Inter;fill:var(--t2)}
+svg .val{font:500 11.5px Inter;fill:var(--t1)}
+svg .hit{cursor:pointer}
+svg .hit:hover{stroke:var(--t1)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--t3);font-size:12px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* ---- drawer (in flow, never an overlay) ---- */
+.drawer{width:372px;flex:none;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 24px -18px rgba(0,0,0,.18)}
+.drawer[hidden]{display:none}
+.dh{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);font-weight:500}
+.dh .x{margin-left:auto}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.metric{display:flex;gap:8px;align-items:flex-start}
+.metric .ph{font-size:15px;color:var(--t4);margin-top:2px}
+.metric b{display:block;font:600 15px/1.2 Inter}.metric small{color:var(--t3);font-size:11.5px}
+.srch{display:flex;align-items:center;gap:8px;padding:14px 16px 4px;font:500 12px Inter;color:var(--t3)}
+.src{margin:8px 16px 0;padding:10px 12px;background:var(--surf-1);border:1px solid #efefef;border-radius:6px}
+.src .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);margin-bottom:6px}
+.src .who b{color:var(--t1);font-weight:500}
+.src q{display:block;font-size:13px;color:var(--t2);quotes:none;line-height:1.5}
+.src .foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--t3)}
+.abar{width:64px;height:5px;border-radius:3px;background:#ececec;overflow:hidden;flex:none}.abar i{display:block;height:100%;background:var(--accent)}
+.src.pick{cursor:pointer}.src.pick:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#161618;color:#ececef;padding:9px 14px;border-radius:7px;font-size:12.5px;display:flex;gap:8px;align-items:center;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast[hidden]{display:none}
+.empty{color:var(--t4);font-size:12.5px;padding:10px 0}
+.tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid transparent}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;color:var(--t3);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a .ph{font-size:15px}.tabs a:hover{color:var(--t1)}
+.tabs a[aria-current]{color:var(--t1);border-bottom-color:var(--accent)}
+.withf{display:grid;grid-template-columns:212px minmax(0,1fr);flex:1}
+.frail{background:var(--side);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+.fsec{display:flex;align-items:center;gap:6px;font:500 12px Inter;color:var(--t3);margin:10px 0 2px}.fsec:first-child{margin-top:0}
+.fopt{display:flex;align-items:center;gap:8px;height:28px;color:var(--t2);font-weight:500;cursor:pointer;white-space:nowrap}
+.fopt input{accent-color:#5e6ad2}.fopt i{width:8px;height:8px;border-radius:50%}
+.card.sm{cursor:pointer;padding:12px 12px 8px}.card.sm.on{box-shadow:0 0 0 1.5px var(--accent);border-color:transparent}
+.selmark{margin-left:auto;color:var(--accent);font-size:15px;visibility:hidden}.card.sm.on .selmark{visibility:visible}
+.card.mc{display:flex;gap:12px;align-items:flex-start}.card.mc>.ph{font-size:18px;color:var(--accent);margin-top:2px}.card.mc b{display:block;font:600 20px/1.2 Inter;letter-spacing:-.01em}.card.mc small{color:var(--t3);font-size:12px}
+.hm{display:grid;gap:3px;font-size:12px}
+.hm .top{color:var(--t3);font-size:11.5px;text-align:center;padding-bottom:4px;font-weight:500}
+.hm .l{color:var(--t2);display:flex;align-items:center;padding:0 8px;border-radius:4px;cursor:pointer;font-weight:500}.hm .l:hover{background:var(--hover)}.hm .l.on{background:var(--sel-list);box-shadow:inset 2px 0 0 var(--accent)}
+.hc{height:30px;border-radius:4px;display:grid;place-items:center;font:500 11.5px Inter}
+.trow{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:5px;cursor:pointer;font-weight:500;color:var(--t2)}.trow:hover{background:var(--hover)}.trow.on{background:var(--sel-list)}
+.glist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gchip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 12px Inter;color:var(--t2);background:#fff}
+.gchip i{width:9px;height:9px;border-radius:50%}.gchip b{font-weight:600;color:var(--t1)}
+.seat{cursor:pointer}.seat:hover{stroke:#111312;stroke-width:1.5}
+.modal{position:fixed;inset:0;background:rgba(17,19,18,.28);display:grid;place-items:center;z-index:8}
+.mbox{width:420px;background:#fff;border-radius:10px;padding:18px 20px;box-shadow:0 20px 50px -10px rgba(0,0,0,.3);border-top:3px solid var(--warn)}
+.opt{display:flex;gap:8px;align-items:center;height:30px;color:var(--t2);cursor:pointer}.opt input{accent-color:#f2994a}
+.mbox textarea{width:100%;margin-top:8px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:8px;font:13px Inter;resize:none}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{text-align:left;font:500 11.5px Inter;color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:0 10px;height:40px;border-bottom:1px solid #f4f4f4;color:var(--t2)}.tb tr{cursor:pointer}.tb tbody tr:hover{background:var(--surf-1)}.tb tr.on{background:var(--sel-list)}
+.tb td b{color:var(--t1)}.tb input{accent-color:#5e6ad2}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) 170px 32px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #f4f4f4}
+.nrow .t{font-weight:500;margin-bottom:6px}.nrow .mini{display:flex;justify-content:flex-end}
+.fig{display:flex;align-items:center;gap:8px;min-height:30px;font-size:12.5px;color:var(--t2)}.fig .ph{font-size:15px}
+.fig .ftx{font-weight:500;color:var(--t1);white-space:nowrap}.fig .fq{color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sent8{display:flex;flex-direction:column;gap:6px}.s8{display:grid;grid-template-columns:4px minmax(0,1fr) 28px;gap:10px;align-items:stretch;font-size:13px;line-height:1.5;color:var(--t2)}
+.s8 .bar8{border-radius:2px}.s8 .pc{font:500 11.5px Inter;color:var(--t3);text-align:right;align-self:center}
+mark{background:#fde3e3;color:#7f1d21;border-radius:3px;padding:0 2px}
+.band{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 32px;border-bottom:1px solid #f2f2f2}
+.band.grow{flex:1}
+.bl{font:500 11px/1 Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--t4);padding-top:6px}
+.qrow{display:flex;align-items:center;gap:12px}.qrow h1{font:600 22px/1.25 Inter;letter-spacing:-.014em;flex:1}
+.dcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.srcl{display:flex;align-items:center;gap:6px;color:var(--t4);font-size:11.5px}
+.ans{font:500 15px/1.5 Inter;color:var(--t1);max-width:110ch;padding-top:2px}
+.arow{display:flex;align-items:center;gap:10px;min-height:32px}.arow .res{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:12.5px;font-weight:500}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.clab{color:var(--t3);font-size:12px}
+.chips{display:flex;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 12px Inter;color:var(--t3);background:#fff}
+.cchip i{width:8px;height:8px;border-radius:50%;opacity:.35}.cchip.on{color:var(--t1);box-shadow:inset 0 0 0 1.5px #5e6ad2;background:var(--sel-list)}.cchip.on i{opacity:1}
+.dotw{width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:2px}
+.more{position:relative}.menu{position:absolute;left:0;bottom:36px;background:#fff;border-radius:7px;box-shadow:0 0 0 1px var(--line),0 8px 24px -8px rgba(0,0,0,.2);padding:4px;min-width:160px;z-index:5}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 10px;border-radius:4px;font-size:12.5px;color:var(--t2)}.menu button:hover{background:var(--hover)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 32px}
+.qcard{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:#fff}
+.qcard:hover{border-color:#c9c9d6;box-shadow:0 6px 20px -10px rgba(0,0,0,.18)}
+.qcard .cq{font:600 17px/1.3 Inter;margin-top:4px}.qcard .cf{font:600 22px Inter;letter-spacing:-.01em;margin-top:4px}.qcard .cf span{font:400 12px Inter;color:var(--t3)}.qcard .ca{color:var(--t2);font-size:13px;margin-top:2px}
+.queue{padding:4px 32px 24px}.qh{font-weight:500;display:flex;gap:8px;align-items:center;height:36px;border-bottom:1px solid var(--line)}
+.qrow2{display:flex;align-items:center;gap:12px;height:38px;border-bottom:1px solid #f4f4f4;color:var(--t2);text-decoration:none;font-weight:500}.qrow2:hover{background:var(--surf-1)}.qrow2 .m{margin-left:auto;color:var(--t4);font-size:12px;font-weight:400}
+.tools{margin-top:18px}.tools summary{list-style:none;cursor:pointer}.tools summary::-webkit-details-marker{display:none}
+.nd{padding:12px 16px;border-bottom:1px solid #f4f4f4}.nd .t{font-weight:500;margin-bottom:4px}.fq2{color:var(--t3);font-size:12px;margin:0 0 4px 23px}
+.hint{color:var(--t3);font-size:12.5px;display:flex;align-items:center;gap:6px}.inl{display:inline-flex;gap:6px;align-items:center;color:var(--ok);font-weight:500;font-size:12.5px}
+.hm .l{cursor:default;gap:8px}
+.drow{display:grid;grid-template-columns:16px minmax(0,1fr) 130px 104px;gap:14px;align-items:center;min-height:58px;padding:6px 4px;border-bottom:1px solid #f4f4f4}
+.drow .dt{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drow .dt b{color:var(--t1);font-weight:600}.drow .da{color:var(--t3);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow.dn{opacity:.6}.drow .dm{display:flex;justify-content:flex-end}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);margin:20px 32px 6px;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#f3f2fb 0%,#f7f3f6 55%,#fbf1ea 100%);min-height:220px}
+.hero .hl{padding:30px 34px 28px}
+.hero .hi{font:400 40px/1.05 'Instrument Serif',Georgia,serif;letter-spacing:-.02em;color:#111312}
+.hero .hs{font:500 16px/1.4 Inter;color:var(--t1);margin-top:12px}
+.hero .hn{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12.5px;margin-top:6px}
+.hero .hr{position:relative;min-height:220px}
+.dcard{display:grid;grid-template-columns:16px minmax(0,1fr) 176px 390px;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid #f0f0f0}
+.dcard .dq{font:500 14px/1.35 Inter;color:var(--t1)}.dcard .da{color:var(--t2);font-size:12.5px}
+.dcard .dact{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.dcard.dn{grid-template-columns:16px minmax(0,1fr) minmax(0,1.4fr) 90px;padding:8px 6px;opacity:.85}.dcard.dn .dq{font-size:13px;color:var(--t3);font-weight:400}
+.dres{display:flex;gap:6px;align-items:center;color:var(--ok);font-size:12.5px;font-weight:500}.dcard.dn .st+div+.dres .ph-archive{color:var(--warn)}
+.esel{width:100px;flex:none;height:26px;border:0;border-radius:5px;box-shadow:0 0 0 1px #f3d2a8;color:#a35a0a;font:500 12px Inter;padding:0 6px;background:#fff;cursor:pointer}
+.dcard.flash{animation:fl 1.2s}@keyframes fl{0%{background:#eef0ff}100%{background:transparent}}
+.home{max-width:1060px;margin:0 auto;padding:36px 40px 0}
+.hdate{font:600 26px/1.2 Inter;letter-spacing:-.015em;color:var(--t1)}
+.hhello{font:400 22px/1.3 'EB Garamond',Georgia,serif;color:var(--t3);margin-top:4px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin-top:22px}
+.hdark{border-radius:16px;background:linear-gradient(110deg,#1c1c1c 0%,#262626 55%,#3a3a3a 100%);color:#fff;padding:34px 32px 26px;min-height:186px}
+.hdark .hh{font:400 30px/1.15 'EB Garamond',Georgia,serif;letter-spacing:-.02em}
+.hdark .hc{font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.86);margin-top:10px;max-width:70ch}
+.hchip{display:inline-block;margin-top:20px;
+background:#fff;color:#111;border-radius:6px;padding:2px 8px;font:500 12px Inter}
+.hstats{border-radius:16px;background:#f4f4f6;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:15px;color:var(--t2)}
+.hstats b{font:400 30px/1 'EB Garamond',Georgia,serif;color:var(--t1);margin-right:6px;letter-spacing:-.02em}
+.lhead2{display:flex;align-items:center;justify-content:space-between;margin:34px 0 10px;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.lhead2 .cnt{margin-left:8px;color:var(--t4)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;background:#ecedfb;color:#3d47b5;font:500 12px Inter;letter-spacing:0;text-transform:none}
+.lbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 76px 64px 86px 168px 30px;gap:12px;align-items:center;padding:14px 12px 14px 18px;border-bottom:1px solid #f0f0f0}
+.lrow:last-child{border-bottom:0}.lrow:hover{background:#fcfcfd}
+.lrow .lt{font:500 14.5px/1.35 Inter;color:var(--t1)}.lrow .ls{color:var(--t3);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .ls.ok{color:var(--ok);display:flex;gap:6px;align-items:center;font-weight:500}
+.lrow .lfig{font:500 14px Inter;text-align:right;font-variant-numeric:tabular-nums;color:var(--t1)}
+.lrow.dn{grid-template-columns:minmax(0,1fr) auto 30px}.lrow .sbtn{justify-self:end}.lrow.dn .lt{color:var(--t3);font-weight:400}
+.sbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:7px;background:#efeff3;color:var(--t1);font:600 13px Inter;white-space:nowrap}
+.sbtn:hover{background:#e6e6ee}.sbtn[disabled]{opacity:.45;cursor:not-allowed}.sbtn .ph{font-size:15px}
+.chev{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--t4)}.chev:hover{background:var(--hover);color:var(--t1)}
+.lrow .esel{width:86px;opacity:0;transition:opacity .15s}.lrow:hover .esel,.lrow .esel:focus{opacity:1}
+.ask{position:sticky;bottom:18px;margin:0 auto;width:min(640px,90%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 7px 7px 22px;box-shadow:0 8px 30px rgba(20,16,12,.10),0 1px 3px rgba(20,16,12,.08);border:1px solid #eeebe3;z-index:3}
+.ask input{flex:1;border:0;outline:0;font:14px Inter;color:var(--t1);background:transparent}
+.askgo{width:34px;height:34px;border-radius:50%;background:#8a8a8f;color:#fff;display:grid;place-items:center}.askgo:hover{background:#111312}
+.view:has(.wf){background:#faf9f7}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:26px;max-width:1140px;width:100%;margin:0 auto;padding:34px 36px 0}
+.wtitle{font:500 32px/1.2 Inter;letter-spacing:-.02em;color:#1a1a1a;margin-bottom:22px}
+.whero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:150px;border-radius:16px;padding:26px 30px;background-size:cover;background-position:center 40%;color:#fff;overflow:hidden}
+.whh{font:400 36px/1.1 'Instrument Serif','EB Garamond',Georgia,serif;letter-spacing:-.01em}
+.whs{font-size:15px;color:rgba(255,255,255,.92);margin-top:8px}
+.wpill{background:#fff;color:#1a1a1a;border-radius:8px;height:36px;padding:0 16px;font:500 14px Inter;flex:none;margin-right:26px}.wpill:hover{background:#f1f1f1}
+.wx{position:absolute;top:12px;right:12px;width:28px;height:28px;display:grid;place-items:center;color:#fff;border-radius:50%}.wx:hover{background:rgba(255,255,255,.18)}
+.wcred{position:absolute;left:30px;bottom:6px;font-size:10px;color:rgba(255,255,255,.7);opacity:0;transition:opacity .2s}.whero:hover .wcred{opacity:1}
+.tcard{margin-top:18px;border-radius:14px;background:#f3f2ef;border:1px solid #eeebe3;padding:10px 12px 10px}
+.tcard-h{display:flex;align-items:center;justify-content:space-between}
+.wseg{background:#ebe9e4}.wseg button[aria-pressed=true]{background:#fff}
+.tcard-row{display:flex;align-items:center;gap:14px;padding:12px 8px 6px}
+.tic{width:36px;height:36px;border-radius:9px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px #eeebe3;flex:none}.tic .ph{font-size:18px;color:#5e6ad2}
+.bpill{margin-left:auto;background:#1a1a1a;color:#fff;border-radius:9px;height:36px;padding:0 16px;font:500 14px Inter;flex:none}.bpill:hover{background:#2a2a29}
+.wsec{display:flex;align-items:center;gap:14px;margin:38px 0 10px}
+.wsl{font:600 12.5px Inter;letter-spacing:.09em;text-transform:uppercase;color:#4d4a42}.wmono{font:500 12px ui-monospace,Menlo,monospace;color:#71716e}
+.wlist{background:#fff;border:1px solid #eeebe3;border-radius:14px;overflow:hidden}
+.wrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px 16px 15px 20px;border-bottom:1px solid #f1efe9}
+.wrow:last-child{border-bottom:0}.wrow:hover{background:#f7f6f3}
+.wrow .wt{color:#71716e;font-size:13px}.wq{font:400 15px/1.35 Inter;color:#1a1a1a}.wa{color:#71716e;font-size:12.5px;margin-top:2px}
+.wa.ok{color:var(--ok);display:flex;gap:6px;align-items:center;font-weight:500}.wrow.dn .wq{color:#9a9890}
+.wact{display:flex;align-items:center;gap:8px}.wact .hov{display:none;align-items:center;gap:8px}.wrow:hover .hov,.hov:focus-within{display:flex}
+.wact .esel{width:84px;opacity:1}
+.wstats{align-self:start;margin-top:60px;
+border-radius:16px;background:#f3f2ef;border:1px solid #eeebe3;padding:26px 26px;display:flex;flex-direction:column;gap:14px;font-size:16px;color:#4d4a42}
+.wstats b{font:400 34px/1 'EB Garamond',Georgia,serif;color:#1a1a1a;margin-right:8px;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="thymos" viewBox="0 0 80 80"><path fill-rule="evenodd" fill="currentColor" d="M2 40a24 24 0 1 0 48 0a24 24 0 1 0-48 0Zm28 0a24 24 0 1 0 48 0a24 24 0 1 0-48 0Z"/></symbol>
+  <symbol id="st-done" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#5e6ad2"/><path d="M4.3 7.2 6.2 9l3.5-3.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="st-prog" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#f2c94c" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="#f2c94c"/></symbol>
+  <symbol id="st-todo" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#b1b1b1" stroke-width="1.5"/></symbol>
+  <symbol id="st-cancel" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#b1b1b1"/><path d="m4.8 4.8 4.4 4.4m0-4.4-4.4 4.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="st-hot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="#f2994a" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 1 1-3.5 3.5H7Z" fill="#f2994a"/></symbol>
+  <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#fff"/><line x1="0" y1="0" x2="0" y2="4" stroke="#c9c9cc" stroke-width="1.6"/></pattern>
+</defs></svg>
+
+<header class="bar">
+  <span class="mark"><svg width="22" height="22"><use href="#thymos"/></svg></span>
+  <span class="sp"></span>
+  <span class="sep"></span><span class="name">Thymos</span><span class="sep"></span>
+  <button class="ib" title="Palette (⌘K)"><i class="ph ph-command"></i></button>
+  <button class="ib" title="Demandes d'accès"><i class="ph ph-bell"></i></button>
+  <button class="ib" title="Recharger" onclick="location.reload()"><i class="ph ph-arrow-clockwise"></i></button>
+  <button class="ib" title="Thème"><i class="ph ph-moon"></i></button>
+  <span class="av" title="Analyste">MG</span>
+</header>
+<div class="frame">
+  <nav class="side" id="side"></nav>
+  <div class="main"><section class="view" id="view"></section><aside class="drawer" id="drawer" hidden></aside></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div id="errs" hidden></div>
+
+<script>window.__errs=[];window.addEventListener('error',e=>{__errs.push(String(e.message)+' @'+e.lineno);document.getElementById('errs').textContent=__errs.join(' | ')});</script>
+<script src="data.js"></script>
+<script src="replay.js"></script>
+<script src="groups.js"></script>
+<script>
+const T=window.THYMOS, $=s=>document.querySelector(s);
+const CH=Object.fromEntries(T.chambers.map(c=>[c.id,c]));
+const COL={assemblee:'#5e6ad2',senat:'#f2994a',italia:'#4cb782',uk_commons:'#26b5ce',us_congress:'#d6588f'};
+const MINUS='−';
+const fr=(x,d=2,sign=false)=>{if(x==null||isNaN(x))return '–';const s=Math.abs(x).toFixed(d).replace('.',',');return (x<0?MINUS:(sign&&x>0?'+':''))+s};
+const pm=(x,ci,d=2)=>`${fr(x,d,true)} ± ${fr(ci,d)}`;
+const nfmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=id=>`<svg class="st"><use href="#st-${id}"/></svg>`;
+const chip=s=>`<span class="chip"><i style="background:${COL[s]}"></i>${CH[s].short}</span>`;
+const icon=n=>`<i class="ph ph-${n}"></i>`;
+const MV=T.model_version||'k4_v3_fixed';
+// sentence guard: no speaker names, no forms of address, no procedure
+const NAMEISH=/\b(M\.|Mme|MM\.|Mr\.?|Mrs\.?|Ms\.?|Monsieur|Madame|Mesdames|Messieurs|Sen\.|Senator|Rep\.|Representative|Speaker|hon\.|Lady|Lord|Minister|ministre|signor[ae]?|Presidente|Président|rapporteur|collègue|colleague|gentleman|gentlewoman|roll ?call|yield|General Leave|vote No|been present|would have voted|H\. ?R\.|H\. ?Con|Res\. ?\d|scrutin|onorevole|sottosegretario)\b/i;
+const okSentence=t=>t&&!NAMEISH.test(t)&&!/\s[A-ZÉ][a-zéèëï]+(-[A-ZÉ][a-zéè]+)? [A-ZÉ][a-zéèëï]{2,}/.test(t.slice(1))&&!/^[A-ZÉ][a-zé]+,/.test(t);
+const pool=(k,key,n=3)=>((T[k]&&T[k].data[key])||[]).filter(x=>okSentence(x.t)).slice(0,n);
+
+/* ---------- state: decisions, note, programme, action log (local only) ---------- */
+const S0={log:[
+  {who:'Analyste',what:'a ouvert la semaine du 30 novembre',eff:'7 décisions à prendre',t:'lun. 30 nov., 9 h 02',k:''},
+  {who:'Analyste',what:'a ajouté « régime durable » à la note',eff:'1 constat, 2 chiffres sourcés',t:'lun. 30 nov., 9 h 40',k:'go',d:'d2'}],
+  done:{d2:'Ajouté à la note par l\'analyste, lun. 30 nov. à 9 h 40'},status:{d1:'todo',d2:'done',
+d3:'prog',d4:'todo',d5:'todo',d6:'prog',d7:'hot'},programme:[],note:null,hyp:null,src:{}};
+let ST;try{ST=JSON.parse(localStorage.getItem('thymos-ai-v2'))}catch(e){}
+if(!ST||!ST.status)ST=JSON.parse(JSON.stringify(S0));
+const save=()=>{try{localStorage.setItem('thymos-ai-v2',JSON.stringify(ST))}catch(e){}};
+const now=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+', '+d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')};
+function act(what,eff,k='go',d){ST.log.push({who:'Analyste',what,eff,t:now(),k,d});save();toast(what.charAt(0).toUpperCase()+what.slice(1)+(eff?' · '+eff:''))}
+function toast(m){const t=$('#toast');t.innerHTML=icon('check-circle')+esc(m);t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+function logHTML(items){return items.length?`<div class="log">${items.map(e=>`<div class="ev ${e.k||''}"><span class="dot"></span><span><b>${esc(e.who)}</b> ${esc(e.what)}${e.eff?` · <span class="eff">${esc(e.eff)}</span>`:''}</span><span class="when">${esc(e.t)}</span></div>`).join('')}</div>`:'<div class="empty">Aucune action pour l\'instant.</div>'}
+
+/* ---------- small chart helpers (SVG strings) ---------- */
+// horizontal interval rows: [{label, v, lo, hi, color, strong, sub}] on a shared axis
+function ivChart(rows,{W=560,min,max,zero=0,unit='',lw=150,rh=30,ticks=[],fmt=v=>fr(v,2,true),click,vw=70,tsign=true}={}){
+  const H=rows.length*rh+26,x=v=>lw+(v-min)/(max-min)*(W-lw-vw);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;
+  ticks.forEach(t=>{s+=`<line x1="${x(t)}" y1="4" x2="${x(t)}" y2="${H-20}" stroke="#f0f0f0"/><text x="${x(t)}" y="${H-6}" text-anchor="middle">${fr(t,t%1?1:0,tsign)}${unit}</text>`});
+  if(zero!=null&&zero>=min&&zero<=max)s+=`<line x1="${x(zero)}" y1="4" x2="${x(zero)}" y2="${H-20}" stroke="#c9c9cc"/>`;
+  rows.forEach((r,i)=>{const y=i*rh+rh/2+4,c=r.color||'var(--accent)';
+    s+=`<g ${click?`class="hit" data-i="${i}"`:''} style="cursor:${click?'pointer':'default'}"><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
+    <text class="lbl" x="0" y="${y+4}">${esc(r.label)}</text>
+    <line x1="${x(r.lo)}" y1="${y}" x2="${x(r.hi)}" y2="${y}" stroke="${c}" stroke-width="${r.strong?5:3}" stroke-linecap="round" opacity="${r.strong?.35:.22}"/>
+    <circle cx="${x(r.v)}" cy="${y}" r="${r.strong?4.5:3.5}" fill="${r.strong?c:'#fff'}" stroke="${c}" stroke-width="1.75"/>
+    <text class="val" x="${W-vw+8}" y="${y+4}">${r.txt||fmt(r.v)}</text></g>`});
+  return s+'</svg>'}
+function sparkline(vals,{w=96,h=22,color='var(--accent)'}={}){const mn=Math.min(...vals),mx=Math.max(...vals),p=vals.map((v,i)=>[2+i*(w-4)/(vals.length-1),h-3-(v-mn)/((mx-mn)||1)*(h-6)]);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="1.5"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="2.2" fill="${color}"/></svg>`}
+function ivMini(v,ci,{min=-1,max=1,w=110}={}){const x=t=>4+(t-min)/(max-min)*(w-8);return `<svg width="${w}" height="14" viewBox="0 0 ${w} 14"><line x1="4" y1="7" x2="${w-4}" y2="7" stroke="#ececec" stroke-width="2"/><line x1="${x(0)}" y1="2" x2="${x(0)}" y2="12" stroke="#c9c9cc"/><line x1="${x(v-ci)}" y1="7" x2="${x(v+ci)}" y2="7" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" opacity=".35"/><circle cx="${x(v)}" cy="7" r="3.2" fill="#5e6ad2"/></svg>`}
+const meter=(r)=>`<span class="meter">${[.2,.4,.6,.75,.9].map(t=>`<b class="${r>=t?'on':''}"></b>`).join('')}</span>`;
+function gapSteps({W=560,H=170,mini=false}={}){const S=T.juin2022.sem,pad=mini?16:44,x=i=>pad+i*(W-pad*2)/(S.length-1),mn=-0.6,mx=0.85,y=v=>H-22-(v-mn)/(mx-mn)*(H-34);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block">`;
+  s+=`<line x1="${pad-4}" y1="${y(0)}" x2="${W-pad+4}" y2="${y(0)}" stroke="#c9c9cc"/>`;
+  if(!mini)[-0.5,0.5].forEach(v=>s+=`<line x1="${pad-4}" y1="${y(v)}" x2="${W-pad+4}" y2="${y(v)}" stroke="#f0f0f0"/><text x="${pad-8}" y="${y(v)+4}" text-anchor="end">${fr(v,1,true)}</text>`);
+  if(!mini)s+=`<text x="${pad-8}" y="${y(0)+4}" text-anchor="end">0</text>`;
+  const xj=(x(2)+x(3))/2;s+=`<line x1="${xj}" y1="6" x2="${xj}" y2="${H-22}" stroke="#dadada" stroke-dasharray="3 3"/>`;
+  if(!mini)s+=`<text class="an" x="${xj+6}" y="16">Législatives, juin 2022</text><text x="${xj+6}" y="30">Assemblée sans majorité absolue</text>`;
+  S.forEach((p,i)=>{s+=`<line x1="${x(i)}" y1="${y(p.gap-p.ic)}" x2="${x(i)}" y2="${y(p.gap+p.ic)}" stroke="#5e6ad2" stroke-width="${mini?3:5}" stroke-linecap="round" opacity=".25"/>`});
+  s+=`<path d="${S.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p.gap)).join(' ')}" fill="none" stroke="#5e6ad2" stroke-width="1.75"/>`;
+  S.forEach((p,i)=>{s+=`<circle class="${mini?'':'hit'}" data-i="${i}" cx="${x(i)}" cy="${y(p.gap)}" r="${mini?2.5:4}" fill="#fff" stroke="#5e6ad2" stroke-width="1.75"/>`;
+    s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${mini?(i%2?'':p.s.slice(0,4)):p.s.replace('S',' S')}</text>`});
+  return s+'</svg>'}
+
+/* ---------- decisions (the inbox) ---------- */
+const TR=T.trends.data, OPP=T.oppeffect.data, AG=T.model.agree, SC=Object.fromEntries(T.scenarios.data.map(s=>[s.id,s]));
+const DEC=[
+ {id:'d1',scr:1,q:'Q1',title:'Verser la hausse de la Camera et du Congress à l\'exercice d\'alerte précoce',sub:`Pente ${fr(TR.us_congress.w.slope,2,true)} (Congress) et ${fr(TR.italia.w.slope,2,true)} (Camera) par décennie`,
+  ques:'La colère monte-t-elle chez nos partenaires ?',line:'Sur 2008-2019, à thème et longueur égaux, la colère monte au Congress et à la Camera ; elle est plate aux Commons et ne monte pas en France.',
+  due:'mar. 1 déc.',owner:['CC','Chef du CAPS'],ch:['us_congress','italia'],spark:T.yearly.data.us_congress.filter(r=>r[0]>=2008&&r[0]<=2019).map(r=>r[1]),eff:[TR.us_congress.w.slope,TR.us_congress.w.ci],n:TR.us_congress.w.n,conf:AG.us_congress.V,src:'eda-v2/trends.json'},
+ {id:'d2',scr:2,q:'Q2',title:'Retenir « régime durable » comme constat de la note',sub:`Écart Assemblée moins Sénat ${pm(T.juin2022.did,T.juin2022.ci)} depuis juin 2022`,
+  ques:'Ce saut est-il un régime durable ou un pic ?',line:'L\'écart s\'ouvre en juin 2022 et tient deux ans ; un pic ordinaire s\'efface en moins d\'un mois.',
+  due:'lun. 30 nov.',owner:['MG','Analyste'],ch:['assemblee','senat'],spark:T.juin2022.sem.map(s=>s.gap),eff:[T.juin2022.did,T.juin2022.ci],n:T.juin2022.sem.reduce((a,s)=>a+s.na+s.ns,0),conf:AG.assemblee.V,src:'eda-v2/prospective/results.json'},
+ {id:'d3',scr:3,q:'Q2',title:'Ajouter l\'effet du statut d\'opposition à la note',sub:`Même groupe, Assemblée : ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point dans l\'opposition`,
+  ques:'Qui parle avec plus de colère, et pourquoi ?',line:'Un même groupe parle avec plus de colère une fois dans l\'opposition, en France ; pas en Italie.',
+  due:'mer. 2 déc.',owner:['MG','Analyste'],ch:['assemblee','senat','italia'],spark:T.campglobal?[T.campglobal.data.assemblee.gouvernement.colere,T.campglobal.data.assemblee.opposition.colere]:[0,1],eff:[OPP.assemblee.eff,OPP.assemblee.ic],n:OPP.assemblee.n,conf:AG.assemblee.V,src:'eda-v2/partis/results.json'},
+ {id:'d4',scr:4,q:'Q2',title:'Inscrire « Numérique » au programme du semestre',sub:'Attention en hausse dans 4 chambres sur 5',
+  ques:'Quels thèmes inscrire au programme ?',line:'Le numérique gagne de l\'attention partout sauf à l\'Assemblée ; la colère y reste stable.',
+  due:'jeu. 3 déc.',owner:['CC','Chef du CAPS'],ch:['senat','italia','uk_commons','us_congress'],spark:null,eff:[0.555,0.252],n:5760,conf:AG.senat.A,src:'eda-v2/prospective/results.json (horizon)'},
+ {id:'d5',scr:5,q:'Q2',title:'Retenir une hypothèse pour l\'exercice 2027',sub:`Sans majorité absolue : ${fr(SC.A_sans_majorite.pct[1],0,true)} % [${fr(SC.A_sans_majorite.pct[0],0)} ; ${fr(SC.A_sans_majorite.pct[2],0)}]`,
+  ques:'Quelles hypothèses pour 2027 ?',line:'Sans majorité absolue, la colère de l\'Assemblée monterait de 14 % ; le retour d\'une majorité ne garantit aucune baisse.',
+  due:'ven. 4 déc.',owner:['CC','Chef du CAPS'],ch:['assemblee'],spark:null,eff:[SC.A_sans_majorite.pt[1],SC.A_sans_majorite.pt[1]-SC.A_sans_majorite.pt[0]],n:null,conf:AG.assemblee.V,src:'eda-v2/prospective/results.json (scenarios)'},
+ {id:'d6',scr:6,q:'Toutes',title:'Valider et transmettre la note de décembre',sub:'Bloquée tant qu\'un chiffre n\'a pas de phrase source',
+  ques:'La note est-elle prête à partir ?',line:'La note ne part que si chaque chiffre a au moins une phrase source.',
+  due:'ven. 4 déc.',owner:['CC','Chef du CAPS'],ch:['assemblee','senat','italia'],spark:null,eff:null,n:null,conf:null,src:'note en cours'},
+ {id:'d7',scr:7,q:'Mesure',title:'Promouvoir la version k4 du score',sub:`Arousal faible aux Commons (${fr(AG.uk_commons.A)}) et au Congress (${fr(AG.us_congress.A)})`,
+  ques:'Peut-on se fier au score ?',line:'k4 et k3 concordent en France ; l\'arousal diverge aux Commons et au Congress.',
+  due:'lun. 7 déc.',owner:['MG','Analyste'],ch:['assemblee','senat','uk_commons','us_congress'],spark:null,eff:null,n:null,conf:AG.uk_commons.A,src:'nuit/correlations.csv'}];
+const STL={todo:'À décider',prog:'En cours',hot:'À revoir',done:'Décidée',cancel:'Écartée'};
+
+/* ---------- navigation ---------- */
+const RT={1:'c/1',2:'c/2',3:'c/3',4:'c/4',5:'5',6:'6',7:'7',8:'8'};
+const NAV=[['0','house','Accueil'],['a','bell-ringing','Verser à l\'alerte'],['p','file-plus','Retenir un constat'],['t','calendar-plus','Inscrire au programme'],['5','flask','Retenir une hypothèse']];
+function side(cur){const top=cur.split('/')[0];
+  $('#side').innerHTML=`<div class="ws"><svg style="color:#111312"><use href="#thymos"/></svg>Thymos</div>`+NAV.map(n=>`<a class="nav" href="#/${n[0]}" ${top===n[0]?'aria-current="page"':''}>${icon(n[1])}<span class="lbl">${n[2]}</span></a>`).join('')+
+  `<details class="tools" ${['7','8'].includes(top)?'open':''}><summary class="sec">Outils</summary><a class="nav" href="#/8" ${top==='8'?'aria-current="page"':''}>${icon('text-aa')}<span class="lbl">Coller un texte</span></a><a class="nav" href="#/7" ${top==='7'?'aria-current="page"':''}>${icon('gauge')}<span class="lbl">Modèle</span></a></details>`}
+function head({crumb,title,lede,chal}){return `<div class="ph-head"><div class="crumb">${crumb}</div><h1>${title}</h1>${lede?`<div class="lede">${lede}</div>`:''}${chal?`<div class="chal"><span class="tagq">Question du challenge</span><span>${chal}</span></div>`:''}</div>`}
+
+/* ---------- drawer ---------- */
+function drawer({title,ic='chart-line-up',metrics=[],sents=[],srcLabel,pick}){const d=$('#drawer');d.hidden=false;
+  d.innerHTML=`<div class="dh">${icon(ic)}<span>${esc(title)}</span><button class="btn ghost sm x" onclick="closeDrawer()" title="Fermer">${icon('x')}</button></div>
+  <div class="metrics">${metrics.map(m=>`<div class="metric">${icon(m[0])}<div><b>${m[1]}</b><small>${m[2]}</small></div></div>`).join('')}</div>
+  <div class="srch">${icon('quotes')}Phrases sources <span class="tag">${sents.length}</span></div>
+  ${sents.length?sents.map((s,i)=>`<div class="src ${pick?'pick':''}" data-i="${i}"><div class="who"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s.ch]||'#999'}"></i><b>${CH[s.ch]?CH[s.ch].name:''}</b><span>${s.d?new Date(s.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):''}</span></div><q>« ${esc(s.t)} »</q>
+   <div class="foot">${icon('fire')}<span class="abar"><i style="width:${Math.min(100,s.g/12*100)}%"></i></span><span>${fr(s.g,1)} % de mots de colère</span><span style="margin-left:auto" class="vchip">${icon('cpu')}${MV.split(' ')[0].replace('_v3_fixed','')}</span></div>${pick?`<div class="foot"><span class="btn sm">${icon('link')}Joindre au chiffre</span></div>`:''}</div>`).join(''):'<div class="src"><q>Aucune phrase substantielle sans nom dans cette cellule.</q></div>'}
+  <div style="padding:12px 16px 16px" class="mono">${esc(srcLabel||'')}</div>`;
+  if(pick)d.querySelectorAll('.src.pick').forEach(e=>e.onclick=()=>pick(sents[+e.dataset.i]))}
+function closeDrawer(){$('#drawer').hidden=true}
+
+/* ---------- note coverage (screen 6 uses the same state) ---------- */
+function noteItems(){if(!ST.note)ST.note={status:'brouillon',items:[
+  {id:'regime',title:'L\'écart Assemblée moins Sénat est un régime durable, pas un pic',figs:[{id:'f1',txt:`${pm(T.juin2022.did,T.juin2022.ci)} point depuis juin 2022`,key:'ex_sem|assemblee|2023S2'},{id:'f2',txt:`demi-vie d'un pic : ${fr(T.halflife.data.assemblee.hl,2)} mois`,key:null}]}]};return ST.note.items}
+function noteCoverage(){const f=noteItems().flatMap(i=>i.figs);return {ok:f.filter(x=>ST.src[x.id]||x.key).length,all:f.length}}
+
+/* ---------- Rejouer: one dot = one speech of the month ---------- */
+const RP=window.REPLAY,RORD=['assemblee','senat','uk_commons','us_congress','italia'],M0=1988*12,MN=(2026-1988+1)*12;
+const mLabel=i=>{const y=Math.floor(i/12)+1988,m=i%12;return ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m]+' '+y};
+const EVTS=[[2008*12+8-M0,'Crise financière'],[2016*12+5-M0,'Vote du Brexit'],[2021*12+1-M0,'Gouvernement Draghi'],[2022*12+5-M0,'Législatives françaises']];
+const RG={LEU:'LeU',PD:'PD',IV:'IV',M5S:'M5S',MISTO:'Misto',IPF:'IpF',CI:'CI',FI:'FI',LEGA:'Lega',FDI:'FdI'};
+const RS={cur:(()=>{for(let i=MN-1;i>=0;i--)if(RORD.every(s=>RP.ch[s][i]))return i;return 0})(),
+play:false,speed:4,sel:new Set(['assemblee','senat']),last:0,dec:{}};
+function rDots(s,i){const e=RP.ch[s][i];if(!e)return null;const k=s+i;if(!RS.dec[k]){const b=atob(e[3]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);RS.dec[k]=a}return {mv:e[0],ma:e[1],n:e[2],b:RS.dec[k]}}
+const seatCache={};
+function seats(n,W,H){const k=n+'|'+W;if(seatCache[k])return seatCache[k];const R=W/2-8,r0=R*(n>300?.36:.42),rows=n>300?Math.round(Math.sqrt(n/4.4)):6,cx=W/2,cy=H-10,pts=[];
+  const rad=[...Array(rows)].map((_,j)=>r0+(R-r0)*j/(rows-1)),tot=rad.reduce((a,b)=>a+b,0);let left=n;
+  rad.forEach((r,j)=>{const c=j===rows-1?left:Math.round(n*r/tot);left-=c;for(let q=0;q<c;q++){const t=c===1?.5:q/(c-1),ang=Math.PI*(1-t);pts.push([cx+r*Math.cos(ang),cy-r*Math.sin(ang),ang])}});
+  pts.sort((a,b)=>b[2]-a[2]);return seatCache[k]=pts}
+function vcol(z,alpha){// diverging: -2.5 red #e5484d, 0 grey #c8c8cc, +2.5 indigo #5e6ad2
+  const t=Math.max(-1,Math.min(1,z/2)),A=[229,72,77],G=[200,200,204],B=[94,106,210],to=t<0?A:B,u=Math.abs(t);
+  return `rgba(${G.map((g,i)=>Math.round(g+(to[i]-g)*u)).join(',')},${alpha})`}
+function drawHemi(cv,s,i,f){const ctx=cv.getContext('2d'),W=cv.width/2,H=cv.height/2;ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);
+  const one=(d,alpha)=>{if(!d)return;const n=d.b.length/3,P=seats(n,W,H);for(let q=0;q<n;q++){const zv=d.b[q*3]/50-2.5,za=d.b[q*3+1]/50-2.5,p=P[q],r=1.6+(za+2.5)/5*2.6;
+     if(za>1.2){ctx.shadowColor=vcol(zv,.7);ctx.shadowBlur=6}else ctx.shadowBlur=0;ctx.fillStyle=vcol(zv,alpha*(.55+.45*(za+2.5)/5));ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill()}ctx.shadowBlur=0};
+  const a=rDots(s,i),b=rDots(s,i+1);
+  if(!a){ctx.strokeStyle='#e5e5e5';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(W/2,H-10,W/2-8,Math.PI,0);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#929294';ctx.font='500 12px Inter, system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('pas de données',W/2,H-24);return}
+  one(a,b?1-f:1);if(b)one(b,f)}
+function rSpark(s){const W=200,H=34,xs=i=>i/(MN-1)*W,v=[],a=[],E=Object.entries(RP.ch[s]).map(([i,e])=>[+i,e]);
+  E.forEach(([i],k)=>{const w=E.filter(([j])=>Math.abs(j-i)<=6);const n=w.reduce((x,[,e])=>x+e[2],0);v.push([i,w.reduce((x,[,e])=>x+e[0]*e[2],0)/n]);a.push([i,w.reduce((x,[,e])=>x+e[1]*e[2],0)/n])});
+  const path=(arr,lo,hi)=>{let d='',prev=-9;arr.forEach(([i,x])=>{d+=(i-prev>1?'M':'L')+xs(i).toFixed(1)+' '+(H-3-(x-lo)/(hi-lo)*(H-6)).toFixed(1);prev=i});return d};
+  const vv=v.map(x=>x[1]),aa=a.map(x=>x[1]);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block"><path d="${path(v,Math.min(...vv),Math.max(...vv))}" fill="none" stroke="#5e6ad2" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${path(a,Math.min(...aa),Math.max(...aa))}" fill="none" stroke="#e5484d" stroke-width="1" opacity=".7" vector-effect="non-scaling-stroke"/><line class="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="#111312" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`}
+function rTick(t){if(!RS.play||!$('#rrange'))return;const dt=(t-RS.last)/1000;RS.last=t;RS.cur+=dt*RS.speed*4;if(RS.cur>=MN-1){RS.cur=MN-1;RS.play=false;$('#rplay').innerHTML=icon('play')+'Lire'}
+  rPaint(RS.cur%1);$('#rrange').value=Math.floor(RS.cur);requestAnimationFrame(rTick)}
+function rWin(){const e=Math.floor(RS.cur);return [e-11,e]}
+function rPaint(f){const i=Math.floor(RS.cur);$('#rmonth').textContent=mLabel(i);
+  document.querySelectorAll('.hemi').forEach(h=>{const s=h.dataset.s,cv=h.querySelector('canvas');drawHemi(cv,s,i,f);const e=RP.ch[s][i];
+    h.querySelector('.mv').textContent=e?fr(e[0],3):'–';h.querySelector('.ma').textContent=e?fr(e[1],3):'–';h.querySelector('.nn').textContent=e?nfmt(e[2])+' discours':'pas de données';
+    h.querySelector('.cur').setAttribute('x1',(RS.cur/(MN-1)*200).toFixed(1));h.querySelector('.cur').setAttribute('x2',(RS.cur/(MN-1)*200).toFixed(1));
+    const on=RS.sel.has(s);h.style.boxShadow=on?'0 0 0 1.5px #5e6ad2':'';h.querySelector('.ph-check-circle').style.visibility=on?'visible':'hidden'});
+  const [a,b]=rWin();$('#rwhat').textContent=`Période : ${mLabel(Math.max(0,a))} → ${mLabel(b)} · ${RS.sel.size} chambre${RS.sel.size>1?'s':''} : ${[...RS.sel].map(s=>CH[s].short).join(', ')||'aucune'}`}
+function rMark(){if(!RS.sel.size){toast('Choisir au moins une chambre');return}const [a,b]=rWin();
+  const figs=[...RS.sel].map(s=>{const ms=Object.entries(RP.ch[s]).filter(([i])=>+i>=a&&+i<=b).map(x=>x[1]);if(!ms.length)return null;
+    const n=ms.reduce((x,e)=>x+e[2],0),v=ms.reduce((x,e)=>x+e[0]*e[2],0)/n,ar=ms.reduce((x,e)=>x+e[1]*e[2],0)/n,src=RP.src[s];
+    return {id:'r'+s+a,txt:`${CH[s].short} : valence ${fr(v,3)} (moyenne ${fr(src.v_mean,3)}), arousal ${fr(ar,3)} (moyenne ${fr(src.a_mean,3)}), ${nfmt(n)} discours`,key:null,ch:s,yr:Math.floor(b/12)+1988}}).filter(Boolean);
+  if(!figs.length){toast('Aucune donnée sur cette période');return}
+  noteItems().push({id:'rp'+Date.now(),title:`Période ${mLabel(Math.max(0,a))} → ${mLabel(b)}`,figs,from:'Rejouer'});
+  act(`a marqué la période ${mLabel(Math.max(0,a))} → ${mLabel(b)}`,`Constat de note créé, ${figs.length} chiffre${figs.length>1?'s':''} à sourcer`,'go','d6');side('r')}
+
+/* ---------- objects + action types (each decision writes an object and a log row) ---------- */
+function createObj(type,params,eff,dec,k='go'){(ST.objects=ST.objects||[]).push({type,params,t:now()});if(dec&&ST.status[dec]!==undefined){(ST.done=ST.done||{})[dec]=`${type} par vous, à ${hhmm()}${eff?' · '+eff:''}`}
+if(dec&&ST.status[dec]!==undefined)ST.status[dec]=k==='wa'?'cancel':'done';
+  act(`a créé « ${type} » (${params})`,eff,k,dec);side(location.hash.replace('#/','').split('/')[0]||'0')}
+function addConstat(id,title,figs,dec){const it=noteItems();if(it.some(x=>x.id===id)){toast('Ce constat est déjà dans la note');return}
+  it.push({id,title,figs});createObj('Constat de note',title,`${figs.length} chiffre${figs.length>1?'s':''} ajouté${figs.length>1?'s':''} à la note`,dec)}
+function reasonForm({title,opts,ok}){const w=document.createElement('div');w.className='modal';
+  w.innerHTML=`<div class="mbox"><div class="h3" style="margin-bottom:4px">${icon('archive')}${esc(title)}</div><div style="color:var(--t3);font-size:12.5px;margin-bottom:12px">Motif obligatoire : il est écrit dans le journal d'actions.</div>
+  ${opts.map((o,i)=>`<label class="opt"><input type="radio" name="mot" value="${esc(o)}">${esc(o)}</label>`).join('')}
+  <textarea placeholder="Précision (facultatif)" rows="2"></textarea>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn warning" disabled>${icon('archive')}Écarter</button><button class="btn ghost">Annuler</button></div></div>`;
+  document.body.appendChild(w);const b=w.querySelector('.btn.warning');w.querySelectorAll('input').forEach(i=>i.onchange=()=>b.disabled=false);
+  w.querySelector('.btn.ghost').onclick=()=>w.remove();b.onclick=()=>{const m=w.querySelector('input:checked').value,x=w.querySelector('textarea').value.trim();w.remove();ok(m+(x?' : '+x:''))}}
+
+/* ---------- Constats: tabs 1 to 4 ---------- */
+const TH={economy:'Économie',finance:'Finances publiques',social:'Social',immigration:'Immigration',europe:'Europe',climate:'Climat',health:'Santé',institutions:'Institutions',defense:'Défense',digital:'Numérique'};
+const CT={ch:new Set(RORD),win:'w',win4:'full',sel1:new Set(['us_congress','italia']),meas:'att',theme:'digital',hch:'italia',hyear:{italia:'2020',assemblee:'2011'},hplay:null};
+// tab 3: groups, hemicycle by group (never a seat identity)
+const GR=window.GROUPS;
+const GN={LEU:'LeU',PD:'PD',IV:'Italia Viva',M5S:'M5S',MISTO:'Misto',IPF:'Insieme per il futuro',CI:'Coraggio Italia',FI:'Forza Italia',LEGA:'Lega',FDI:'Fratelli d\'Italia',COM:'Communistes (GDR)',ECO:'Écologistes',SOC:'Socialistes (SRC)',RRDP:'Radicaux de gauche',NI:'Non-inscrits',UDI:'Centre droit (NC, UDI)',LR:'UMP, puis LR'};
+const ADOM={};function adom(c){if(ADOM[c])return ADOM[c];let lo=9,hi=0;Object.values(GR.data[c]).forEach(Y=>Object.values(Y).forEach(d=>{if(d.n>=100){lo=Math.min(lo,d.colere);hi=Math.max(hi,d.colere)}}));return ADOM[c]=[Math.floor(lo*10)/10,Math.ceil(hi*10)/10]}
+let ACD=[2,3.4];const ACOL=v=>{const t=Math.max(0,Math.min(1,(v-ACD[0])/(ACD[1]-ACD[0]))),G=[222,222,226],B=[64,74,190];return `rgb(${G.map((g,i)=>Math.round(g+(B[i]-g)*t)).join(',')})`};
+function hemiSVG(c,y){const S=GR.seats[c][y],D=(GR.data[c][y])||{},ord=GR.order[c].filter(g=>S[g]),N=ord.reduce((a,g)=>a+S[g],0),W=640,H=300,cx=W/2,cy=H-26,R=262,r0=R*.38,rows=Math.round(Math.sqrt(N/4.6)),gap=.035;
+  const rad=[...Array(rows)].map((_,j)=>r0+(R-r0)*j/(rows-1)),tot=rad.reduce((a,b)=>a+b,0),span=Math.PI-gap*(ord.length-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto;margin:0 auto">`,a0=Math.PI;
+  ord.forEach(g=>{const d=D[g],gov=d&&d.camp==='gouvernement',faible=d&&d.n<100,n=S[g],w=span*n/N,a1=a0-w;let left=n;
+    rad.forEach((r,j)=>{const c2=j===rows-1?left:Math.round(n*r/tot);left-=c2;for(let q=0;q<c2;q++){const ang=c2===1?(a0+a1)/2:a0-(q+.5)/c2*w,px=cx+r*Math.cos(ang),py=cy-r*Math.sin(ang);
+      s+=`<circle class="seat" data-g="${g}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.9" fill="${!d?'#f0f0f2':faible?'url(#hatch)':ACOL(d.colere)}" stroke="${gov?'#3a3a3e':faible&&d?ACOL(d.colere):'none'}" stroke-width="${gov?.7:1}"/>`}});
+    const am=(a0+a1)/2,lx=cx+(R+14)*Math.cos(am),ly=cy-(R+14)*Math.sin(am);
+    if(n/N>.03)s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${Math.cos(am)>.2?'start':Math.cos(am)<-.2?'end':'middle'}" class="lbl" style="font-size:11px">${GN[g]&&GN[g].length<12?GN[g]:g}</text>`;
+    a0=a1-gap});
+  return s+`<text x="${cx}" y="${cy-18}" text-anchor="middle" style="font:600 20px Inter;fill:#111312">${y}</text><text x="${cx}" y="${cy}" text-anchor="middle">${N} sièges</text></svg>`}
+const pool2=a=>(a||[]).filter(x=>okSentence(x.t)).slice(0,3);
+
+/* ---------- screen 5: scenario simulator (nothing is written until « Retenir ») ---------- */
+const SB=T.scenarios.base_avant,R17=T.scenarios.repere_2017,SCA=SC.A_sans_majorite,SCC=SC.C_groupe_passe_opposition;
+function scEffect(maj,grp){// returns [mid, lo, hi, nature]
+  const A=[SCA.pt[1],(SCA.pt[2]-SCA.pt[0])/2],B=[R17[0],R17[1]],C=[SCC.pt[1],(SCC.pt[2]-SCC.pt[0])/2];
+  const base=maj?B:A,parts=grp?[base,C]:[base],m=parts.reduce((a,p)=>a+p[0],0),hw=Math.sqrt(parts.reduce((a,p)=>a+p[1]*p[1],0));
+  const nat=!maj&&!grp?'mesuré en 2022':maj&&!grp?'repère 2017 : nouvelle majorité':!maj?'somme de deux effets mesurés (additivité non testée)':'repère 2017 + effet mesuré (additivité non testée)';
+  return [m,m-hw,m+hw,nat]}
+const SCOL=['#5e6ad2','#26a86a','#f2994a','#d6588f','#515153','#26b5ce'];
+if(!ST.scen)ST.scen=[{id:'s1',name:'Sans majorité absolue',maj:false,grp:false,on:true},{id:'s2',name:'Majorité retrouvée',maj:true,grp:false,on:true},{id:'s3',name:'Sans majorité, un groupe passe dans l\'opposition',maj:false,grp:true,on:true}];
+/* ---------- screen 6: the note (submission rule: every figure has a source sentence) ---------- */
+function keySent(k){if(!k)return null;const [p,...r]=k.split('|'),key=r.join('|'),x=pool(p,key,1)[0];return x?{...x,ch:r[0]}:null}
+function figSrc(f){return ST.src[f.id]||keySent(f.key)}
+function candidates(f){if(f.ch&&f.yr)return pool('ex_year',`${f.ch}|${f.yr}`,4).map(x=>({...x,ch:f.ch}));
+  if(f.id==='f3')return ['LR','SOC','COM'].flatMap(g=>pool2(GR.sent['assemblee|'+g]).slice(0,1).map(x=>({...x,ch:'assemblee'})));
+  if(f.id==='f4')return ['M5S','LEGA','PD'].flatMap(g=>pool2(GR.sent['italia|'+g]).slice(0,1).map(x=>({...x,ch:'italia'})));
+  return [...pool('ex_sem','assemblee|2023S1',2),...pool('ex_year','assemblee|2023',2)].map(x=>({...x,ch:'assemblee'}))}
+/* ---------- screen 8: paste a text, get its tone (local k3 service) ---------- */
+const S8={ch:'assemblee',text:T.model.speech.text,res:null,err:null,busy:false};
+const pctTxt=p=>Math.round(p*100)+'e centile';
+function pctStrip(label,v,p,col){const W=420;return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--t2);font-weight:500">${label} <b style="color:var(--t1)">${fr(v,3)}</b></span><span style="color:var(--t3)">${pctTxt(p)} de la chambre</span></div>
+  <svg viewBox="0 0 ${W} 26" width="${W}" style="display:block;max-width:100%;height:auto;margin-top:4px"><defs><linearGradient id="pg${label}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".06"/><stop offset="1" stop-color="${col}" stop-opacity=".35"/></linearGradient></defs>
+  <rect x="0" y="6" width="${W}" height="10" rx="5" fill="url(#pg${label})"/>${[.25,.5,.75].map(q=>`<line x1="${q*W}" x2="${q*W}" y1="4" y2="18" stroke="#fff" stroke-width="2"/>`).join('')}
+  <circle cx="${Math.max(7,Math.min(W-7,p*W))}" cy="11" r="6.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="0" y="26" style="font-size:10px">0</text><text x="${W/2}" y="26" text-anchor="middle" style="font-size:10px">médiane</text><text x="${W}" y="26" text-anchor="end" style="font-size:10px">100</text></svg></div>`}
+function screen8(){const r=S8.res;
+  $('#view').innerHTML=head({crumb:icon('text-aa')+'Coller un texte',title:'Quel est le ton de ce texte ?',lede:'Coller un discours ou un extrait (relevé d\'ambassade, séance). Le texte est placé sur la distribution de sa chambre.'})+
+  `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start">
+   <div class="card"><div class="ct">${icon('clipboard-text')}Texte</div>
+    <textarea id="t8" rows="9" style="width:100%;margin-top:10px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:6px;padding:10px 12px;font:14px/1.55 Inter;color:var(--t1);resize:vertical">${esc(S8.text)}</textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="color:var(--t3);font-size:12px">Chambre</span><div class="seg" id="c8">${['assemblee','senat','uk_commons','us_congress'].map(s=>`<button data-c="${s}" aria-pressed="${S8.ch===s}">${CH[s].short}</button>`).join('')}</div></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn primary" id="go8" ${S8.busy?'disabled':''}>${icon('waveform')}${S8.busy?'Estimation…':'Estimer le ton'}</button><span class="vchip">${icon('cpu')}estimation sur texte brut, version k3</span></div>
+    ${S8.err?`<div class="src" style="margin:12px 0 0;border-color:#f3d2a8"><div class="who"><b>Service de score arrêté</b></div><q>Le lancer dans un terminal : <span class="mono">/Users/magloireguillet/Code/Democracy-AI/.venv/bin/python -I /Users/magloireguillet/code/scratch/thymos-v2/score_server.py</span></q></div>`:''}</div>
+   <div class="card" style="min-height:300px">${r?`<div class="ct">Où se situe ce texte dans ${CH[r.chamber].name} <span class="vchip" style="margin-left:auto">k3 · ${fr(r.ms,0)} ms</span></div><div style="height:12px"></div>
+     ${pctStrip('Valence',r.valence,r.pct_valence,'#5e6ad2')}${pctStrip('Arousal',r.arousal,r.pct_arousal,'#e5484d')}
+     <div class="ct" style="margin-top:6px">Colère par phrase <span class="tag">${r.sentences.length}</span></div><div class="cs">Centile de la chambre pour arousal × (1 − valence)</div>
+     <div class="sent8">${r.sentences.map(s=>`<div class="s8"><span class="bar8" style="background:rgba(229,72,77,${(.12+.88*s.anger).toFixed(2)})"></span><span class="tx">${hl(s.text,r)}</span><span class="pc">${Math.round(s.anger*100)}</span></div>`).join('')}</div>
+     <div class="ct" style="margin-top:12px">Mots qui pèsent le plus</div><div class="cs">Contribution au score d'arousal : rouge pousse vers le haut, gris vers le bas</div>
+     <div style="display:flex;flex-wrap:wrap;gap:6px">${r.top_words.arousal.slice(0,10).map(w=>`<span class="chip" style="${w.weight>0?'background:#fdecec;box-shadow:inset 0 0 0 1px #f6c9ca;color:#a8262b':''}">${esc(w.term)}<b style="font-weight:600">${w.weight>0?'+':MINUS}${fr(Math.abs(w.weight)*100,1)}</b></span>`).join('')}</div>`
+     :`<div class="empty" style="display:grid;place-items:center;height:260px;text-align:center">${icon('waveform')}<div>Les scores apparaissent ici.</div></div>`}</div></div>
+   <div class="actbar raised"><button class="btn primary" id="a8" ${r?'':'disabled'}>${icon('file-plus')}Ajouter comme pièce à la note</button><button class="btn warning" id="a8x" ${r?'':'disabled'}>${icon('archive')}Écarter</button><span class="what">${r?`Valence ${fr(r.valence,3)} (${pctTxt(r.pct_valence)}), arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}) · version k3`:'Estimer d\'abord le ton'}</span></div></div>`;
+  document.querySelectorAll('#c8 button').forEach(b=>b.onclick=()=>{S8.ch=b.dataset.c;S8.text=$('#t8').value;if(S8.res)score8();else screen8()});
+  $('#go8').onclick=()=>{S8.text=$('#t8').value;score8()};
+  if($('#a8'))$('#a8').onclick=()=>{const id='p'+Date.now();noteItems().push({id,title:'Pièce : texte collé ('+CH[r.chamber].name+')',from:'Texte collé',figs:[{id:id+'f',txt:`valence ${fr(r.valence,3)}, arousal ${fr(r.arousal,3)} (${pctTxt(r.pct_arousal)}), version k3`,key:null}]});
+    ST.src[id+'f']={t:r.sentences.map(s=>s.text).join(' '),g:0,d:new Date().toISOString().slice(0,10),ch:r.chamber};createObj('Pièce de note',`texte collé, ${CH[r.chamber].short}, k3`,'ajoutée à la note avec ses scores',null);};
+  if($('#a8x'))$('#a8x').onclick=()=>reasonForm({title:'Écarter le texte',opts:['Hors périmètre','Texte trop court','Langue non couverte','Doublon'],ok:m=>{createObj('Texte écarté','motif : '+m,'non versé à la note',null,'wa');S8.res=null;screen8()}})}
+function hl(t,r){let h=esc(t);r.top_words.arousal.filter(w=>w.weight>0&&w.term.length>2&&!w.term.includes('/')).slice(0,6).forEach(w=>{const re=new RegExp('(^|[^\\p{L}])('+w.term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\p{L}]|$)','giu');h=h.replace(re,'$1<mark>$2</mark>')});return h}
+async function score8(){S8.busy=true;S8.err=null;screen8();try{const q=await fetch('http://127.0.0.1:8777/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:S8.text,chamber:S8.ch})});S8.res=await q.json()}catch(e){S8.err=String(e);S8.res=null}S8.busy=false;if((location.hash||'')==='#/8')screen8()}
+
+/* ---------- screen 7: can we trust the score? ---------- */
+const THR=0.5;
+function screen7(){const C4=['assemblee','senat','uk_commons','us_congress'],W=640,H=272,gw=(W-60)/4,y=v=>H-44-v*(H-64),bad=[];
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto">`;
+  [0,.25,.5,.75,1].forEach(v=>g+=`<line x1="40" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v===THR?'#e15b5c':'#f0f0f0'}" ${v===THR?'stroke-dasharray="4 3"':''}/><text x="32" y="${y(v)+4}" text-anchor="end">${fr(v,2)}</text>`);
+  g+=`<text x="44" y="${y(THR)+14}" style="fill:#c23535;font-size:10.5px">seuil ${fr(THR,2)}</text>`;
+  C4.forEach((s,i)=>{const a=AG[s],x0=50+i*gw;[['V',a.V,a.V5],['A',a.A,a.A5]].forEach(([k,v,v5],j)=>{const bx=x0+12+j*(gw/2-8),bw=gw/2-26,low=v<THR;if(low)bad.push(`${CH[s].short} ${k==='V'?'valence':'arousal'} ${fr(v,2)}`);
+    g+=`<rect x="${bx}" y="${y(v5)}" width="${bw}" height="${y(0)-y(v5)}" fill="#ececf3" rx="2"/><rect class="hit" x="${bx+5}" y="${y(v)}" width="${bw-10}" height="${y(0)-y(v)}" fill="${low?'#e15b5c':'#5e6ad2'}" rx="2"/><text x="${bx+bw/2}" y="${y(v)-5}" text-anchor="middle" class="val">${fr(v,2)}</text><text x="${bx+bw/2}" y="${H-28}" text-anchor="middle">${k==='V'?'valence':'arousal'}</text>`});
+    g+=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" class="lbl">${CH[s].short}</text>`});g+='</svg>';
+
+  const sp=T.model.speech,vers=T.model.versions,promoted=(ST.objects||[]).some(o=>o.type==='Promotion de version');
+  $('#view').innerHTML=head({crumb:icon('gauge')+'Modèle',title:'Peut-on se fier au score ?',lede:'Accord (corrélation r) du score livré k4 avec un modèle indépendant k3 sur texte brut, par chambre. Barre grise : accord avec le comité de modèles k5.'})+
+  `<div class="body"><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start">
+    <div class="card"><div class="ct">Accord par chambre et par dimension</div><div class="cs">L'arousal diverge aux Commons et au Congress : le score y est moins sûr.</div>${g}
+     <div class="legend"><span><i style="background:#5e6ad2"></i>k4 contre k3</span><span><i style="background:#ececf3"></i>k4 contre comité k5</span><span><i style="background:#e15b5c"></i>sous le seuil</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+     <div class="card" style="padding:0"><div class="lhead" style="padding:0 16px">Versions <span class="tag">${vers.length}</span></div>
+      ${vers.map(v=>`<div class="prop" style="min-height:44px;grid-template-columns:70px minmax(0,1fr)"><span class="v"><span class="vchip">${v.label}</span></span><span style="color:var(--t2);font-size:12.5px">${esc(v.text)}</span></div>`).join('')}
+      <div class="prop" style="min-height:40px;grid-template-columns:70px minmax(0,1fr);border-top:1px solid #f4f4f4"><span class="k">${icon('equals')}</span><span style="font-size:12.5px;color:var(--t3)">v1 contre v3 : r = ${fr(T.model.v1v3.V)} (valence), ${fr(T.model.v1v3.A)} (arousal) · k4 contre v3 : ${fr(T.model.k4v3.V)}, ${fr(T.model.k4v3.A)}</span></div></div>
+     <div class="card"><div class="ct">${icon('quotes')}Un discours de test, ${CH[sp.chambre].name}, ${sp.date}</div><q style="display:block;quotes:none;color:var(--t2);font-size:13px;margin:8px 0">« ${esc(sp.text)} »</q>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12.5px"><div><span class="vchip">k4</span> V ${fr(sp.V,3)} · A ${fr(sp.A,3)}</div><div><span class="vchip" style="background:#f2f2f2;color:var(--t2)">k3</span> V ${fr(sp.V_k3,3)} · A ${fr(sp.A_k3,3)}</div></div>
+      <div id="corr" style="margin-top:10px"></div></div></div></div>
+   <div class="actbar raised"><button class="btn success" id="a7" ${bad.length||promoted?'disabled':''}>${icon('rocket-launch')}${promoted?'k4 promue':'Promouvoir la version k4'}</button><button class="btn warning" id="a7c">${icon('pencil-simple')}Corriger un score</button>
+    <span class="what" style="color:${bad.length?'#c05f0a':'var(--t3)'}">${bad.length?`Bloqué : ${bad.length} cellule${bad.length>1?'s':''} sous le seuil (${bad.join(', ')})`:'Critère rempli : accord au-dessus du seuil partout'}</span></div></div>`;
+  $('#a7').onclick=()=>{createObj('Promotion de version','k4_v3_fixed','devient la version des écrans','d7','ok');screen7()};
+  $('#a7c').onclick=()=>{$('#corr').innerHTML=`<div style="display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;font-size:12.5px">${['V','A'].map(k=>`<span>${k==='V'?'Valence':'Arousal'}</span><input type="range" min="0" max="1" step="0.01" value="${sp[k]}" data-k="${k}" style="accent-color:#f2994a"><b data-o="${k}">${fr(sp[k],2)}</b>`).join('')}</div>
+     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn warning sm" id="c7">${icon('check')}Enregistrer la correction</button></div>`;
+    document.querySelectorAll('#corr input').forEach(i=>i.oninput=()=>document.querySelector(`[data-o=${i.dataset.k}]`).textContent=fr(+i.value,2));
+    $('#c7').onclick=()=>{const v=document.querySelectorAll('#corr input');createObj('Correction de score',`discours ${sp.id} : V ${fr(sp.V,2)} → ${fr(+v[0].value,2)}, A ${fr(sp.A,2)} → ${fr(+v[1].value,2)}`,'écrite comme correction humaine, sans écraser k4',null,'wa');screen7()}}}
+
+/* ========== simplified app: every screen = Question → Données → Réponse → Action ========== */
+const BL=l=>`<div class="bl">${l}</div>`;
+function noteBtn(){const c=noteCoverage(),n=noteItems().length;return `<button class="btn" id="notebtn" onclick="noteDrawer()">${icon('file-text')}Note (${n})${c.ok<c.all?`<span class="dotw"></span>`:''}</button>`}
+function page({q,data,src,answer,action,result}){
+  $('#view').innerHTML=`<div class="band"><div>${BL('Question')}</div><div class="qrow"><h1>${q}</h1>${noteBtn()}</div></div>
+   <div class="band grow"><div>${BL('Données')}</div><div class="dcol">${data}<div class="srcl">${icon('database')}${src}</div></div></div>
+   <div class="band"><div>${BL('Réponse')}</div><div class="ans">${answer}</div></div>
+   <div class="band"><div>${BL('Action')}</div><div class="arow">${action}<span class="res" id="res">${result||''}</span></div></div>`}
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function done(key,txt){(ST.done=ST.done||{})[key]=txt;save()}
+const resLine=key=>ST.done&&ST.done[key]?`${icon('check-circle')}${esc(ST.done[key])}`:'';
+function moreMenu(items){return `<div class="more"><button class="btn ghost" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden" title="Autres actions">${icon('dots-three')}</button><div class="menu" hidden>${items.map((it,i)=>`<button data-mi="${i}">${icon(it[0])}${it[1]}</button>`).join('')}</div></div>`}
+function bindMore(items){document.querySelectorAll('.menu [data-mi]').forEach(b=>b.onclick=()=>{b.parentElement.hidden=true;items[+b.dataset.mi][2]()})}
+
+/* ---- Accueil ---- */
+const QCARDS=[
+ {route:'a',q:'Ailleurs qu\'aux États-Unis ?',fig:`${fr(TR.italia.w.slope,2,true)}`,figl:'Camera, par décennie',ans:`Oui, à la Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)}) ; plus fort au Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}).`,
+  chart:()=>ivChart(['us_congress','italia','uk_commons','senat','assemblee'].map(s=>({label:CH[s].short,v:TR[s].w.slope,lo:TR[s].w.slope-TR[s].w.ci,hi:TR[s].w.slope+TR[s].w.ci,color:COL[s],strong:Math.abs(TR[s].w.slope)>TR[s].w.ci})),{W:340,min:-0.3,max:0.4,lw:76,rh:34,ticks:[-0.2,0,0.2,0.4],vw:52})},
+ {route:'p',q:'Pourquoi ?',fig:pm(T.juin2022.did,T.juin2022.ci),figl:'point, depuis juin 2022',ans:'La configuration du pouvoir : l\'écart Assemblée moins Sénat s\'ouvre quand la majorité absolue disparaît, et il dure.',chart:()=>gapSteps({W:340,H:200})},
+ {route:'5',q:'Et en 2027 ?',fig:`${fr(SCA.pct[1],0,true)} %`,figl:`[${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}] sans majorité absolue`,ans:'Sans majorité absolue, la colère monte encore ; le retour d\'une majorité ne garantit aucune baisse.',
+  chart:()=>ivChart([{label:'Sans majorité',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true},{label:'Groupe opposé',v:SCC.pt[1],lo:SCC.pt[0],hi:SCC.pt[2],strong:true,color:'#d6588f'},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153'}],{W:340,min:-0.3,max:0.8,lw:96,rh:44,ticks:[0,0.4,0.8],vw:52})}];
+const DROUTE={d1:'a',d2:'p',d3:'p',d4:'t',d5:'5',d6:'note',d7:'7'};
+const RSN=['Pente non nette','Effet de composition des thèmes','Rupture de format','Hors périmètre du semestre'];
+const DQ=[
+ {id:'d1',q:'La colère monte-t-elle ailleurs qu\'aux États-Unis ?',verb:'Verser à l\'alerte',ic:'bell-ringing',ans:()=>`Oui : Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)} par décennie`,
+  mini:()=>miniLines(),det:()=>{A.mode='courbes';location.hash='#/a'},ecart:true,
+  do:()=>{createObj('Signal versé à l\'alerte',`Congress ${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}, Camera ${pm(TR.italia.w.slope,TR.italia.w.ci)}`,'versé à l\'exercice S1 2027','d1');
+    addConstat('alerteus_congress-italia','Signal versé à l\'alerte : Congress, Camera',['us_congress','italia'].map(s=>({id:'al'+s,txt:`${CH[s].short} : ${pm(TR[s].w.slope,TR[s].w.ci)} point par décennie (2008-2019)`,key:null,ch:s,yr:2019})),null);return `Versé à l'exercice S1 2027 par vous, à ${hhmm()}`}},
+ {id:'d3',q:'Pourquoi : le statut d\'opposition compte-t-il ?',verb:'Ajouter à la note',ic:'file-plus',ans:()=>`Oui en France : ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point dans l'opposition ; non à la Camera (${pm(OPP.italia.eff,OPP.italia.ic)})`,
+  mini:()=>ivChart(['assemblee','italia'].map(s=>({label:CH[s].short,v:OPP[s].eff,lo:OPP[s].eff-OPP[s].ic,hi:OPP[s].eff+OPP[s].ic,color:COL[s],strong:Math.abs(OPP[s].eff)>OPP[s].ic,txt:' '})),{W:170,min:-0.4,max:0.7,lw:64,rh:20,ticks:[],vw:4}).replace(/height:auto;/,'height:auto;margin-top:-4px;'),det:()=>{PQ.mode='groupes';CT.hch='assemblee';location.hash='#/p'},
+  do:()=>{addConstat('opposition','Dans l\'opposition, un même groupe parle avec plus de colère (Assemblée nationale), pas à la Camera dei deputati',[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3');return `Ajouté à la note par vous, à ${hhmm()}`}},
+ {id:'d2',q:'Pourquoi : le saut de juin 2022 est-il durable ?',verb:'Ajouter à la note',ic:'file-plus',ans:()=>`Oui : ${pm(T.juin2022.did,T.juin2022.ci)} point depuis juin 2022, sans résorption`,
+  mini:()=>gapSteps({W:170,H:48,mini:true}).replace(/<text[^>]*>[^<]*<\/text>/g,''),det:()=>{PQ.mode='regime';location.hash='#/p'},
+  do:()=>{addConstat('regime','L\'écart Assemblée moins Sénat est un régime durable, pas un pic',[{id:'f1',txt:pm(T.juin2022.did,T.juin2022.ci)+' point depuis juin 2022',key:'ex_sem|assemblee|2023S2'}],'d2');return `Ajouté à la note par vous, à ${hhmm()}`}},
+ {id:'d4',q:'Quel thème inscrire au programme du semestre ?',verb:'Inscrire au programme',ic:'calendar-plus',ans:()=>'« Numérique » : attention en hausse dans 4 chambres sur 5',
+  mini:()=>miniHeat('digital'),det:()=>{location.hash='#/t'},ecart:true,
+  do:()=>{if(!ST.programme.includes('Numérique'))ST.programme.push('Numérique');createObj('Inscription au programme','Numérique · 4 chambres en hausse (attention)','ajouté au programme du semestre','d4');
+    noteItems().push({id:'progdigital',title:'Inscrit au programme du semestre : Numérique',from:'Thèmes',figs:[{id:'pgdigital',txt:'Numérique : en hausse dans 4 chambres (attention)',key:'ex_theme|us_congress|digital'}]});return `« Numérique » inscrit au programme par vous, à ${hhmm()}`}},
+ {id:'d5',q:'Quelle colère attendre à l\'Assemblée nationale en 2027 ?',verb:'Retenir l\'hypothèse',ic:'check-circle',ok:true,ans:()=>`Sans majorité absolue : ${fr(SCA.pct[1],0,true)} % [${fr(SCA.pct[0],0)} ; ${fr(SCA.pct[2],0)}]`,
+  mini:()=>ivChart([{label:'Sans maj.',v:SCA.pt[1],lo:SCA.pt[0],hi:SCA.pt[2],strong:true,txt:' '},{label:'Majorité',v:R17[0],lo:R17[0]-R17[1],hi:R17[0]+R17[1],color:'#515153',txt:' '}],{W:170,min:-0.3,max:0.7,lw:64,rh:20,ticks:[],vw:4}).replace(/height:auto;/,'height:auto;margin-top:-4px;'),det:()=>{location.hash='#/5'},ecart:true,
+  do:()=>{const [m,lo,hi,n]=scEffect(false,false);ST.hyp='Sans majorité absolue';noteItems().push({id:'hypA',title:'Hypothèse 2027 retenue : Sans majorité absolue',figs:[{id:'hA',txt:`${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}] à l'Assemblée nationale, ${n}`,key:'ex_sem|assemblee|2023S1'}]});
+    createObj('Hypothèse retenue',`Sans majorité absolue · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');return `Hypothèse retenue par vous, à ${hhmm()}`}},
+ {id:'d6',q:'La note de décembre peut-elle partir ?',verb:'Valider et transmettre',ic:'paper-plane-tilt',ok:true,ans:()=>{const c=noteCoverage();return c.ok<c.all?`Pas encore : ${c.all-c.ok} chiffre${c.all-c.ok>1?'s':''} sans phrase source sur ${c.all}`:`Oui : ${c.all} chiffres sur ${c.all} sourcés`},
+  mini:()=>{const c=noteCoverage();return `<svg width="48" height="48" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#ececec" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${c.ok===c.all?'#26a86a':'#f2994a'}" stroke-width="3.4" stroke-dasharray="${c.ok/c.all*100} 100" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" style="font:600 9px Inter;fill:#111312">${c.ok}/${c.all}</text></svg>`},
+  det:()=>noteDrawer(),blocked:()=>{const c=noteCoverage();return c.ok<c.all},
+  do:()=>{const c=noteCoverage(),it=noteItems();ST.note.status='transmise';ST.note.motif='validée depuis l\'accueil';ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS`,'cabinet prévenu','d6','ok');return `Transmise au cabinet par vous, à ${hhmm()}`}}];
+function miniLines(){const W=170,H=48,x=y=>2+(y-1994)/(2024-1994)*(W-4),y=v=>H-3-(v-1.65)/(3.0-1.65)*(H-6);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${RORD.map(s=>{const on=s==='us_congress'||s==='italia';return `<path d="${T.yearly.data[s].filter(r=>r[0]>=1994).map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${on?COL[s]:'#d6d6da'}" stroke-width="${on?1.6:1}"/>`}).join('')}</svg>`}
+function miniHeat(t){const H=T.horizon.data.filter(h=>h.w==='toute la période'&&h.theme===t);return `<svg width="170" height="48" viewBox="0 0 170 48">${RORD.map((s,k)=>{const h=H.find(q=>q.s===s),a=h?Math.min(1,Math.abs(h.att)/1.2):0;return `<rect x="${k*34}" y="6" width="31" height="28" rx="3" fill="${h&&h.att>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`}" ${h&&h.att_q<.1?'stroke="#111312" stroke-width="1.2"':''}/><text x="${k*34+15.5}" y="45" text-anchor="middle" style="font-size:9px">${CH[s].short.slice(0,4)}</text>`}).join('')}</svg>`}
+let UNDO=null;
+function decide(k,ecartReason){const d=DQ[k],snap=JSON.stringify(ST);let res;
+  if(ecartReason){createObj('Décision écartée',`${d.verb} · motif : ${ecartReason}`,'retirée de la file',d.id,'wa');res=`Écarté par vous, à ${hhmm()} · motif : ${ecartReason}`;
+    noteItems();}else res=d.do();
+  ST.status[d.id]=ecartReason?'cancel':'done';(ST.done=ST.done||{})[d.id]=res;save();UNDO={id:d.id,snap,t:Date.now()};home();side('0');setTimeout(()=>{if(UNDO&&Date.now()-UNDO.t>=9900){UNDO=null;if((location.hash||'#/0').match(/#\/0|^$/))home()}},10000)}
+function undo(){if(!UNDO)return;ST=JSON.parse(UNDO.snap);save();UNDO=null;toast('Décision annulée');home();side('0')}
+const DFIG={d1:()=>fr(TR.us_congress.w.slope,2,true),d3:()=>fr(OPP.assemblee.eff,2,true),d2:()=>fr(T.juin2022.did,2,true),d4:()=>'4 / 5',d5:()=>fr(SCA.pct[1],0,true)+' %',d6:()=>{const c=noteCoverage();return c.ok+' / '+c.all}};
+const DBTN={d1:['bell-ringing','Verser'],d3:['file-plus','Ajouter à la note'],d2:['file-plus','Ajouter à la note'],d4:['calendar-plus','Inscrire'],d5:['check-circle','Retenir'],d6:['paper-plane-tilt','Transmettre']};
+const DSPARK={d1:()=>sparkline(T.yearly.data.us_congress.map(r=>r[1]),{w:72,h:22,color:COL.us_congress}),d3:()=>ivMini(OPP.assemblee.eff,OPP.assemblee.ic,{w:72}),d2:()=>sparkline(T.juin2022.sem.map(q=>q.gap),{w:72,h:22}),
+  d4:()=>sparkline(RORD.map(s=>{const h=T.horizon.data.find(q=>q.w==='toute la période'&&q.theme==='digital'&&q.s===s);return h?h.att:0}),{w:72,h:22}),d5:()=>ivMini(SCA.pt[1],(SCA.pt[2]-SCA.pt[0])/2,{w:72,min:-0.4,max:0.8}),d6:()=>''};
+const DUE=Object.fromEntries(DEC.map(d=>[d.id,d.due]));const UNDO_MS=10000;
+let HTAB='today';
+function home(){const open=DQ.filter(d=>!['done','cancel'].includes(ST.status[d.id])),past=DQ.filter(d=>['done','cancel'].includes(ST.status[d.id])),nd=open.length;
+  const urgent=open.find(d=>d.id==='d6'&&!(d.blocked&&d.blocked()))||open.slice().sort((a,b)=>DQ.indexOf(a)-DQ.indexOf(b))[0];
+  let hidden=false;try{hidden=localStorage.getItem('thymos-hero-x')==='1'}catch(e){}
+  const row=(d)=>{const k=DQ.indexOf(d),s=ST.status[d.id],dn=['done','cancel'].includes(s),[bi,bv]=DBTN[d.id];
+    if(dn)return `<div class="wrow dn"><span class="wt">${DUE[d.id]}</span><div><div class="wq">${esc(d.q)}</div><div class="wa ok">${icon(s==='cancel'?'archive':'check-circle')}${esc((ST.done||{})[d.id]||'Décidé')}</div></div>
+      <div class="wact">${UNDO&&UNDO.id===d.id?`<button class="sbtn" onclick="undo()">${icon('arrow-counter-clockwise')}Annuler</button>`:''}<button class="chev" data-det="${k}" title="Détail">${icon('caret-right')}</button></div></div>`;
+    const bl=d.blocked&&d.blocked();
+    return `<div class="wrow"><span class="wt">${DUE[d.id]}</span><div style="min-width:0"><div class="wq">${esc(d.q)}</div><div class="wa">${d.ans()}</div></div>
+      <div class="wact"><span class="hov">${DSPARK[d.id]()}${d.ecart?`<select class="esel" data-ec="${k}" title="Écarter, avec un motif"><option value="">Écarter</option>${RSN.map(r=>`<option>${r}</option>`).join('')}</select>`:''}<button class="chev" data-det="${k}" title="Détail">${icon('caret-right')}</button></span>
+      <button class="sbtn" data-do="${k}" ${bl?'disabled title="Des chiffres n\'ont pas encore de phrase source"':''}>${icon(bi)}${bv}</button></div></div>`};
+  const tab=HTAB==='today'?(urgent?`<div class="tcard-row"><span class="tic">${icon(DBTN[urgent.id][0])}</span><div style="min-width:0"><div class="wq">${esc(DQ.find(x=>x===urgent).q)}</div><div class="wa">${urgent.ans()} · échéance ${DUE[urgent.id]}</div></div><button class="bpill" data-do="${DQ.indexOf(urgent)}">${DBTN[urgent.id][1]}</button></div>`:`<div class="tcard-row"><div class="wa">Plus rien à décider aujourd'hui.</div></div>`)
+    :(past.length?past.map(d=>`<div class="tcard-row"><span class="tic">${icon('check')}</span><div><div class="wq">${esc(d.q)}</div><div class="wa">${esc((ST.done||{})[d.id]||'Décidé')}</div></div></div>`).join(''):`<div class="tcard-row"><div class="wa">Aucune décision prise.</div></div>`);
+  $('#view').innerHTML=`<div class="wf"><div class="wmain"><h1 class="wtitle">Bon retour, Thomas</h1>
+    ${hidden?'':`<div class="whero" style="background-image:linear-gradient(90deg,rgba(14,16,30,.86) 0%,rgba(14,16,30,.55) 45%,rgba(14,16,30,.08) 100%),url(img/hemicycle.jpg)">
+      <div><div class="whh">${nd} décision${nd>1?'s':''} à prendre pour le CAPS</div><div class="whs">Avant l'exercice d'alerte précoce du vendredi 4 décembre</div></div>
+      <button class="wpill" id="hgo">Commencer</button><button class="wx" id="hx" title="Masquer">${icon('x')}</button>
+      <span class="wcred">Photo : Richard Ying et Tangui Morlier, CC BY-SA 3.0, Wikimedia Commons</span></div>`}
+    <div class="tcard"><div class="tcard-h"><div class="seg wseg"><button data-t="today" aria-pressed="${HTAB==='today'}">Aujourd'hui</button><button data-t="past" aria-pressed="${HTAB==='past'}">Passées</button></div><button class="pill" onclick="noteDrawer()">${icon('file-text')}Note (${noteItems().length})</button>
+</div>${tab}</div>
+    <div class="wsec"><span class="wsl">Décisions de la semaine</span><span class="wmono">Fondé sur 1,68 M discours</span><button class="chev" style="margin-left:auto" title="Chercher">${icon('magnifying-glass')}</button></div>
+    <div class="wlist">${DQ.map(row).join('')}</div><div style="height:90px"></div></div>
+   <aside class="wstats"><div><b>1,68 M</b> discours</div><div><b>5</b> chambres</div><div><b>3</b> thèmes qui montent</div></aside></div>
+   <form class="ask" id="ask"><input placeholder="Demandez à Thymos… ou collez un texte pour en mesurer le ton" id="askin"><button class="askgo" title="Envoyer">${icon('arrow-up')}</button></form>`;
+  document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>decide(+b.dataset.do));
+  document.querySelectorAll('[data-ec]').forEach(e=>e.onchange=()=>{if(e.value)decide(+e.dataset.ec,e.value)});
+  document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>DQ[+b.dataset.det].det());
+  document.querySelectorAll('.wseg button').forEach(b=>b.onclick=()=>{HTAB=b.dataset.t;home()});
+  if($('#hx'))$('#hx').onclick=()=>{try{localStorage.setItem('thymos-hero-x','1')}catch(e){}home()};
+  if($('#hgo'))$('#hgo').onclick=()=>{if(urgent)urgent.det()};
+  $('#ask').onsubmit=e=>{e.preventDefault();const t=$('#askin').value.trim();if(!t)return;S8.text=t;S8.res=null;location.hash='#/8';score8()}}
+function heroArt(){const W=520,H=210,cs=[[86,150,46],[188,118,40],[282,160,52],[382,112,44],[462,158,40]];let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7b84e0"/><stop offset=".55" stop-color="#b9a6e8"/><stop offset="1" stop-color="#f6b89a"/></linearGradient>
+  <filter id="blur" x="-60%" y="-80%" width="220%" height="260%"><feGaussianBlur stdDeviation="28"/></filter></defs>
+  <ellipse cx="170" cy="120" rx="150" ry="70" fill="#aeb4f2" opacity=".55" filter="url(#blur)"/><ellipse cx="390" cy="110" rx="140" ry="70" fill="#f8c9b0" opacity=".6" filter="url(#blur)"/>`;
+  cs.forEach(([cx,cy,R],k)=>{const rows=4;for(let j=0;j<rows;j++){const r=R*(.45+.55*j/(rows-1)),n=Math.round(7+j*4);for(let q=0;q<n;q++){const a=Math.PI*(1-q/(n-1));
+    g+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy-r*Math.sin(a)).toFixed(1)}" r="${(1.6+((q*7+j*3+k)%5)*.35).toFixed(2)}" fill="url(#hg)" opacity="${(.55+((q+j+k)%4)*.12).toFixed(2)}"/>`}}});
+  return g+'</svg>'}
+
+/* ---- Ailleurs ? : five chambers on one scale, or the replay ---- */
+const A={mode:'courbes',sel:new Set(['us_congress','italia'])};
+function bigLines(){const W=1060,H=500,x=y=>48+(y-1988)/(2026-1988)*(W-150),y=v=>H-28-(v-1.6)/(3.0-1.6)*(H-44);
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto"><rect x="${x(2008)}" y="8" width="${x(2020)-x(2008)}" height="${H-36}" fill="#f6f6f8"/><text x="${x(2008)+6}" y="22">2008-2019 : fenêtre de la pente</text>`;
+  [1.8,2.2,2.6,3.0].forEach(v=>g+=`<line x1="48" x2="${W-102}" y1="${y(v)}" y2="${y(v)}" stroke="#efefef"/><text x="40" y="${y(v)+4}" text-anchor="end">${fr(v,1)} %</text>`);
+  [1990,1995,2000,2005,2010,2015,2020,2025].forEach(yy=>g+=`<text x="${x(yy)}" y="${H-8}" text-anchor="middle">${yy}</text>`);
+  const ord=RORD.filter(s=>!A.sel.has(s)).concat(RORD.filter(s=>A.sel.has(s)));
+  ord.forEach(s=>{const Y=T.yearly.data[s],on=A.sel.has(s),c=on?COL[s]:'#c9c9cc',t=TR[s].w,last=Y.at(-1);
+    g+=`<path d="${Y.map((r,i)=>(i?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${on?2.2:1.3}"/>`;
+    if(on)Y.forEach(r=>g+=`<circle class="hit pt" data-s="${s}" data-y="${r[0]}" cx="${x(r[0])}" cy="${y(r[1])}" r="3.4" fill="#fff" stroke="${c}" stroke-width="1.5"/>`);
+    g+=`<text x="${x(last[0])+8}" y="${y(last[1])+4}" style="font:500 12px Inter;fill:${on?COL[s]:'#a0a0a4'}">${CH[s].short} ${fr(t.slope,2,true)}</text>`});
+  return g+'</svg>'}
+function ailleurs(){const sel=[...A.sel],sig=sel.filter(s=>Math.abs(TR[s].w.slope)>TR[s].w.ci&&TR[s].w.slope>0);
+  const chips=`<div class="ctrl"><div class="seg" id="amode"><button data-m="courbes" aria-pressed="${A.mode==='courbes'}">Courbes</button><button data-m="rejouer" aria-pressed="${A.mode==='rejouer'}">Rejouer</button></div>
+    ${A.mode==='courbes'?`<div class="chips">${RORD.map(s=>`<button class="cchip ${A.sel.has(s)?'on':''}" data-s="${s}"><i style="background:${COL[s]}"></i>${CH[s].short}</button>`).join('')}</div>`:''}</div>`;
+  const rj=A.mode==='rejouer';
+  page({q:'La colère monte-t-elle ailleurs qu\'aux États-Unis ?',
+   data:chips+(rj?rBody():bigLines()),
+   src:rj?'Un point = un discours du mois, jamais un élu · test.parquet, scores k4_v3_fixed · Camera : lexique fourni (pas de k4)':`${nfmt(RORD.reduce((a,s)=>a+TR[s].w.n,0))} lignes substantielles, 2008-2019 pour la pente, thème et longueur égaux · eda-v2/trends.json · modèle k4`,
+   answer:`Oui, à la Camera dei deputati (${pm(TR.italia.w.slope,TR.italia.w.ci)} point par décennie) et plus fort au U.S. Congress (${pm(TR.us_congress.w.slope,TR.us_congress.w.ci)}) ; non aux Commons (${pm(TR.uk_commons.w.slope,TR.uk_commons.w.ci)}) ni en France.`,
+   action:rj?`<button class="btn primary" id="rmark">${icon('bookmark-simple')}Marquer cette période</button>`:`<button class="btn primary" id="aa" ${sel.length?'':'disabled'}>${icon('bell-ringing')}Verser à l'exercice d'alerte (${sel.map(s=>CH[s].short).join(', ')||'aucune'})</button>`+moreMenu([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par vous à ${hhmm()} · motif : ${m}`);ailleurs()}})]]),
+   result:resLine(rj?'r':'a')});
+  document.querySelectorAll('#amode button').forEach(b=>b.onclick=()=>{RS.play=false;A.mode=b.dataset.m;ailleurs()});
+  document.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;A.sel.has(s)?A.sel.delete(s):A.sel.add(s);ailleurs()});
+  if(rj){rBind();$('#rmark').onclick=()=>{rMark();done('r',`Période marquée par vous à ${hhmm()}, ajoutée à la note`);$('#res').innerHTML=resLine('r')};return}
+  bindMore([['archive','Écarter',()=>reasonForm({title:'Écarter la tendance',opts:['Rupture de format de la série','Effet de procédure','Effet de composition des thèmes','Pente non nette'],ok:m=>{createObj('Tendance écartée',sel.map(s=>CH[s].short).join(', ')+' · motif : '+m,'retirée de l\'exercice','d1','wa');done('a',`Écarté par vous à ${hhmm()} · motif : ${m}`);ailleurs()}})]]);
+  document.querySelectorAll('.pt').forEach(p=>p.onclick=()=>{const s=p.dataset.s,y=+p.dataset.y,r=T.yearly.data[s].find(q=>q[0]===y);
+    drawer({title:`${CH[s].name}, ${y}`,metrics:[['fire',fr(r[1],2)+' %','colère moyenne'],['rows',nfmt(r[2]),'lignes substantielles'],['trend-up',pm(TR[s].w.slope,TR[s].w.ci),'pente par décennie'],['cpu','k4','version du modèle']],sents:pool('ex_year',`${s}|${y}`).map(x=>({...x,ch:s})),srcLabel:T.yearly.source})});
+  $('#aa').onclick=()=>{const txt=sel.map(s=>`${CH[s].short} ${pm(TR[s].w.slope,TR[s].w.ci)}`).join(', ');createObj('Signal versé à l\'alerte',txt,'versé à l\'exercice S1 2027','d1');
+    addConstat('alerte'+sel.join('-'),'Signal versé à l\'alerte : '+sel.map(s=>CH[s].short).join(', '),sel.map(s=>({id:'al'+s,txt:`${CH[s].short} : ${pm(TR[s].w.slope,TR[s].w.ci)} point par décennie (2008-2019)`,key:null,ch:s,yr:2019})),null);
+    done('a',`Versé à l'exercice S1 2027 par vous, à ${hhmm()} (${sel.map(s=>CH[s].short).join(', ')})`);ailleurs()}}
+function rBody(){return `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px" id="hemis">${RORD.map(s=>`<div class="card hemi" data-s="${s}" style="padding:10px 10px 8px;cursor:pointer">
+     <div class="ct" style="font-size:12.5px"><i style="width:8px;height:8px;border-radius:50%;background:${COL[s]}"></i>${CH[s].short}<span class="ph ph-check-circle" style="margin-left:auto;color:var(--accent);font-size:15px;visibility:hidden"></span></div>
+     <canvas width="440" height="250" style="width:100%;aspect-ratio:220/125;display:block;margin-top:4px"></canvas>
+     <div style="display:flex;gap:10px;margin:4px 0 2px;font-size:11.5px;color:var(--t3);white-space:nowrap"><span>V <b class="mv" style="color:#5e6ad2;font-weight:600">–</b></span><span>A <b class="ma" style="color:#e5484d;font-weight:600">–</b></span><span class="nn" style="margin-left:auto"></span></div>${rSpark(s)}</div>`).join('')}</div>
+   <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn sm" id="rplay" style="width:76px;justify-content:center">${icon('play')}Lire</button>
+     <div class="seg" id="rspeed">${[1,4,16].map(x=>`<button aria-pressed="${RS.speed===x}" data-x="${x}">×${x}</button>`).join('')}</div><b id="rmonth" style="font:600 14px Inter;min-width:90px"></b>
+     <div class="legend" style="margin-left:auto"><span style="display:inline-flex;align-items:center;gap:6px">valence <span style="width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e5484d,#c8c8cc,#5e6ad2)"></span></span><span>taille : arousal</span></div></div>
+   <div style="position:relative;margin-top:8px;height:58px"><input type="range" id="rrange" min="0" max="${MN-1}" value="${Math.floor(RS.cur)}" style="width:100%;accent-color:#5e6ad2;margin:0">
+     <div style="position:absolute;left:0;right:0;top:20px;font-size:11px;color:var(--t3)">${[1990,1995,2000,2005,2010,2015,2020,2025].map(y=>`<span style="position:absolute;left:${(y-1988)*12/(MN-1)*100}%;transform:translateX(-50%);color:var(--t4)">${y}</span>`).join('')}
+     ${EVTS.map(([i,l],k)=>`<span style="position:absolute;left:${i/(MN-1)*100}%;top:${k%2?32:16}px;white-space:nowrap;border-left:1px solid #c9c9cc;padding-left:4px;line-height:14px;${k===2?'transform:translateX(-100%);border-left:0;border-right:1px solid #c9c9cc;padding:0 4px 0 0':''}">${l}</span>`).join('')}</div></div>
+   <div class="srcl" id="rwhat" style="margin-top:0"></div>`}
+function rBind(){document.querySelectorAll('.hemi').forEach(h=>h.onclick=()=>{const s=h.dataset.s;RS.sel.has(s)?RS.sel.delete(s):RS.sel.add(s);rPaint(0)});
+  $('#rplay').onclick=()=>{RS.play=!RS.play;$('#rplay').innerHTML=RS.play?icon('pause')+'Pause':icon('play')+'Lire';RS.last=performance.now();if(RS.play)requestAnimationFrame(rTick)};
+  document.querySelectorAll('#rspeed button').forEach(b=>b.onclick=()=>{RS.speed=+b.dataset.x;document.querySelectorAll('#rspeed button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#rrange').oninput=e=>{RS.cur=+e.target.value;rPaint(0)};rPaint(0)}
+
+/* ---- Pourquoi ? : regime or groups, one visual at a time ---- */
+const PQ={mode:'regime'};
+function pourquoi(){const J=T.juin2022,g=PQ.mode==='groupes';let data,src,answer,key,add;
+  const seg=`<div class="ctrl"><div class="seg" id="pmode"><button data-m="regime" aria-pressed="${!g}">Régime</button><button data-m="groupes" aria-pressed="${g}">Groupes</button></div>${g?`<div class="seg" id="hch">${['italia','assemblee'].map(x=>`<button data-c="${x}" aria-pressed="${x===CT.hch}">${CH[x].short}</button>`).join('')}</div>`:''}</div>`;
+  if(!g){data=seg+gapSteps({W:1060,H:500});src=`Écart de colère Assemblée nationale moins Sénat par semestre, marge à 95 %, ${nfmt(J.sem.reduce((a,s)=>a+s.na+s.ns,0))} lignes, 2021-2024 · eda-v2/prospective/results.json · modèle k4`;
+    answer=`Un régime, pas un pic : l'écart s'ouvre de ${pm(J.did,J.ci)} point en juin 2022, quand l'Assemblée perd sa majorité absolue, et ne se résorbe pas (pente ${pm(J.slope_gap[0],J.slope_gap[1])} par an) ; un pic ordinaire s'efface en ${fr(T.halflife.data.assemblee.hl,2)} mois.`;key='p-regime';
+    add=()=>addConstat('regime','L\'écart Assemblée moins Sénat est un régime durable, pas un pic',[{id:'f1',txt:pm(J.did,J.ci)+' point depuis juin 2022',key:'ex_sem|assemblee|2023S2'}],'d2')}
+  else{ACD=adom(CT.hch);const c=CT.hch,years=Object.keys(GR.seats[c]),y=CT.hyear[c],D=GR.data[c][y]||{},ord=GR.order[c].filter(q=>GR.seats[c][y][q]);
+    data=seg+`<div style="max-width:780px;margin:0 auto">${hemiSVG(c,y)}</div>
+     <div style="display:flex;align-items:center;gap:10px;max-width:780px;margin:4px auto 0"><button class="btn sm" id="hplay">${icon(CT.hplay?'pause':'play')}${CT.hplay?'Pause':'Lire'}</button><input type="range" id="hyr" min="0" max="${years.length-1}" value="${years.indexOf(y)}" style="flex:1;accent-color:#5e6ad2"><span class="legend">${fr(ACD[0],1)} <span style="width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,${ACOL(ACD[0])},${ACOL(ACD[1])})"></span> ${fr(ACD[1],1)} % · contour = au gouvernement · hachures = effectif faible</span></div>`;
+    src=`Hémicycle par groupe, jamais un élu · colère par groupe et par an, eda-v2/partis/aggregats_groupe_annee_chambre.csv · sièges : CAPABILITIES.md, SOURCES`;
+    answer=c==='italia'?`À la Camera, le statut ne joue pas (${pm(OPP.italia.eff,OPP.italia.ic)} point dans l'opposition) : le M5S reste le plus en colère en gouvernant ; sous Draghi, la plupart des groupes se calment.`:`À l'Assemblée nationale, un même groupe parle avec ${pm(OPP.assemblee.eff,OPP.assemblee.ic)} point de colère de plus dans l'opposition (${OPP.assemblee.groupes} groupes, ${nfmt(OPP.assemblee.n)} discours).`;key='p-groupes';
+    add=()=>addConstat('opposition','Dans l\'opposition, un même groupe parle avec plus de colère (Assemblée nationale), pas à la Camera dei deputati',[{id:'f3',txt:pm(OPP.assemblee.eff,OPP.assemblee.ic)+' point, Assemblée nationale',key:null},{id:'f4',txt:pm(OPP.italia.eff,OPP.italia.ic)+' point, Camera dei deputati',key:null}],'d3')}
+  const inNote=noteItems().some(x=>x.id===(g?'opposition':'regime'));
+  page({q:'Pourquoi la colère monte-t-elle ?',data,src,answer,action:`<button class="btn primary" id="ap" ${inNote?'disabled':''}>${icon('file-plus')}${inNote?'Dans la note':'Ajouter à la note'}</button>`,result:resLine(key)||(inNote?`${icon('check-circle')}Déjà dans la note`:'')});
+
+  document.querySelectorAll('#pmode button').forEach(b=>b.onclick=()=>{PQ.mode=b.dataset.m;pourquoi()});
+  $('#ap').onclick=()=>{add();done(key,`Ajouté à la note par vous, à ${hhmm()}`);pourquoi()};
+  if(!g)document.querySelectorAll('svg .hit[data-i]').forEach(p=>p.onclick=()=>{const q=J.sem[+p.dataset.i],k=q.s;
+    drawer({title:`Semestre ${k.replace('S',' S')}`,ic:'steps',metrics:[['arrows-out-line-vertical',pm(q.gap,q.ic),'écart Assemblée moins Sénat'],['fire',fr(q.an,2)+' %','colère, Assemblée'],['fire',fr(q.se,2)+' %','colère, Sénat'],['rows',nfmt(q.na+q.ns),'lignes']],
+     sents:[...pool('ex_sem','assemblee|'+k,2).map(x=>({...x,ch:'assemblee'})),...pool('ex_sem','senat|'+k,1).map(x=>({...x,ch:'senat'}))],srcLabel:T.juin2022.source})});
+  else{const c=CT.hch,years=Object.keys(GR.seats[c]),y=CT.hyear[c],D=GR.data[c][y]||{};
+    document.querySelectorAll('#hch button').forEach(b=>b.onclick=()=>{CT.hch=b.dataset.c;pourquoi()});
+    $('#hyr').oninput=e=>{CT.hyear[c]=years[+e.target.value];pourquoi()};
+    $('#hplay').onclick=()=>{if(CT.hplay){clearInterval(CT.hplay);CT.hplay=null}else CT.hplay=setInterval(()=>{if(!$('#hyr')){clearInterval(CT.hplay);CT.hplay=null;return}const i=(years.indexOf(CT.hyear[CT.hch])+1)%years.length;CT.hyear[CT.hch]=years[i];pourquoi()},1100);pourquoi()};
+    document.querySelectorAll('.seat').forEach(e=>e.onclick=()=>{const q=e.dataset.g,d=D[q];drawer({title:`${GN[q]||q}, ${CH[c].name}, ${y}`,ic:'users-three',metrics:d?[['fire',pm(d.colere,d.ic),'colère, % de mots'],['flag',d.camp||'non classé','camp cette année'],['rows',nfmt(d.n)+(d.n<100?' (faible)':''),'discours étiquetés'],['chair',String(GR.seats[c][y][q]),'sièges du groupe']]:[['minus','–','pas de discours étiquetés']],sents:pool2(GR.sent[c+'|'+q]).map(x=>({...x,ch:c})),srcLabel:GR.src})})}}
+
+/* ---- Thèmes : heatmap only, one action per row ---- */
+function themes(){const W='toute la période',H=T.horizon.data.filter(h=>h.w===W),F=T.horizon.flags,m=CT.meas;
+  const up=t=>(F[W+'|'+t]||{})[m==='anger'?'anger_up':'att_up']||[];const ths=Object.keys(TH).sort((a,b)=>up(b).length-up(a).length||a.localeCompare(b));
+  const cell=(t,s)=>H.find(h=>h.theme===t&&h.s===s);
+  const cellHTML=(t,s)=>{const h=cell(t,s);if(!h)return `<span class="hc" style="background:#fafafa;color:var(--t4)">–</span>`;const v=m==='anger'?h.anger:h.att,q=m==='anger'?h.anger_q:h.att_q,a=Math.min(1,Math.abs(v)/(m==='anger'?0.6:1.2));
+    return `<span class="hc hit" data-t="${t}" data-s="${s}" style="background:${v>=0?`rgba(94,106,210,${(.08+a*.8).toFixed(2)})`:`rgba(242,153,74,${(.08+a*.6).toFixed(2)})`};color:${a>.6&&v>0?'#fff':'var(--t1)'};${q<.1?'box-shadow:inset 0 0 0 1.5px #111312;font-weight:600':''}">${fr(v,2,true)}</span>`};
+  
+  page({q:'Quels thèmes inscrire au programme du semestre ?',
+   data:`<div class="ctrl"><div class="seg" id="fmeas"><button data-m="att" aria-pressed="${m==='att'}">Attention</button><button data-m="anger" aria-pressed="${m==='anger'}">Colère</button></div></div>
+    <div class="hm" style="grid-template-columns:170px repeat(5,minmax(70px,1fr)) 150px;gap:4px"><span></span>${RORD.map(s=>`<span class="top">${CH[s].short}</span>`).join('')}<span></span>
+    ${ths.map(t=>{const inP=ST.programme.includes(TH[t]);return `<span class="l">${TH[t]}<span class="tag" style="margin-left:auto">${up(t).length}</span></span>${RORD.map(s=>cellHTML(t,s)).join('')}<span>${inP?`<span class="inl">${icon('check-circle')}Inscrit</span>`:`<button class="btn sm ${up(t).length>=3?'primary':''}" data-ins="${t}">${icon('calendar-plus')}Inscrire au programme</button>`}</span>`}).join('')}</div>`,
+   src:`Pente par décennie ${m==='anger'?'de la colère (points de % de mots)':'de l\'attention (points de % des discours)'}, toute la période ; cadre noir = nette après correction des tests multiples ; chiffre gris = chambres en hausse · eda-v2/prospective/results.json · modèle k4`,
+   answer:m==='att'?`Le numérique et le climat gagnent de l'attention dans 4 chambres sur 5, la défense dans 3 ; aucun thème ne gagne en colère dans 3 chambres.`:`Aucun thème ne monte en colère dans 3 chambres ; la santé monte au Congress (+2,21 en attention, colère nette aux Commons et au Congress).`,
+   action:`<span class="hint">${icon('arrow-up')}Une action par ligne : « Inscrire au programme »</span>`,result:resLine('t')});
+  document.querySelectorAll('#fmeas button').forEach(b=>b.onclick=()=>{CT.meas=b.dataset.m;themes()});
+  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=TH[b.dataset.ins];ST.programme.push(t);createObj('Inscription au programme',`${t} · ${up(b.dataset.ins).length} chambres en hausse`,'ajouté au programme du semestre','d4');
+    noteItems().push({id:'prog'+b.dataset.ins,title:`Inscrit au programme du semestre : ${t}`,from:'Thèmes',figs:[{id:'pg'+b.dataset.ins,txt:`${t} : en hausse dans ${up(b.dataset.ins).length} chambres (${m==='att'?'attention':'colère'})`,key:`ex_theme|us_congress|${b.dataset.ins}`}]});
+    done('t',`« ${t} » inscrit au programme du semestre par vous, à ${hhmm()}`);themes()});
+  document.querySelectorAll('.hc.hit').forEach(e=>e.onclick=()=>{const h=cell(e.dataset.t,e.dataset.s),s=h.s;
+    drawer({title:`${TH[h.theme]}, ${CH[s].name}`,ic:'squares-four',metrics:[['fire',pm(h.anger,h.anger_ci),'colère, pente par décennie'],['eye',pm(h.att,h.att_ci),'attention, pente par décennie'],['percent',fr(h.att_mean,1)+' %','part moyenne des discours'],['rows',nfmt(h.n),'lignes']],sents:pool('ex_theme',`${s}|${h.theme}`).map(x=>({...x,ch:s})),srcLabel:T.horizon.source})})}
+
+/* ---- 2027 : the simulator, two toggles, one chart ---- */
+const S27={maj:false,grp:false};
+function y2027(){const Y=T.yearly.data.assemblee.filter(r=>r[0]>=2022),lvl=Y.reduce((a,r)=>a+r[1]*r[2],0)/Y.reduce((a,r)=>a+r[2],0);
+  const combos=[[false,false,'Sans majorité absolue'],[true,false,'Majorité retrouvée'],[false,true,'Sans majorité, un groupe passe dans l\'opposition'],[true,true,'Majorité retrouvée, un groupe passe dans l\'opposition']];
+  const W=1060,H=400,lw=330,x=v=>lw+(v-1.9)/(3.8-1.9)*(W-lw-80);let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="display:block;max-width:100%;height:auto">`;
+  [2,2.5,3,3.5].forEach(v=>g+=`<line x1="${x(v)}" x2="${x(v)}" y1="40" y2="${H-30}" stroke="#f0f0f0"/><text x="${x(v)}" y="${H-10}" text-anchor="middle">${fr(v,1)} % de mots de colère</text>`);
+  g+=`<line x1="${x(SB)}" x2="${x(SB)}" y1="34" y2="${H-30}" stroke="#929294" stroke-dasharray="3 3"/><text x="${x(SB)}" y="16" text-anchor="middle" style="font-size:11px">avant juin 2022 : ${fr(SB,2)}</text>`;
+  g+=`<line x1="${x(lvl)}" x2="${x(lvl)}" y1="34" y2="${H-30}" stroke="#111312" stroke-dasharray="1 3"/><text x="${x(lvl)}" y="30" text-anchor="middle" style="font-size:11px">2022-2024 mesuré : ${fr(lvl,2)}</text>`;
+  combos.forEach(([mj,gp,l],k)=>{const [m,lo,hi,n]=scEffect(mj,gp),on=mj===S27.maj&&gp===S27.grp,yy=70+k*74;
+    g+=`<text class="lbl" x="0" y="${yy+4}" style="${on?'font-weight:600;fill:#111312':'fill:#929294'}">${l}</text><text x="0" y="${yy+20}" style="font-size:10.5px">${n}</text>`;
+    g+=`<line x1="${x(SB+lo)}" x2="${x(SB+hi)}" y1="${yy}" y2="${yy}" stroke="${on?'#5e6ad2':'#c9c9cc'}" stroke-width="${on?10:6}" stroke-linecap="round" opacity="${on?.35:.5}"/><circle cx="${x(SB+m)}" cy="${yy}" r="${on?7:4.5}" fill="${on?'#5e6ad2':'#b1b1b1'}"/><text x="${x(SB+hi)+12}" y="${yy+4}" class="val" style="${on?'':'fill:#929294'}">${fr(SB+m,2)} %</text>`});
+  g+='</svg>';const [m,lo,hi,n]=scEffect(S27.maj,S27.grp),name=combos.find(c=>c[0]===S27.maj&&c[1]===S27.grp)[2];
+  page({q:'Quelle colère attendre à l\'Assemblée nationale en 2027 ?',
+   data:`<div class="ctrl"><span class="clab">Majorité absolue en 2027</span><div class="seg" id="tmaj"><button data-v="0" aria-pressed="${!S27.maj}">Non</button><button data-v="1" aria-pressed="${S27.maj}">Oui</button></div>
+     <span class="clab" style="margin-left:12px">Un groupe de la majorité passe dans l'opposition</span><div class="seg" id="tgrp"><button data-v="0" aria-pressed="${!S27.grp}">Non</button><button data-v="1" aria-pressed="${S27.grp}">Oui</button></div></div>${g}`,
+   src:`Simulation, rien n'est écrit avant « Retenir » · effets mesurés : juin 2022 (sans majorité), groupes qui ont changé de camp depuis 2007, 2017 (nouvelle majorité) · eda-v2/prospective/results.json`,
+   answer:`${name} : ${fr(SB+m,2)} % de mots de colère attendus (${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}], soit ${Math.abs(m/SB*100)<.5?'0':fr(m/SB*100,0,true)} %)${S27.maj?' ; aucune baisse garantie.':'.'}`,
+   action:`<button class="btn success" id="a27">${icon('check-circle')}Retenir l'hypothèse</button>`,result:resLine('y')});
+  ['tmaj','tgrp'].forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S27[id==='tmaj'?'maj':'grp']=b.dataset.v==='1';y2027()}));
+  $('#a27').onclick=()=>{ST.hyp=name;noteItems().push({id:'hyp'+Date.now(),title:`Hypothèse 2027 retenue : ${name}`,figs:[{id:'h'+Date.now(),txt:`${fr(m,2,true)} point [${fr(lo,2,true)} ; ${fr(hi,2,true)}] à l'Assemblée nationale, ${n}`,key:!S27.maj?'ex_sem|assemblee|2023S1':null}]});
+    createObj('Hypothèse retenue',`${name} · ${fr(m,2,true)} pt [${fr(lo,2,true)} ; ${fr(hi,2,true)}]`,'versée à l\'exercice 2027 et à la note','d5','ok');done('y',`Hypothèse « ${name} » retenue par vous, à ${hhmm()}, ajoutée à la note`);y2027()}}
+
+/* ---- Note drawer ---- */
+function noteDrawer(view){const it=noteItems(),c=noteCoverage(),miss=c.all-c.ok,sent=ST.note.status==='transmise',d=$('#drawer');d.hidden=false;
+  d.innerHTML=`<div class="dh">${icon('file-text')}<span>Note de décembre</span><span class="tag">${it.length}</span><button class="btn ghost sm x" onclick="closeDrawer()">${icon('x')}</button></div>
+  <div class="metrics" style="grid-template-columns:1fr"><div class="metric">${icon(miss?'warning-circle':'seal-check')}<div><b style="color:${miss?'#c05f0a':'var(--ok)'}">${c.ok} chiffres sur ${c.all} sourcés</b><small>${miss?`${miss} sans phrase source : la note ne peut pas partir`:sent?'Transmise au cabinet':'Prête : approbation du chef du CAPS'}</small></div></div></div>
+  ${it.map(x=>`<div class="nd"><div class="t">${esc(x.title)}</div>${x.figs.map(f=>{const s=figSrc(f);return `<div class="fig">${s?`<i class="ph ph-seal-check" style="color:var(--ok)"></i>`:`<i class="ph ph-warning-circle" style="color:var(--warn)"></i>`}<span class="ftx" style="white-space:normal">${esc(f.txt)}</span>${s||sent?'':`<button class="btn sm" data-fig="${f.id}" data-it="${x.id}">${icon('link')}Source</button>`}</div>${s?`<div class="fq2">« ${esc(s.t.slice(0,120))}${s.t.length>120?'…':''} » · ${CH[s.ch]?CH[s.ch].short:''}, ${s.d||''}</div>`:''}`}).join('')}</div>`).join('')}
+  <div style="padding:14px 16px;border-top:1px solid var(--line);margin-top:auto">${sent?`<div style="color:var(--ok);font-weight:500;display:flex;gap:8px">${icon('check-circle')}Transmise · ${esc(ST.note.motif||'')}</div>`:
+   `<input id="a6m" placeholder="Motif de l'approbation (obligatoire)" ${miss?'disabled':''} style="width:100%;height:30px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:5px;padding:0 10px;font:13px Inter;margin-bottom:8px">
+    <button class="btn success" id="a6" disabled style="width:100%;justify-content:center">${icon('paper-plane-tilt')}Valider et transmettre</button>${miss?`<div style="color:#c05f0a;font-size:12px;margin-top:6px">Bloqué : ${miss} chiffre${miss>1?'s':''} sans phrase source</div>`:''}`}</div>`;
+  d.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{const x=it.find(q=>q.id===b.dataset.it),f=x.figs.find(q=>q.id===b.dataset.fig);
+    drawer({title:'Joindre une phrase source',ic:'link',metrics:[['hash',esc(f.txt.slice(0,30))+'…','chiffre à sourcer'],['arrow-left','<a href="#" onclick="noteDrawer();return false">Retour</a>','à la note']],sents:candidates(f),srcLabel:'Phrases parmi les 15 % les plus en colère de la cellule, sans nom',
+      pick:s=>{ST.src[f.id]=s;createObj('Source jointe',f.txt,'phrase de '+(CH[s.ch]?CH[s.ch].short:'')+', '+s.d,null,'');noteDrawer()}})});
+  const m=$('#a6m'),b=$('#a6');if(m&&!miss)m.oninput=()=>b.disabled=!m.value.trim();
+  if(b)b.onclick=()=>{ST.note.status='transmise';ST.note.motif=m.value.trim();ST.status.d6='done';createObj('Note transmise',`${it.length} constats, ${c.all} chiffres sourcés · approuvée par le chef du CAPS · motif : ${ST.note.motif}`,'cabinet prévenu','d6','ok');noteDrawer();const nb=$('#notebtn');if(nb)nb.outerHTML=noteBtn()}}
+
+/* ---------- router ---------- */
+const SCREENS={'0':home,'a':ailleurs,'p':pourquoi,'t':themes,'5':y2027,'7':screen7,'8':()=>{screen8();if(!S8.res&&!S8.busy&&!S8.err)score8()}};
+function route(){RS.play=false;if(CT.hplay){clearInterval(CT.hplay);CT.hplay=null}const k=(location.hash.replace('#/','')||'0');closeDrawer();side(k);(SCREENS[k]||(()=>{$('#view').innerHTML=head({crumb:'',title:'Écran en construction',lede:'Cet écran arrive dans le prochain lot.'})}))();$('#view').scrollTop=0}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

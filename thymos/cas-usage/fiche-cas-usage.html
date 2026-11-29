@@ -1,0 +1,154 @@
+<title>Fiche cas d'usage Quai d'Orsay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column in the order of Palantir's use case overview template; verbatim template quotes at the top. */
+:root{
+  --bg:#f5f6f8; --surface:#fff; --fg:#15202b; --muted:#5b6675; --line:#dde2ea; --accent:#2c56c9; --warn:#8a5b00; --warn-bg:#f8eed6;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d26; --fg:#e6ebf1; --muted:#98a3b2; --line:#283241; --accent:#86a6ff; --warn:#efc265; --warn-bg:#382d14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d26; --fg:#e6ebf1; --muted:#98a3b2; --line:#283241; --accent:#86a6ff; --warn:#efc265; --warn-bg:#382d14; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:800px;margin:0 auto;padding-block:44px 80px;display:grid;gap:40px}
+h1,h2{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,4.6vw,34px);font-weight:700}
+h2{font-size:21px;font-weight:600}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);font-size:17px;max-width:64ch}
+header,section{display:grid;gap:12px}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:8px}
+blockquote{margin:0;border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--muted);font-size:15px}
+blockquote b{color:var(--fg);font-weight:500}
+.req{list-style:none;padding:0;display:grid;gap:10px}
+.req li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.req b{color:var(--accent);font-weight:600}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.warn{background:var(--warn-bg);border-radius:10px;padding:14px 16px}
+.warn b{color:var(--warn)}
+</style>
+
+<main>
+<header>
+  <span class="eyebrow">Hi!ckathon · cas d'usage · gabarit Palantir</span>
+  <h1>Chiffrer les tendances des démocraties partenaires pour la prospective du Quai d'Orsay</h1>
+  <p class="lede">Écrit selon le gabarit de Palantir pour décrire un cas d'usage (« use case overview »), rubrique par rubrique, à partir des seules données du concours.</p>
+  <blockquote><b>« A use case is a time-bound effort by a dedicated team to support a specific decision-making process. »</b><br>Un cas d'usage est un effort limité dans le temps, mené par une équipe dédiée, pour outiller un processus de décision précis. (Palantir, « Delivering a use case »)</blockquote>
+</header>
+
+<section>
+  <span class="eyebrow">Summary</span>
+  <h2>Résumé</h2>
+  <p>Le centre d'analyse, de prévision et de stratégie (CAPS) du ministère de l'Europe et des Affaires étrangères doit anticiper les tendances politiques des démocraties partenaires. Il travaille aujourd'hui avec la presse, les notes des ambassades et des indicateurs annuels, sans mesure comparable des débats parlementaires. L'outil mesure la tension émotionnelle des débats de cinq chambres (Assemblée nationale, Sénat, Chambre des communes, Congrès américain, Chambre des députés italienne), sur quinze ans et sur une même échelle, par thème, par groupe politique quand le texte le dit, et par configuration du pouvoir. Chaque chiffre remonte au discours source et à la version du modèle qui l'a calculé. Le prospectiviste en tire les tendances lourdes, les thèmes qui montent et des scénarios chiffrés. Ce n'est pas une alerte précoce.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Decisions</span>
+  <h2>Décisions</h2>
+  <ul>
+    <li><b>Décision finale</b> (chef du CAPS) : quels thèmes inscrire au programme, pour les environ 70 % que le centre fixe lui-même (le cabinet fixe les 30 % restants), et quels signaux verser à l'exercice semestriel d'alerte précoce, où le centre choisit une quinzaine de scénarios plausibles avec les directions et les services de renseignement, à un horizon de 3 à 24 mois (Cour des comptes, rapport S2025-1780, 7 janvier 2026).</li>
+    <li><b>Décisions intermédiaires :</b>
+      <ul>
+        <li>le prospectiviste choisit les thèmes à creuser parmi ceux qui montent ;</li>
+        <li>il retient ou écarte une tendance : vrai mouvement, ou changement de format des comptes rendus ;</li>
+        <li>il appuie les scénarios de l'exercice sur des effets mesurés ; les scénarios eux-mêmes restent qualitatifs, le centre le dit : ils « débordent des seules méthodes quantitatives » ;</li>
+        <li>le rédacteur politique d'une ambassade confirme ou nuance la lecture pour son pays ;</li>
+        <li>le responsable du modèle décide si une nouvelle version du modèle passe en production.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Counterparts</span>
+  <h2>Parties prenantes</h2>
+  <ul>
+    <li><b>Le prospectiviste et le chef du CAPS :</b> des tendances solides, défendables, comparables entre pays.</li>
+    <li><b>Les directions du ministère, premiers lecteurs :</b> en 2020, 127 notes sur 159 allaient sur le réseau interne, 9 seulement étaient réservées au ministre, au cabinet ou à l'Élysée. Le centre produit environ 130 notes par an, de 2 à 3 pages.</li>
+    <li><b>Le cabinet du ministre :</b> des scénarios clairs avant les grandes échéances, comme 2027.</li>
+    <li><b>Les sections politiques des ambassades :</b> une lecture chiffrée qui confirme ou corrige la leur.</li>
+    <li><b>Le responsable du modèle,</b> c'est-à-dire un analyste de données : il évalue chaque version par chambre et la promeut ou non.</li>
+    <li><b>Le délégué à la protection des données :</b> seulement des agrégats, jamais un élu nommé.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Functional requirements</span>
+  <h2>Exigences fonctionnelles</h2>
+  <blockquote><b>« [User Type] [Interface] [Decision] [Decision Inputs] [Action] »</b><br>[Type d'utilisateur] [Interface] [Décision] [Entrées de la décision] [Action]. (Palantir, « Distilling functional requirements »)</blockquote>
+  <ol class="req">
+    <li><b>Le prospectiviste</b>, depuis <b>un tableau des thèmes classés par tendance de tension et d'attention dans chaque parlement</b>, décide <b>quels thèmes mettre au programme</b> à partir <b>des pentes sur quinze ans, de leurs marges d'erreur et des thèmes qui montent dans plusieurs pays à la fois</b>, puis <b>inscrit les thèmes retenus au programme du semestre</b>.</li>
+    <li><b>Le prospectiviste</b>, depuis <b>une vue comparée des trajectoires des cinq chambres</b>, décide <b>si la France suit le chemin des États-Unis ou celui du Royaume-Uni</b> à partir <b>des courbes sur la même échelle, de la persistance des chocs et des décalages entre pays</b>, puis <b>rédige la section « tendances » de la note</b>.</li>
+    <li><b>Le prospectiviste</b>, depuis <b>un écran de scénarios</b>, décide <b>quelles hypothèses retenir pour 2027</b> à partir <b>des effets mesurés de chaque configuration du pouvoir</b>, puis <b>écrit les scénarios chiffrés avec leurs hypothèses</b>.</li>
+    <li><b>Le chef du CAPS</b>, depuis <b>le projet de note</b>, décide <b>de la transmettre au cabinet</b> à partir <b>des constats, de leurs marges d'erreur et des phrases sources</b>, puis <b>valide l'envoi</b>.</li>
+    <li><b>Le prospectiviste et le responsable du modèle</b>, depuis <b>la fiche d'un discours et l'atelier du modèle</b>, décident <b>si un score est juste et si une version du modèle peut passer en production</b> à partir <b>du score, de son incertitude, de la version qui l'a calculé, des évaluations par chambre et des corrections passées</b>, puis <b>corrigent le score ou promeuvent la version</b>. Chaque correction sert à évaluer et réentraîner le modèle.</li>
+  </ol>
+</section>
+
+<section>
+  <span class="eyebrow">Outcomes and KPIs</span>
+  <h2>Résultats et indicateurs</h2>
+  <ul>
+    <li>Nombre de pays et de thèmes couverts à effort égal.</li>
+    <li>Part des chiffres d'une note reliés à une phrase source : 100 %, contrôlé avant l'envoi.</li>
+    <li>Part des tendances signalées ensuite confirmées par les ambassades.</li>
+    <li>Délai de production d'une note comparative de plusieurs pays.</li>
+    <li>Qualité du modèle par chambre, mesurée à chaque version.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Background and context</span>
+  <h2>Contexte</h2>
+  <ul>
+    <li><b>Aujourd'hui :</b> 30 permanents, dont 15 chargés de mission ; un seul poste sur les États-Unis, deux sur l'Europe, aucun sur le Royaume-Uni ou l'Italie. Rythme : réunion de cabinet quotidienne, directions chaque semaine, comité de direction toutes les deux semaines, alerte précoce chaque semestre. Outils prouvés : le réseau interne du ministère, DiploIA (traduction et transcription internes), les panoramas de presse de la direction de la communication.</li>
+    <li><b>Les douleurs relevées par la Cour des comptes :</b> une priorisation défaillante (1 note sur l'Ukraine sur 144 en 2021, aucune sur Gaza avant fin novembre 2023), des notes trop longues, un impact jamais mesuré, des directions « ensevelies » par le quotidien. Les systèmes européens d'alerte reposent sur des indicateurs annuels et ne lisent pas les débats.</li>
+    <li><b>Ce que nos données montrent déjà</b> (tests sur les données du concours) :
+      <ul>
+        <li>la colère monte aux États-Unis et en Italie de 2008 à 2019, pas au Royaume-Uni ;</li>
+        <li>la tension suit la configuration du pouvoir, pas l'actualité : les pics s'éteignent en moins d'un mois, mais le saut de l'Assemblée après la perte de majorité de juin 2022 tient jusqu'en 2024 (+0,39 point face au Sénat, ± 0,17) ;</li>
+        <li>un même groupe parle avec +0,40 point de colère quand il passe dans l'opposition ;</li>
+        <li>scénario 2027 sans majorité absolue : environ +14 % de mots de colère à l'Assemblée (de +5 à +24 %), durablement ;</li>
+        <li>aucune contagion d'un pays à l'autre (158 tests, aucun après correction) ;</li>
+        <li>l'attention au numérique monte dans 4 chambres sur 5 ; le climat et la défense dans au moins 3.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Flags</span>
+  <h2>Signaux d'alerte de la doctrine</h2>
+  <div class="table"><table>
+    <thead><tr><th>Signal relevé par Palantir</th><th>Ici</th></tr></thead>
+    <tbody>
+      <tr><td>Douleur actuelle mal étudiée</td><td>Partiel : la douleur est sourcée par la Cour des comptes, mais aucun entretien oral avec un chargé de mission du CAPS n'a eu lieu, et rien de public ne décrit comment une ambassade suit le parlement de son pays.</td></tr>
+      <tr><td>Exigences collées à un élément d'écran</td><td>Non : chaque exigence nomme une décision, pas un widget.</td></tr>
+      <tr><td>Trop peu d'utilisateurs</td><td>Non : cinq rôles.</td></tr>
+      <tr><td>Périmètre qui ne descend pas jusqu'aux décisions</td><td>Non : chaque exigence finit par une action qui écrit dans le système.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Privacy and civil liberties</span>
+  <h2>Vie privée et libertés</h2>
+  <ul>
+    <li>Données d'entrée : comptes rendus publics, c'est-à-dire de la parole publique d'élus.</li>
+    <li>Aucun score par élu nommé : seulement des agrégats par chambre, thème, période et groupe.</li>
+    <li>Toute tendance est relue par un humain avant d'entrer dans une note ; aucune action automatique.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Limites</span>
+  <div class="warn"><b>Ce que l'outil ne fait pas.</b> Nos tests montrent que la tension n'annonce ni les chutes de gouvernement, ni les mouvements des marchés, ni le sort des textes, et qu'elle ne devance pas la presse. L'outil décrit des tendances et chiffre des scénarios ; il ne prédit pas d'événement. Le scénario « sans majorité » repose sur un seul épisode (2022), et l'effet de l'opposition sur quatre groupes.</div>
+</section>
+</main>

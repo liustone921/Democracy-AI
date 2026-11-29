@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notation des discours</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--mut:#6b6b66;--line:#deded8;--acc:#2f5bd3;--sel:#e6ecfb}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--mut:#9a9a94;--line:#33332f;--acc:#7c9cff;--sel:#232b44}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+input,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg)}
+button{cursor:pointer}.mut{color:var(--mut);font-size:14px}
+#text{white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:16px;min-height:120px;max-height:52vh;overflow:auto;font-size:17px}
+.scale{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:6px 0 2px}
+.scale div{text-align:center;padding:8px 0;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.scale div.on{background:var(--sel);border-color:var(--acc);font-weight:600}
+.row{margin-top:16px}.row.active h3{color:var(--acc)}h3{margin:0;font-size:15px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+details{margin-top:18px}
+</style></head><body><main>
+<header>
+ <label>Votre prénom <input id="rater" size="10"></label>
+ <span id="pos" class="mut"></span>
+ <button id="exp">Exporter le CSV</button>
+ <span class="mut">Faites d'abord les 100 premiers (communs aux 3 notateurs).</span>
+</header>
+<div class="mut" id="meta"></div>
+<div id="text"></div>
+<div class="row" id="rv"><h3>Valence : le ton est-il négatif ou positif ?</h3>
+ <div class="scale" data-k="v"></div><div class="ends"><span>1 très négatif (colère, accusation, détresse)</span><span>5 neutre</span><span>9 très positif (joie, éloge, remerciement)</span></div></div>
+<div class="row" id="ra"><h3>Arousal (intensité) : le ton est-il calme ou agité ?</h3>
+ <div class="scale" data-k="a"></div><div class="ends"><span>1 très calme (lecture, procédure)</span><span>5 moyen</span><span>9 très agité (cri, indignation, enthousiasme)</span></div></div>
+<details open><summary>Consignes</summary><p class="mut">
+Échelle SAM (Self-Assessment Manikin, mannequin d'auto-évaluation) de 1 à 9. Jugez le ton exprimé par l'orateur dans ce texte, pas votre accord avec lui.
+Valence : 1 = très négatif, 5 = neutre, 9 = très positif. Arousal : 1 = très calme, 9 = très agité ; l'arousal ne dit rien du signe (une colère et un enthousiasme sont tous deux élevés).
+Un texte de procédure (« La parole est à M. le ministre ») vaut en général autour de 5 en valence et 1 à 3 en arousal. Ne cherchez pas de contexte.
+Clavier : chiffres 1 à 9 pour la valence puis l'arousal (passage automatique au suivant), flèche gauche ou droite pour naviguer, touche 0 pour passer.
+Tout est sauvegardé dans ce navigateur. Exportez le CSV à la fin et envoyez-le.</p></details>
+</main>
+<script>
+const ITEMS=/*ITEMS*/[];
+const KEY="hickathon_ratings_v1";
+let st={rater:"",i:0,r:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=s}catch(e){}
+let field="v";
+const $=q=>document.querySelector(q);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+document.querySelectorAll(".scale").forEach(el=>{for(let n=1;n<=9;n++){const d=document.createElement("div");d.textContent=n;d.onclick=()=>{field=el.dataset.k;set(n)};el.appendChild(d)}});
+$("#rater").value=st.rater;$("#rater").oninput=e=>{st.rater=e.target.value.trim();save()};
+const SRC={assemblee:"Assemblée nationale",senat:"Sénat",uk_commons:"Chambre des communes (Royaume-Uni)",us_congress:"Congrès (États-Unis)"};
+function show(){const it=ITEMS[st.i],r=st.r[it.id]||{};
+ $("#text").textContent=it.t;$("#meta").textContent=SRC[it.src]||it.src;
+ const done=Object.values(st.r).filter(x=>x.v&&x.a).length;
+ $("#pos").textContent=`Texte ${st.i+1} / ${ITEMS.length} · notés : ${done}`;
+ document.querySelectorAll(".scale").forEach(el=>[...el.children].forEach((d,j)=>d.classList.toggle("on",r[el.dataset.k]===j+1)));
+ $("#rv").classList.toggle("active",field==="v");$("#ra").classList.toggle("active",field==="a");$("#text").scrollTop=0}
+function go(d){st.i=Math.max(0,Math.min(ITEMS.length-1,st.i+d));field="v";save();show()}
+function set(n){const id=ITEMS[st.i].id;st.r[id]=Object.assign(st.r[id]||{},{[field]:n,t:Date.now()});save();
+ if(field==="v"){field="a";show()}else{show();setTimeout(()=>go(1),180)}}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
+ if(e.key>="1"&&e.key<="9"){set(+e.key);e.preventDefault()}else if(e.key==="0"||e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+$("#exp").onclick=()=>{if(!st.rater){alert("Indiquez votre prénom.");return}
+ const rows=["order,id,rater,valence,arousal"];ITEMS.forEach(it=>{const r=st.r[it.id];if(r&&r.v&&r.a)rows.push([it.o,it.id,st.rater,r.v,r.a].join(","))});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")+"\n"],{type:"text/csv"}));a.download=`notes_${st.rater}.csv`;a.click()};
+show();
+</script></body></html>

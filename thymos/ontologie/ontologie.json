@@ -1,0 +1,2798 @@
+{
+ "mlLifecycle": {
+  "modelingObjective": "modeleMl valence_arousal_texte",
+  "inputs": "propriétés de l'objet Discours : variablesTexte (A), plongementGlove (D), variablesNatives (F), variablesAnglais (G). Jamais B ni H, qui contiennent la cible",
+  "outputs": "Prediction (valencePredite, arousalPredit, incertitudes, versionId) ; copie dans Discours.scoreTension pour la version épinglée",
+  "versioning": "VersionDeModele immuable, liée à son JeuEntrainement (empreinte des identifiants) ; statut candidate, staging, production, retirée",
+  "evaluation": "Evaluation liée à une version ; jeux fixes : global, par_chambre, par_tranche_mots_nrc, corrections_analystes",
+  "gate": "action promouvoirVersion : critères de soumission bloquants (seuil par chambre, pas de régression sur les corrections)",
+  "downstream": "CelluleDeTension et Tendance recalculées par build planifié après promotion ; chaque cellule garde versionModeleId",
+  "feedback": "actions jugerScore et statuerSurTendance créent CorrectionHumaine ; pipeline reentrainement les lit (exclusions, étiquettes) et crée une version candidate",
+  "liveScoring": "fonction predireTension (déploiement live) pour un discours nouveau, même adaptateur"
+ },
+ "name": "CAPS : tension des débats parlementaires",
+ "version": "piste-A-2026-11-29",
+ "objectTypes": [
+  {
+   "apiName": "chambre",
+   "displayName": "Chambre",
+   "group": "core",
+   "primaryKey": "chambreId",
+   "titleKey": "nom",
+   "backingDataset": "donnees/Chambre.csv",
+   "description": "Une assemblée parlementaire dont les comptes rendus sont dans le corpus.",
+   "identityTest": "Deux chambres sont la même si elles siègent dans le même pays sous le même nom. Le Sénat et l'Assemblée sont deux chambres, pas deux versions d'un parlement.",
+   "competencyQuestions": [
+    "Quelle chambre a la colère la plus persistante après un choc ?",
+    "Quelles années de rupture de format faut-il connaître avant de lire la courbe ?"
+   ],
+   "properties": [
+    {
+     "apiName": "chambreId",
+     "type": "String",
+     "source": "clé source : discours.source (assemblee, senat, uk_commons, us_congress) et 'italia' (trends.json)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nom",
+     "type": "String",
+     "source": "table de référence du transform",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "pays",
+     "type": "String",
+     "source": "table de référence du transform",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "langueTexte",
+     "type": "String",
+     "source": "fr, en, it : langue du texte d'origine, choisit la colonne du dictionnaire des thèmes",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "debutCorpus",
+     "type": "Date",
+     "source": "prospective results.json span[chambre][0]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "finCorpus",
+     "type": "Date",
+     "source": "prospective results.json span[chambre][1]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscoursCorpus",
+     "type": "Integer",
+     "source": "prospective results.json n_rows",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "demiVieChocMois",
+     "type": "Double",
+     "source": "prospective persistence[chambre].mois.half_life",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "demiVieChocIc",
+     "type": "Struct{bas: Double, haut: Double}",
+     "source": "persistence[chambre].mois.half_life_ci",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "anneesRuptureFormat",
+     "type": "Array<Integer>",
+     "source": "trends.json break_years[chambre]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbDiscours",
+     "type": "Integer (derived property, count)",
+     "source": "compte des Discours liés",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "discours",
+   "displayName": "Discours",
+   "group": "core",
+   "primaryKey": "discoursId",
+   "titleKey": "titreDiscours",
+   "backingDataset": "donnees/Discours.csv",
+   "description": "Une prise de parole dans un compte rendu officiel. Unité de base de toutes les mesures.",
+   "identityTest": "Deux lignes sont le même discours si elles ont le même id de la pipeline. Un discours est une observation datée, distincte de l'élu qui parle : aucun objet Élu n'existe, par règle de vie privée.",
+   "competencyQuestions": [
+    "De quelles phrases sources vient ce chiffre ?",
+    "Quel score le modèle donne-t-il à ce discours, avec quelle incertitude et quelle version ?",
+    "Ce discours est-il de la parole de fond ou de la procédure ?"
+   ],
+   "properties": [
+    {
+     "apiName": "discoursId",
+     "type": "String",
+     "source": "discours_echantillon_5000.id",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "titreDiscours",
+     "type": "String",
+     "source": "chambre + date + 60 premiers caractères de texteExpurge",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "date",
+     "type": "Date",
+     "source": "date",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "annee",
+     "type": "Integer",
+     "source": "year",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "source",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nMots",
+     "type": "Integer",
+     "source": "n_words",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "estVideo",
+     "type": "Boolean",
+     "source": "is_video",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nature",
+     "type": "String (fond, procedure, reaction)",
+     "source": "règle du transform sur clean_text et n_words (motifs de présidence, formules, réactions de 5 mots ou moins)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themePrincipalId",
+     "type": "String (clé étrangère)",
+     "source": "calculé : terme du dictionnaire le plus fréquent dans norm_text, langue de la chambre ; terme polysémique seul insuffisant",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "groupeAttribueId",
+     "type": "String (clé étrangère)",
+     "source": "calculé : un seul groupe applaudit dans le texte, alias du nom de famille de aggregats_groupe_annee_chambre.groupe_nom",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "methodeGroupe",
+     "type": "String",
+     "source": "texte de la règle d'attribution",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "texteExpurge",
+     "type": "String",
+     "source": "clean_text avec préfixe d'orateur et noms précédés de M., Mme, Mr. remplacés",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "texteIntegral",
+     "type": "String",
+     "source": "clean_text",
+     "visibility": "restreinte (sécurité par colonne : prospectivistes habilités)",
+     "description": ""
+    },
+    {
+     "apiName": "colereLexicale",
+     "type": "Double",
+     "source": "100 x ctx_negative_high_arousal_fraction (dictionnaire des variables, ligne 251)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionMesureColereId",
+     "type": "String (clé étrangère)",
+     "source": "constante colere-nrc-regle-1",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nMotsNrc",
+     "type": "Integer",
+     "source": "round(exp(nrc_hit_count_log) - 1)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "scoreTension",
+     "type": "Struct{valence: Double (main), arousal: Double (main), incertitudeValence: Double, incertitudeArousal: Double, versionModeleId: String}",
+     "source": "sortie du déploiement batch de la release courante, version épinglée (production ; à défaut staging, signalé comme tel à l'écran). Copie documentée de Prediction",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "variablesTexte",
+     "type": "Struct (famille A, 29 champs)",
+     "source": "log_n_characters ... interruption_cue_present",
+     "visibility": "cachée (entrée du modèle)",
+     "description": ""
+    },
+    {
+     "apiName": "variablesNatives",
+     "type": "Struct (famille F, 37 champs)",
+     "source": "native_*",
+     "visibility": "cachée (entrée du modèle)",
+     "description": ""
+    },
+    {
+     "apiName": "variablesAnglais",
+     "type": "Struct (famille G, 38 champs)",
+     "source": "en_*",
+     "visibility": "cachée (entrée du modèle)",
+     "description": ""
+    },
+    {
+     "apiName": "plongementGlove",
+     "type": "Vector (50)",
+     "source": "glove_mean_00 ... glove_mean_49",
+     "visibility": "cachée (entrée du modèle)",
+     "description": ""
+    },
+    {
+     "apiName": "variablesLexiqueNrc",
+     "type": "Struct (familles B et H)",
+     "source": "nrc_*, ctx_*",
+     "visibility": "cachée (cible et mesure, jamais entrée du modèle valence et arousal)",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": "Ligne : tous les membres du centre d'analyse. Colonne : texteIntegral réservé ; texteExpurge seul affiché dans les notes."
+  },
+  {
+   "apiName": "theme",
+   "displayName": "Thème",
+   "group": "core",
+   "primaryKey": "themeId",
+   "titleKey": "libelle",
+   "backingDataset": "donnees/Theme.csv",
+   "description": "Un des 10 thèmes politiques du dictionnaire.",
+   "identityTest": "Deux thèmes sont le même s'ils ont le même onglet du dictionnaire. Le thème est un concept stable, pas une étiquette par chambre.",
+   "competencyQuestions": [
+    "Quels thèmes montent dans plusieurs pays ?",
+    "Combien de discours de fond traitent de ce thème par chambre ?"
+   ],
+   "properties": [
+    {
+     "apiName": "themeId",
+     "type": "String",
+     "source": "identifiant anglais de la pipeline (economy ... digital)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "libelle",
+     "type": "String",
+     "source": "nom d'onglet du dictionnaire",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "numero",
+     "type": "Integer",
+     "source": "préfixe d'onglet",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbDiscours",
+     "type": "Integer (derived property, count)",
+     "source": "Discours liés",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "termeThematique",
+   "displayName": "Terme thématique",
+   "group": "core",
+   "primaryKey": "termeId",
+   "titleKey": "termeFr",
+   "backingDataset": "donnees/TermeThematique.csv",
+   "description": "Un mot ou une expression du dictionnaire, en trois langues, qui sert à étiqueter un discours.",
+   "identityTest": "Deux termes sont le même s'ils ont le même numéro dans le même onglet.",
+   "competencyQuestions": [
+    "Pourquoi ce discours est-il classé dans ce thème ?"
+   ],
+   "properties": [
+    {
+     "apiName": "termeId",
+     "type": "String",
+     "source": "theme + numéro",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themeId",
+     "type": "String (clé étrangère)",
+     "source": "onglet",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "termeFr",
+     "type": "String",
+     "source": "Terme (FR)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "termeEn",
+     "type": "String",
+     "source": "English",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "termeIt",
+     "type": "String",
+     "source": "Italiano",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "typeTerme",
+     "type": "String",
+     "source": "Type",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "polysemique",
+     "type": "Boolean",
+     "source": "Polysémique = oui",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "groupePolitique",
+   "displayName": "Groupe politique",
+   "group": "core",
+   "primaryKey": "groupeId",
+   "titleKey": "nomFamille",
+   "backingDataset": "donnees/GroupePolitique.csv",
+   "description": "Une famille de groupes parlementaires d'une chambre, stable à travers les changements de sigle (UMP puis LR).",
+   "identityTest": "Deux sigles désignent le même groupe s'ils sont dans la même famille de aggregats.groupe_nom. Le camp n'est pas une propriété du groupe : il change avec les années.",
+   "competencyQuestions": [
+    "Quel groupe est passé de la majorité à l'opposition, et quand ?"
+   ],
+   "properties": [
+    {
+     "apiName": "groupeId",
+     "type": "String",
+     "source": "chambre + '|' + groupe",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "chambre",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "sigleFamille",
+     "type": "String",
+     "source": "groupe",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nomFamille",
+     "type": "String",
+     "source": "groupe_nom",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "alias",
+     "type": "Array<String>",
+     "source": "sigles entre parenthèses de groupe_nom",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "positionDeGroupe",
+   "displayName": "Position annuelle d'un groupe",
+   "group": "core",
+   "primaryKey": "positionId",
+   "titleKey": "positionId",
+   "backingDataset": "donnees/PositionDeGroupe.csv",
+   "description": "Le camp (gouvernement ou opposition) d'un groupe une année donnée. Objet de lien entre Groupe et année.",
+   "identityTest": "Une position par groupe et par année. C'est l'historique lié recommandé contre l'anti-pattern Time Machine, pas une copie du groupe.",
+   "competencyQuestions": [
+    "En quelle année ce groupe a-t-il changé de camp ?"
+   ],
+   "properties": [
+    {
+     "apiName": "positionId",
+     "type": "String",
+     "source": "groupe + année",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "groupeId",
+     "type": "String (clé étrangère)",
+     "source": "chambre, groupe",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "annee",
+     "type": "Integer",
+     "source": "annee",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "camp",
+     "type": "String",
+     "source": "camp",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "methodes",
+     "type": "String",
+     "source": "methodes",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "n",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "reactionDeGroupe",
+   "displayName": "Réaction de groupe",
+   "group": "core",
+   "primaryKey": "reactionId",
+   "titleKey": "typeReaction",
+   "backingDataset": "donnees/ReactionDeGroupe.csv",
+   "description": "Une réaction notée entre parenthèses dans le compte rendu (applaudissements, exclamations, protestations) d'un groupe pendant un discours.",
+   "identityTest": "Une réaction par discours, groupe et type. Lien adossé à un objet entre Discours et Groupe, car il a ses métadonnées (type).",
+   "competencyQuestions": [
+    "Quels groupes applaudissent ou protestent pendant ce discours ?"
+   ],
+   "properties": [
+    {
+     "apiName": "reactionId",
+     "type": "String",
+     "source": "discours + groupe + type",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "discoursId",
+     "type": "String (clé étrangère)",
+     "source": "id",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "groupeId",
+     "type": "String (clé étrangère)",
+     "source": "sigle trouvé dans la parenthèse, résolu par alias",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "typeReaction",
+     "type": "String",
+     "source": "premier mot de la parenthèse",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "celluleDeTension",
+   "displayName": "Cellule de tension",
+   "group": "derived",
+   "primaryKey": "celluleId",
+   "titleKey": "celluleId",
+   "backingDataset": "donnees/CelluleDeTension.csv",
+   "description": "La tension mesurée dans une chambre, pour un thème, une année, et parfois un groupe ou un camp : moyenne, marge d'erreur, effectif, versions de calcul.",
+   "identityTest": "Une cellule par combinaison chambre, thème, année, groupe et périmètre. Ce n'est pas une version d'un objet : c'est un agrégat nommé, comme l'objet « Regional Sales Summary » de la page Golden Hammer.",
+   "competencyQuestions": [
+    "La France suit-elle le chemin des États-Unis ou du Royaume-Uni ?",
+    "Quelle est la colère de l'opposition à l'Assemblée en 2012, avec sa marge ?"
+   ],
+   "properties": [
+    {
+     "apiName": "celluleId",
+     "type": "String",
+     "source": "chambre|thème|année|groupe|périmètre",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themeId",
+     "type": "String (clé étrangère)",
+     "source": "'tous' ou un thème",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "annee",
+     "type": "Integer",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "groupeId",
+     "type": "String (clé étrangère)",
+     "source": "aggregats.groupe si niveau = groupe",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "camp",
+     "type": "String",
+     "source": "aggregats.camp",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "perimetre",
+     "type": "String",
+     "source": "échantillon 5000 ou corpus complet (méthode)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "count(*) ou aggregats.n",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "colere",
+     "type": "Double",
+     "source": "avg(colereLexicale) ou aggregats.colere",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "colereIc95",
+     "type": "Double",
+     "source": "1,96 x écart type / racine(n) ou aggregats.colere_ic",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "valenceMoyenne",
+     "type": "Double",
+     "source": "avg(scoreTension.valence) ou aggregats.valence",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "arousalMoyen",
+     "type": "Double",
+     "source": "avg(scoreTension.arousal) ou aggregats.arousal",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionModeleId",
+     "type": "String",
+     "source": "version qui a produit les scores agrégés",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionMesureColereId",
+     "type": "String",
+     "source": "colere-nrc-regle-1",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "fiable",
+     "type": "String",
+     "source": "n >= 30 ou aggregats.fiable",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [
+    "mesureTracable"
+   ],
+   "security": null
+  },
+  {
+   "apiName": "tendance",
+   "displayName": "Tendance",
+   "group": "derived",
+   "primaryKey": "tendanceId",
+   "titleKey": "tendanceId",
+   "backingDataset": "donnees/Tendance.csv",
+   "description": "La pente de la colère et de l'attention d'un thème dans une chambre, sur une fenêtre de temps, avec sa marge et son test multiple. Le prospectiviste la retient ou l'écarte.",
+   "identityTest": "Une tendance par chambre, thème et fenêtre. Le statut et le motif sont édités par action ; la pente vient de la pipeline.",
+   "competencyQuestions": [
+    "Quels thèmes montent en colère ou en attention dans plusieurs parlements ?",
+    "Cette hausse tient-elle à une rupture de format ?"
+   ],
+   "properties": [
+    {
+     "apiName": "tendanceId",
+     "type": "String",
+     "source": "chambre|thème|fenêtre",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "source",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themeId",
+     "type": "String (clé étrangère)",
+     "source": "theme ('tous' pour trends.json)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "fenetre",
+     "type": "String",
+     "source": "window",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "n",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "penteColereDecennie",
+     "type": "Double",
+     "source": "horizon.anger_slope (point par décennie) ; trends.json g[0] x 1000",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "penteColereIc95",
+     "type": "Double",
+     "source": "horizon.anger_ci ; trends.json g[1] x 1960",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "qColere",
+     "type": "Double",
+     "source": "horizon.anger_q (correction de Benjamini et Hochberg)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "colereMoyenne",
+     "type": "Double",
+     "source": "horizon.anger_mean",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "penteAttentionDecennie",
+     "type": "Double",
+     "source": "horizon.att_slope (point de part des interventions par décennie)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "penteAttentionIc95",
+     "type": "Double",
+     "source": "horizon.att_ci",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "qAttention",
+     "type": "Double",
+     "source": "horizon.att_q",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "sensColere",
+     "type": "String",
+     "source": "monte si q < 0,05 et pente > 0",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "sensAttention",
+     "type": "String",
+     "source": "idem attention",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "statut",
+     "type": "String (à statuer, retenue, écartée)",
+     "source": "édité par l'action statuerSurTendance",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "motifStatut",
+     "type": "String",
+     "source": "édité par l'action",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbRuptures",
+     "type": "Integer (derived property, count)",
+     "source": "RuptureDeFormat liées",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [
+    "mesureTracable"
+   ],
+   "security": null
+  },
+  {
+   "apiName": "ruptureDeFormat",
+   "displayName": "Rupture de format",
+   "group": "derived",
+   "primaryKey": "ruptureId",
+   "titleKey": "ruptureId",
+   "backingDataset": "donnees/RuptureDeFormat.csv",
+   "description": "Une année où la façon d'écrire le compte rendu change (marqueurs d'applaudissements, parenthèses, didascalies), détectée par la pipeline.",
+   "identityTest": "Une rupture par chambre, année et marqueur.",
+   "competencyQuestions": [
+    "Cette tendance est-elle un vrai mouvement ou un changement de format des comptes rendus ?"
+   ],
+   "properties": [
+    {
+     "apiName": "ruptureId",
+     "type": "String",
+     "source": "source|year|marker",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "source",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "annee",
+     "type": "Integer",
+     "source": "year",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "marqueur",
+     "type": "String",
+     "source": "marker",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "frequenceAvant",
+     "type": "Double",
+     "source": "before",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "frequenceApres",
+     "type": "Double",
+     "source": "after",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "evenement",
+   "displayName": "Événement daté",
+   "group": "derived",
+   "primaryKey": "evenementId",
+   "titleKey": "libelle",
+   "backingDataset": "donnees/Evenement.csv",
+   "description": "Une date externe utilisée comme repère (crise financière, Brexit, Covid, législatures). Seule la date vient de l'extérieur.",
+   "identityTest": "Un événement par libellé daté.",
+   "competencyQuestions": [
+    "Que mesure-t-on avant et après juin 2022 ?"
+   ],
+   "properties": [
+    {
+     "apiName": "evenementId",
+     "type": "String",
+     "source": "libellé normalisé",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "libelle",
+     "type": "String",
+     "source": "clé de trends.json events et did",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "date",
+     "type": "Date",
+     "source": "date externe, seul fait externe autorisé",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "effetMesure",
+   "displayName": "Effet mesuré",
+   "group": "derived",
+   "primaryKey": "effetId",
+   "titleKey": "effetId",
+   "backingDataset": "donnees/EffetMesure.csv",
+   "description": "Un écart de colère entre deux conditions (avant et après, Assemblée moins Sénat, groupe dans l'opposition ou non), en points, avec sa marge.",
+   "identityTest": "Un effet par méthode, repère et chambre. Le sens de la valeur ne change pas avec le type : c'est toujours un écart en points de colère.",
+   "competencyQuestions": [
+    "Combien de points de colère après la perte de majorité de juin 2022 ?",
+    "Quel effet quand un groupe passe dans l'opposition ?"
+   ],
+   "properties": [
+    {
+     "apiName": "effetId",
+     "type": "String",
+     "source": "type|repère|chambre",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "typeEffet",
+     "type": "String",
+     "source": "méthode",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "evenementId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "estimationPoints",
+     "type": "Double",
+     "source": "events.diff x 100 ; did.g[0] x 100 ; scenarios.did_juin2022[0] ; scenarios.opposition.effet_opp",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "ic95Points",
+     "type": "Double",
+     "source": "events.ci x 100 ; did.g[1] x 196 ; scenarios.*.ic",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "nb + na ; n",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "source",
+     "type": "String",
+     "source": "chemin JSON",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [
+    "mesureTracable"
+   ],
+   "security": null
+  },
+  {
+   "apiName": "testDeDiffusion",
+   "displayName": "Test de diffusion entre chambres",
+   "group": "derived",
+   "primaryKey": "testId",
+   "titleKey": "testId",
+   "backingDataset": "donnees/TestDeDiffusion.csv",
+   "description": "Le test qui mesure si une chambre précède une autre sur un thème (corrélation décalée), avec correction pour tests multiples. Objet de lien entre deux chambres.",
+   "identityTest": "Un test par thème, indicateur, couple de chambres et pas de temps.",
+   "competencyQuestions": [
+    "Une chambre étrangère donne-t-elle de l'avance sur la France ?"
+   ],
+   "properties": [
+    {
+     "apiName": "testId",
+     "type": "String",
+     "source": "theme|metric|a|b|period",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreAId",
+     "type": "String (clé étrangère)",
+     "source": "a",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreBId",
+     "type": "String (clé étrangère)",
+     "source": "b",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themeId",
+     "type": "String (clé étrangère)",
+     "source": "theme",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "indicateur",
+     "type": "String",
+     "source": "metric",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "pas",
+     "type": "String",
+     "source": "period",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "decalageAvance",
+     "type": "Integer",
+     "source": "lead_lag",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "correlationMeilleure",
+     "type": "Double",
+     "source": "r_best",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "ic",
+     "type": "Struct{bas, haut}",
+     "source": "ci",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "qSimultane",
+     "type": "Double",
+     "source": "q",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "qAvance",
+     "type": "Double",
+     "source": "q_lead",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "avanceSignificative",
+     "type": "Boolean",
+     "source": "q_lead < 0,05",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nPeriodes",
+     "type": "Integer",
+     "source": "n",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [
+    "mesureTracable"
+   ],
+   "security": null
+  },
+  {
+   "apiName": "modeleMl",
+   "displayName": "Modèle (objectif de modélisation)",
+   "group": "ml",
+   "primaryKey": "modeleId",
+   "titleKey": "nom",
+   "backingDataset": "donnees/ModeleML.csv",
+   "description": "Le problème de modélisation, au sens du « modeling objective » de Palantir : ce qu'on prédit, la métrique, le seuil de mise en production.",
+   "identityTest": "Un modèle par problème. Les versions successives en sont les implémentations.",
+   "competencyQuestions": [
+    "Quelle version est en production pour la valence et l'arousal, et sur quelle métrique est-elle jugée ?"
+   ],
+   "properties": [
+    {
+     "apiName": "modeleId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nom",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "probleme",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "metriqueDeReference",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "seuilProduction",
+     "type": "Double",
+     "source": "R² minimal par chambre, fixé avec le chef du centre",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "typeModele",
+     "type": "String",
+     "source": "apprentissage ou règle",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "versionDeModele",
+   "displayName": "Version de modèle",
+   "group": "ml",
+   "primaryKey": "versionId",
+   "titleKey": "versionId",
+   "backingDataset": "donnees/VersionDeModele.csv",
+   "description": "Une version immuable du modèle, avec son algorithme, ses entrées, son jeu d'entraînement et son statut de release.",
+   "identityTest": "Une version par empreinte d'entraînement. Une nouvelle version est un nouvel objet ; l'ancienne reste pour la traçabilité des chiffres déjà publiés.",
+   "competencyQuestions": [
+    "Quelle version a produit les chiffres de la note ?",
+    "La nouvelle version fait-elle mieux sur les corrections des analystes ?"
+   ],
+   "properties": [
+    {
+     "apiName": "versionId",
+     "type": "String",
+     "source": "va-ridge-1-<empreinte>",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "modeleId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "algorithme",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "famillesEntree",
+     "type": "Array<String>",
+     "source": "A, D, F, G",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nVariables",
+     "type": "Integer",
+     "source": "154",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "jeuEntrainementId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "statut",
+     "type": "String (candidate, staging, production, retirée, référence)",
+     "source": "édité par l'action promouvoirVersion",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "dateCreation",
+     "type": "Date",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "note",
+     "type": "String",
+     "source": "note de release",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbCorrections",
+     "type": "Integer (derived property, count)",
+     "source": "CorrectionHumaine liées",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "jeuEntrainement",
+   "displayName": "Jeu d'entraînement",
+   "group": "ml",
+   "primaryKey": "jeuId",
+   "titleKey": "jeuId",
+   "backingDataset": "donnees/JeuEntrainement.csv",
+   "description": "L'ensemble des discours et des cibles qui ont servi à entraîner une version, avec ses exclusions (périodes écartées pour changement de format).",
+   "identityTest": "Un jeu par empreinte (hash des identifiants).",
+   "competencyQuestions": [
+    "Quels discours ont servi à entraîner la version en production ?",
+    "Quelles corrections humaines ont changé ce jeu ?"
+   ],
+   "properties": [
+    {
+     "apiName": "jeuId",
+     "type": "String",
+     "source": "js-<empreinte>",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "definition",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "empreinte",
+     "type": "String",
+     "source": "sha256 des identifiants, 12 caractères",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "exclusions",
+     "type": "String",
+     "source": "périodes et discours retirés par CorrectionHumaine",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "prediction",
+   "displayName": "Prédiction",
+   "group": "ml",
+   "primaryKey": "predictionId",
+   "titleKey": "predictionId",
+   "backingDataset": "donnees/Prediction.csv",
+   "description": "La sortie d'une version de modèle pour un discours : valence, arousal, incertitude. Historique d'inférence en objets.",
+   "identityTest": "Une prédiction par discours et par version. Le score de production sur Discours est la prédiction de la version en production.",
+   "competencyQuestions": [
+    "Comment le score de ce discours change-t-il entre deux versions ?"
+   ],
+   "properties": [
+    {
+     "apiName": "predictionId",
+     "type": "String",
+     "source": "discours|version",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "discoursId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "valencePredite",
+     "type": "Double",
+     "source": "sortie du modèle",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "arousalPredit",
+     "type": "Double",
+     "source": "sortie du modèle",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "incertitudeValence",
+     "type": "Double",
+     "source": "RMSE hors échantillon de la tranche de mots NRC du discours",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "incertitudeArousal",
+     "type": "Double",
+     "source": "idem",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "mode",
+     "type": "String",
+     "source": "hors échantillon (validation croisée) ou inférence",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": "Marquage identique à Discours."
+  },
+  {
+   "apiName": "evaluation",
+   "displayName": "Évaluation",
+   "group": "ml",
+   "primaryKey": "evaluationId",
+   "titleKey": "evaluationId",
+   "backingDataset": "donnees/Evaluation.csv",
+   "description": "Une métrique d'une version sur un jeu de test et un segment (chambre, tranche de mots NRC, famille de variables).",
+   "identityTest": "Une évaluation par version, jeu d'évaluation, segment et cible. Le jeu d'évaluation regroupe les évaluations de même méthode à travers les versions.",
+   "competencyQuestions": [
+    "Le modèle est-il fiable au Royaume-Uni ?",
+    "Les discours courts sont-ils moins bien prédits ?"
+   ],
+   "properties": [
+    {
+     "apiName": "evaluationId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "jeuEvaluation",
+     "type": "String",
+     "source": "global, par_chambre, par_tranche_mots_nrc, par_famille_de_variables, corrections_analystes",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "segment",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "cible",
+     "type": "String",
+     "source": "valence ou arousal",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "r2",
+     "type": "Double",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "rmse",
+     "type": "Double",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "n",
+     "type": "Integer",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "correctionHumaine",
+   "displayName": "Correction humaine",
+   "group": "ml",
+   "primaryKey": "correctionId",
+   "titleKey": "correctionId",
+   "backingDataset": "donnees/CorrectionHumaine.csv (jeu d'écriture des actions)",
+   "description": "Le jugement d'un analyste sur un score (juste, faux) ou sur une tendance écartée pour changement de format. Étiquette pour l'évaluation et le prochain entraînement.",
+   "identityTest": "Une correction par soumission d'action.",
+   "competencyQuestions": [
+    "Quels scores les analystes jugent-ils faux, et sur quelle version ?",
+    "Quelles périodes faut-il exclure du prochain entraînement ?"
+   ],
+   "properties": [
+    {
+     "apiName": "correctionId",
+     "type": "String",
+     "source": "identifiant généré",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "typeCorrection",
+     "type": "String (score, tendance_format)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "discoursId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "tendanceId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "verdict",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "valenceJugee",
+     "type": "Double",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "arousalJugee",
+     "type": "Double",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "motif",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "utilisateur courant",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horodatage",
+     "type": "Timestamp",
+     "source": "heure courante",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "scenario",
+   "displayName": "Scénario",
+   "group": "use_case",
+   "primaryKey": "scenarioId",
+   "titleKey": "hypothese",
+   "backingDataset": "donnees/Scenario.csv + jeu d'écriture",
+   "description": "Une hypothèse conditionnelle pour 2027 et son effet chiffré, calculé à partir d'effets mesurés.",
+   "identityTest": "Un scénario par hypothèse. La pipeline en propose quatre ; le prospectiviste les retient, les modifie ou en crée.",
+   "competencyQuestions": [
+    "Quelles hypothèses retenir pour 2027, et avec quel effet chiffré ?"
+   ],
+   "properties": [
+    {
+     "apiName": "scenarioId",
+     "type": "String",
+     "source": "cas de prospective results.json ou généré",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "hypothese",
+     "type": "String",
+     "source": "cas.hyp",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "effetBas",
+     "type": "Double",
+     "source": "cas.effet_pt[0]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "effetCentral",
+     "type": "Double",
+     "source": "cas.effet_pt[1]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "effetHaut",
+     "type": "Double",
+     "source": "cas.effet_pt[2]",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horizon",
+     "type": "String",
+     "source": "2027",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "statut",
+     "type": "String (proposé, retenu, écarté)",
+     "source": "action",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "programmeSemestriel",
+   "displayName": "Programme semestriel",
+   "group": "use_case",
+   "primaryKey": "programmeId",
+   "titleKey": "semestre",
+   "backingDataset": "jeu d'écriture des actions",
+   "description": "Le programme de prospective d'un semestre : pays, thèmes et scénarios inscrits.",
+   "identityTest": "Un programme par semestre.",
+   "competencyQuestions": [
+    "Qu'avons-nous inscrit ce semestre, et pourquoi ?"
+   ],
+   "properties": [
+    {
+     "apiName": "programmeId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "semestre",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "statut",
+     "type": "String (brouillon, arrêté)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "inscriptionAuProgramme",
+   "displayName": "Inscription au programme",
+   "group": "use_case",
+   "primaryKey": "inscriptionId",
+   "titleKey": "inscriptionId",
+   "backingDataset": "jeu d'écriture des actions",
+   "description": "La décision d'inscrire un thème au programme, avec les chambres, les tendances qui la justifient et le motif. Objet de lien entre Programme et Thème.",
+   "identityTest": "Une inscription par programme et thème.",
+   "competencyQuestions": [
+    "Sur quelles tendances repose l'inscription de ce thème ?"
+   ],
+   "properties": [
+    {
+     "apiName": "inscriptionId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "programmeId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "themeId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambres",
+     "type": "Array<String>",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "motif",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horodatage",
+     "type": "Timestamp",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "noteAuMinistre",
+   "displayName": "Note au ministre",
+   "group": "use_case",
+   "primaryKey": "noteId",
+   "titleKey": "titre",
+   "backingDataset": "jeu d'écriture des actions",
+   "description": "La note comparative du centre, de la rédaction à la transmission au cabinet.",
+   "identityTest": "Une note par envoi.",
+   "competencyQuestions": [
+    "Cette note peut-elle partir : chaque chiffre a-t-il sa marge et sa phrase source ?"
+   ],
+   "properties": [
+    {
+     "apiName": "noteId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "programmeId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "titre",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "statut",
+     "type": "String (brouillon, soumise, transmise, renvoyée)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horodatageSoumission",
+     "type": "Timestamp",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "valideur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horodatageValidation",
+     "type": "Timestamp",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbConstats",
+     "type": "Integer (derived property, count)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "constat",
+   "displayName": "Constat",
+   "group": "use_case",
+   "primaryKey": "constatId",
+   "titleKey": "texte",
+   "backingDataset": "jeu d'écriture des actions",
+   "description": "Une phrase de la note qui affirme un fait chiffré, reliée aux mesures et aux discours sources.",
+   "identityTest": "Un constat par phrase affirmée.",
+   "competencyQuestions": [
+    "De quelles mesures et de quelles phrases vient ce constat ?",
+    "L'ambassade l'a-t-elle confirmé ?"
+   ],
+   "properties": [
+    {
+     "apiName": "constatId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "noteId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "section",
+     "type": "String (tendances, scénarios, thèmes)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "texte",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nbPhrasesSources",
+     "type": "Integer (derived property, count)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": null
+  },
+  {
+   "apiName": "avisAmbassade",
+   "displayName": "Avis d'ambassade",
+   "group": "use_case",
+   "primaryKey": "avisId",
+   "titleKey": "avisId",
+   "backingDataset": "jeu d'écriture des actions",
+   "description": "La réponse du rédacteur politique d'une ambassade sur un constat qui concerne son pays.",
+   "identityTest": "Un avis par constat et par ambassade.",
+   "competencyQuestions": [
+    "Les ambassades confirment-elles les tendances annoncées ?"
+   ],
+   "properties": [
+    {
+     "apiName": "avisId",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "constatId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "chambreId",
+     "type": "String (clé étrangère)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "verdict",
+     "type": "String (confirme, nuance, infirme)",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "commentaire",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "auteur",
+     "type": "String",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "horodatage",
+     "type": "Timestamp",
+     "source": "",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implements": [],
+   "security": "Ligne : chaque section politique voit et écrit les avis de son pays."
+  }
+ ],
+ "interfaces": [
+  {
+   "apiName": "mesureTracable",
+   "displayName": "Mesure traçable",
+   "description": "Tout chiffre que la note peut citer : une valeur, sa marge à 95 %, son effectif, la version qui l'a calculée, et un chemin vers les discours.",
+   "properties": [
+    {
+     "apiName": "valeurMesuree",
+     "type": "Double",
+     "source": "propriété principale de chaque type (colere, penteColereDecennie, estimationPoints, correlationMeilleure)",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "uniteMesure",
+     "type": "String",
+     "source": "point de colère, point par décennie, coefficient de corrélation",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "ic95",
+     "type": "Double",
+     "source": "demi-largeur de l'intervalle à 95 %",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "nDiscours",
+     "type": "Integer",
+     "source": "effectif",
+     "visibility": "normal",
+     "description": ""
+    },
+    {
+     "apiName": "versionModeleId",
+     "type": "String",
+     "source": "version du modèle ou de la règle",
+     "visibility": "normal",
+     "description": ""
+    }
+   ],
+   "implementedBy": [
+    "celluleDeTension",
+    "tendance",
+    "effetMesure",
+    "testDeDiffusion"
+   ],
+   "linkConstraints": [
+    {
+     "apiName": "constatsQuiCitent",
+     "target": "constat",
+     "cardinality": "N:N"
+    }
+   ]
+  }
+ ],
+ "linkTypes": [
+  {
+   "apiName": "discoursChambre",
+   "from_": "discours",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "prononcé dans",
+   "verbToFrom": "discours",
+   "backing": "clé étrangère",
+   "foreignKey": "discours.chambreId"
+  },
+  {
+   "apiName": "discoursTheme",
+   "from_": "discours",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "traite principalement de",
+   "verbToFrom": "discours du thème",
+   "backing": "clé étrangère",
+   "foreignKey": "discours.themePrincipalId"
+  },
+  {
+   "apiName": "discoursTerme",
+   "from_": "discours",
+   "to": "termeThematique",
+   "cardinality": "N:N",
+   "verbFromTo": "mentionne",
+   "verbToFrom": "mentionné dans",
+   "backing": "donnees/MentionDeTerme.csv",
+   "foreignKey": null
+  },
+  {
+   "apiName": "termeTheme",
+   "from_": "termeThematique",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "appartient au thème",
+   "verbToFrom": "termes",
+   "backing": "clé étrangère",
+   "foreignKey": "termeThematique.themeId"
+  },
+  {
+   "apiName": "groupeChambre",
+   "from_": "groupePolitique",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "siège dans",
+   "verbToFrom": "groupes",
+   "backing": "clé étrangère",
+   "foreignKey": "groupePolitique.chambreId"
+  },
+  {
+   "apiName": "positionGroupe",
+   "from_": "positionDeGroupe",
+   "to": "groupePolitique",
+   "cardinality": "N:1",
+   "verbFromTo": "position de",
+   "verbToFrom": "positions annuelles",
+   "backing": "clé étrangère",
+   "foreignKey": "positionDeGroupe.groupeId"
+  },
+  {
+   "apiName": "reactionDiscours",
+   "from_": "reactionDeGroupe",
+   "to": "discours",
+   "cardinality": "N:1",
+   "verbFromTo": "notée pendant",
+   "verbToFrom": "réactions",
+   "backing": "clé étrangère",
+   "foreignKey": "reactionDeGroupe.discoursId"
+  },
+  {
+   "apiName": "reactionGroupe",
+   "from_": "reactionDeGroupe",
+   "to": "groupePolitique",
+   "cardinality": "N:1",
+   "verbFromTo": "venue de",
+   "verbToFrom": "réactions du groupe",
+   "backing": "clé étrangère",
+   "foreignKey": "reactionDeGroupe.groupeId"
+  },
+  {
+   "apiName": "discoursGroupeAttribue",
+   "from_": "discours",
+   "to": "groupePolitique",
+   "cardinality": "N:1",
+   "verbFromTo": "attribué au groupe",
+   "verbToFrom": "discours attribués",
+   "backing": "clé étrangère",
+   "foreignKey": "discours.groupeAttribueId"
+  },
+  {
+   "apiName": "celluleDiscours",
+   "from_": "celluleDeTension",
+   "to": "discours",
+   "cardinality": "N:N",
+   "verbFromTo": "agrège",
+   "verbToFrom": "compté dans",
+   "backing": "donnees/ComposeCellule.csv",
+   "foreignKey": null
+  },
+  {
+   "apiName": "celluleChambre",
+   "from_": "celluleDeTension",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "mesurée dans",
+   "verbToFrom": "cellules",
+   "backing": "clé étrangère",
+   "foreignKey": "celluleDeTension.chambreId"
+  },
+  {
+   "apiName": "celluleTheme",
+   "from_": "celluleDeTension",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "sur le thème",
+   "verbToFrom": "cellules",
+   "backing": "clé étrangère",
+   "foreignKey": "celluleDeTension.themeId"
+  },
+  {
+   "apiName": "celluleGroupe",
+   "from_": "celluleDeTension",
+   "to": "groupePolitique",
+   "cardinality": "N:1",
+   "verbFromTo": "du groupe",
+   "verbToFrom": "cellules",
+   "backing": "clé étrangère",
+   "foreignKey": "celluleDeTension.groupeId"
+  },
+  {
+   "apiName": "celluleVersion",
+   "from_": "celluleDeTension",
+   "to": "versionDeModele",
+   "cardinality": "N:1",
+   "verbFromTo": "calculée avec",
+   "verbToFrom": "cellules calculées",
+   "backing": "clé étrangère",
+   "foreignKey": "celluleDeTension.versionModeleId"
+  },
+  {
+   "apiName": "tendanceChambre",
+   "from_": "tendance",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "mesurée dans",
+   "verbToFrom": "tendances",
+   "backing": "clé étrangère",
+   "foreignKey": "tendance.chambreId"
+  },
+  {
+   "apiName": "tendanceTheme",
+   "from_": "tendance",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "sur le thème",
+   "verbToFrom": "tendances",
+   "backing": "clé étrangère",
+   "foreignKey": "tendance.themeId"
+  },
+  {
+   "apiName": "tendanceRupture",
+   "from_": "tendance",
+   "to": "ruptureDeFormat",
+   "cardinality": "N:N",
+   "verbFromTo": "fenêtre contient la rupture",
+   "verbToFrom": "tendances concernées",
+   "backing": "donnees/RuptureDansFenetre.csv",
+   "foreignKey": null
+  },
+  {
+   "apiName": "ruptureChambre",
+   "from_": "ruptureDeFormat",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "survenue dans",
+   "verbToFrom": "ruptures",
+   "backing": "clé étrangère",
+   "foreignKey": "ruptureDeFormat.chambreId"
+  },
+  {
+   "apiName": "effetEvenement",
+   "from_": "effetMesure",
+   "to": "evenement",
+   "cardinality": "N:1",
+   "verbFromTo": "mesuré autour de",
+   "verbToFrom": "effets",
+   "backing": "clé étrangère",
+   "foreignKey": "effetMesure.evenementId"
+  },
+  {
+   "apiName": "effetChambre",
+   "from_": "effetMesure",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "mesuré dans",
+   "verbToFrom": "effets",
+   "backing": "clé étrangère",
+   "foreignKey": "effetMesure.chambreId"
+  },
+  {
+   "apiName": "diffusionChambreA",
+   "from_": "testDeDiffusion",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "chambre testée comme précédente",
+   "verbToFrom": "tests où elle précède",
+   "backing": "clé étrangère",
+   "foreignKey": "testDeDiffusion.chambreAId"
+  },
+  {
+   "apiName": "diffusionChambreB",
+   "from_": "testDeDiffusion",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "chambre testée comme suivante",
+   "verbToFrom": "tests où elle suit",
+   "backing": "clé étrangère",
+   "foreignKey": "testDeDiffusion.chambreBId"
+  },
+  {
+   "apiName": "diffusionTheme",
+   "from_": "testDeDiffusion",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "sur le thème",
+   "verbToFrom": "tests",
+   "backing": "clé étrangère",
+   "foreignKey": "testDeDiffusion.themeId"
+  },
+  {
+   "apiName": "versionModele",
+   "from_": "versionDeModele",
+   "to": "modeleMl",
+   "cardinality": "N:1",
+   "verbFromTo": "version de",
+   "verbToFrom": "versions",
+   "backing": "clé étrangère",
+   "foreignKey": "versionDeModele.modeleId"
+  },
+  {
+   "apiName": "versionJeu",
+   "from_": "versionDeModele",
+   "to": "jeuEntrainement",
+   "cardinality": "N:1",
+   "verbFromTo": "entraînée sur",
+   "verbToFrom": "versions entraînées",
+   "backing": "clé étrangère",
+   "foreignKey": "versionDeModele.jeuEntrainementId"
+  },
+  {
+   "apiName": "jeuDiscours",
+   "from_": "jeuEntrainement",
+   "to": "discours",
+   "cardinality": "N:N",
+   "verbFromTo": "contient",
+   "verbToFrom": "jeux qui le contiennent",
+   "backing": "donnees/AppartenanceJeu.csv",
+   "foreignKey": null
+  },
+  {
+   "apiName": "predictionDiscours",
+   "from_": "prediction",
+   "to": "discours",
+   "cardinality": "N:1",
+   "verbFromTo": "prédite pour",
+   "verbToFrom": "prédictions",
+   "backing": "clé étrangère",
+   "foreignKey": "prediction.discoursId"
+  },
+  {
+   "apiName": "predictionVersion",
+   "from_": "prediction",
+   "to": "versionDeModele",
+   "cardinality": "N:1",
+   "verbFromTo": "produite par",
+   "verbToFrom": "prédictions produites",
+   "backing": "clé étrangère",
+   "foreignKey": "prediction.versionId"
+  },
+  {
+   "apiName": "evaluationVersion",
+   "from_": "evaluation",
+   "to": "versionDeModele",
+   "cardinality": "N:1",
+   "verbFromTo": "évalue",
+   "verbToFrom": "évaluations",
+   "backing": "clé étrangère",
+   "foreignKey": "evaluation.versionId"
+  },
+  {
+   "apiName": "correctionDiscours",
+   "from_": "correctionHumaine",
+   "to": "discours",
+   "cardinality": "N:1",
+   "verbFromTo": "corrige le score de",
+   "verbToFrom": "corrections",
+   "backing": "clé étrangère",
+   "foreignKey": "correctionHumaine.discoursId"
+  },
+  {
+   "apiName": "correctionVersion",
+   "from_": "correctionHumaine",
+   "to": "versionDeModele",
+   "cardinality": "N:1",
+   "verbFromTo": "concerne la version",
+   "verbToFrom": "corrections reçues",
+   "backing": "clé étrangère",
+   "foreignKey": "correctionHumaine.versionId"
+  },
+  {
+   "apiName": "correctionTendance",
+   "from_": "correctionHumaine",
+   "to": "tendance",
+   "cardinality": "N:1",
+   "verbFromTo": "écarte la tendance",
+   "verbToFrom": "corrections",
+   "backing": "clé étrangère",
+   "foreignKey": "correctionHumaine.tendanceId"
+  },
+  {
+   "apiName": "correctionJeu",
+   "from_": "correctionHumaine",
+   "to": "jeuEntrainement",
+   "cardinality": "N:N",
+   "verbFromTo": "modifie le jeu",
+   "verbToFrom": "corrections appliquées",
+   "backing": "jeu d'écriture de l'automatisation de réentraînement",
+   "foreignKey": null
+  },
+  {
+   "apiName": "scenarioEffet",
+   "from_": "scenario",
+   "to": "effetMesure",
+   "cardinality": "N:N",
+   "verbFromTo": "calculé à partir de",
+   "verbToFrom": "scénarios",
+   "backing": "donnees/ScenarioAppuiEffet.csv",
+   "foreignKey": null
+  },
+  {
+   "apiName": "inscriptionProgramme",
+   "from_": "inscriptionAuProgramme",
+   "to": "programmeSemestriel",
+   "cardinality": "N:1",
+   "verbFromTo": "inscrite au",
+   "verbToFrom": "inscriptions",
+   "backing": "clé étrangère",
+   "foreignKey": "inscriptionAuProgramme.programmeId"
+  },
+  {
+   "apiName": "inscriptionTheme",
+   "from_": "inscriptionAuProgramme",
+   "to": "theme",
+   "cardinality": "N:1",
+   "verbFromTo": "inscrit le thème",
+   "verbToFrom": "inscriptions",
+   "backing": "clé étrangère",
+   "foreignKey": "inscriptionAuProgramme.themeId"
+  },
+  {
+   "apiName": "inscriptionTendance",
+   "from_": "inscriptionAuProgramme",
+   "to": "tendance",
+   "cardinality": "N:N",
+   "verbFromTo": "justifiée par",
+   "verbToFrom": "inscriptions justifiées",
+   "backing": "jeu d'écriture de l'action",
+   "foreignKey": null
+  },
+  {
+   "apiName": "programmeScenario",
+   "from_": "programmeSemestriel",
+   "to": "scenario",
+   "cardinality": "N:N",
+   "verbFromTo": "retient le scénario",
+   "verbToFrom": "programmes",
+   "backing": "jeu d'écriture de l'action",
+   "foreignKey": null
+  },
+  {
+   "apiName": "noteProgramme",
+   "from_": "noteAuMinistre",
+   "to": "programmeSemestriel",
+   "cardinality": "N:1",
+   "verbFromTo": "rend compte du",
+   "verbToFrom": "notes",
+   "backing": "clé étrangère",
+   "foreignKey": "noteAuMinistre.programmeId"
+  },
+  {
+   "apiName": "constatNote",
+   "from_": "constat",
+   "to": "noteAuMinistre",
+   "cardinality": "N:1",
+   "verbFromTo": "phrase de",
+   "verbToFrom": "constats",
+   "backing": "clé étrangère",
+   "foreignKey": "constat.noteId"
+  },
+  {
+   "apiName": "constatDiscours",
+   "from_": "constat",
+   "to": "discours",
+   "cardinality": "N:N",
+   "verbFromTo": "a pour phrase source",
+   "verbToFrom": "constats qui le citent",
+   "backing": "jeu d'écriture de l'action",
+   "foreignKey": null
+  },
+  {
+   "apiName": "constatMesure",
+   "from_": "constat",
+   "to": "mesureTracable (interface)",
+   "cardinality": "N:N",
+   "verbFromTo": "cite le chiffre",
+   "verbToFrom": "constats qui citent",
+   "backing": "un jeu par type qui implémente l'interface",
+   "foreignKey": null
+  },
+  {
+   "apiName": "constatScenario",
+   "from_": "constat",
+   "to": "scenario",
+   "cardinality": "N:N",
+   "verbFromTo": "présente le scénario",
+   "verbToFrom": "constats",
+   "backing": "jeu d'écriture de l'action",
+   "foreignKey": null
+  },
+  {
+   "apiName": "avisConstat",
+   "from_": "avisAmbassade",
+   "to": "constat",
+   "cardinality": "N:1",
+   "verbFromTo": "répond au constat",
+   "verbToFrom": "avis",
+   "backing": "clé étrangère",
+   "foreignKey": "avisAmbassade.constatId"
+  },
+  {
+   "apiName": "avisChambre",
+   "from_": "avisAmbassade",
+   "to": "chambre",
+   "cardinality": "N:1",
+   "verbFromTo": "pour le pays de",
+   "verbToFrom": "avis",
+   "backing": "clé étrangère",
+   "foreignKey": "avisAmbassade.chambreId"
+  }
+ ],
+ "actionTypes": [
+  {
+   "apiName": "ouvrirProgramme",
+   "displayName": "Ouvrir le programme du semestre",
+   "whoCanRun": "chef du centre",
+   "parameters": [
+    "semestre: String"
+   ],
+   "rules": [
+    "Create object programmeSemestriel"
+   ],
+   "submissionCriteria": [
+    "utilisateur dans le groupe chef_caps",
+    "aucun programme ouvert pour ce semestre"
+   ],
+   "writes": [
+    "programmeSemestriel (statut brouillon)"
+   ],
+   "functionalRequirement": "FR1",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "inscrireThemeAuProgramme",
+   "displayName": "Inscrire un thème au programme",
+   "whoCanRun": "prospectiviste",
+   "parameters": [
+    "programme: objet programmeSemestriel",
+    "theme: objet theme",
+    "chambres: liste de chambre",
+    "tendances: liste de tendance (au moins une)",
+    "motif: String"
+   ],
+   "rules": [
+    "Create object inscriptionAuProgramme",
+    "Create links inscriptionTendance"
+   ],
+   "submissionCriteria": [
+    "programme.statut = brouillon",
+    "toutes les tendances ont statut = retenue",
+    "les tendances concernent le thème choisi"
+   ],
+   "writes": [
+    "inscriptionAuProgramme",
+    "liens vers les tendances"
+   ],
+   "functionalRequirement": "FR1",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "statuerSurTendance",
+   "displayName": "Retenir ou écarter une tendance",
+   "whoCanRun": "prospectiviste",
+   "parameters": [
+    "tendance: objet tendance",
+    "verdict: retenue ou écartée",
+    "motif: vrai mouvement, changement de format, effectif faible, autre",
+    "ruptures: liste de ruptureDeFormat (facultatif)",
+    "commentaire: String"
+   ],
+   "rules": [
+    "Function rule : modifie tendance.statut et motifStatut ; si motif = changement de format, crée correctionHumaine (typeCorrection = tendance_format) liée à la tendance"
+   ],
+   "submissionCriteria": [
+    "utilisateur dans le groupe prospectivistes",
+    "si motif = changement de format, au moins une rupture liée à la fenêtre"
+   ],
+   "writes": [
+    "tendance.statut, tendance.motifStatut",
+    "correctionHumaine (si changement de format)"
+   ],
+   "functionalRequirement": "FR1, FR2, boucle ML",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "ajouterConstat",
+   "displayName": "Ajouter un constat à la note",
+   "whoCanRun": "prospectiviste",
+   "parameters": [
+    "note: objet noteAuMinistre",
+    "section: tendances, scénarios, thèmes",
+    "texte: String",
+    "mesures: liste d'objets mesureTracable",
+    "phrasesSources: liste de discours (au moins une)"
+   ],
+   "rules": [
+    "Create object constat",
+    "Create links constatMesure, constatDiscours"
+   ],
+   "submissionCriteria": [
+    "note.statut = brouillon",
+    "au moins une mesure et une phrase source",
+    "chaque mesure a un ic95 non nul"
+   ],
+   "writes": [
+    "constat et ses liens"
+   ],
+   "functionalRequirement": "FR2, FR4",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "formulerScenario",
+   "displayName": "Formuler ou modifier un scénario",
+   "whoCanRun": "prospectiviste",
+   "parameters": [
+    "scenario: objet scenario (facultatif, sinon création)",
+    "hypothese: String",
+    "effets: liste d'effetMesure",
+    "statut: retenu ou écarté"
+   ],
+   "rules": [
+    "Function rule : crée ou modifie scenario, lie les effets, écrit effetBas, effetCentral, effetHaut calculés par la fonction effetDuScenario"
+   ],
+   "submissionCriteria": [
+    "au moins un effet mesuré lié",
+    "utilisateur dans le groupe prospectivistes"
+   ],
+   "writes": [
+    "scenario",
+    "liens scenarioEffet"
+   ],
+   "functionalRequirement": "FR3",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "soumettreNote",
+   "displayName": "Soumettre la note au chef du centre",
+   "whoCanRun": "prospectiviste",
+   "parameters": [
+    "note: objet noteAuMinistre"
+   ],
+   "rules": [
+    "Function rule : appelle verifierNote ; refuse si une violation ; sinon statut = soumise"
+   ],
+   "submissionCriteria": [
+    "note.statut = brouillon",
+    "note.nbConstats >= 1"
+   ],
+   "writes": [
+    "noteAuMinistre.statut, horodatageSoumission"
+   ],
+   "functionalRequirement": "FR4",
+   "sideEffects": [
+    "notification au chef du centre"
+   ],
+   "actionLog": true
+  },
+  {
+   "apiName": "statuerSurNote",
+   "displayName": "Transmettre ou renvoyer la note",
+   "whoCanRun": "chef du centre",
+   "parameters": [
+    "note: objet noteAuMinistre",
+    "decision: transmettre ou renvoyer",
+    "commentaire: String"
+   ],
+   "rules": [
+    "Modify object noteAuMinistre : statut = transmise ou renvoyée, valideur, horodatageValidation"
+   ],
+   "submissionCriteria": [
+    "utilisateur dans le groupe chef_caps",
+    "note.statut = soumise",
+    "l'utilisateur n'est pas l'auteur de la note"
+   ],
+   "writes": [
+    "noteAuMinistre"
+   ],
+   "functionalRequirement": "FR4",
+   "sideEffects": [
+    "notification au cabinet si transmise",
+    "notification à l'auteur si renvoyée"
+   ],
+   "actionLog": true
+  },
+  {
+   "apiName": "donnerAvisAmbassade",
+   "displayName": "Confirmer ou nuancer un constat pour son pays",
+   "whoCanRun": "rédacteur politique d'ambassade",
+   "parameters": [
+    "constat: objet constat",
+    "verdict: confirme, nuance, infirme",
+    "commentaire: String"
+   ],
+   "rules": [
+    "Create object avisAmbassade"
+   ],
+   "submissionCriteria": [
+    "l'utilisateur appartient à la section politique du pays du constat",
+    "le constat concerne une chambre de ce pays"
+   ],
+   "writes": [
+    "avisAmbassade"
+   ],
+   "functionalRequirement": "Décision intermédiaire, indicateur « tendances confirmées »",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "jugerScore",
+   "displayName": "Juger le score d'un discours",
+   "whoCanRun": "prospectiviste ou chef du centre",
+   "parameters": [
+    "discours: objet discours",
+    "verdict: juste ou faux",
+    "valenceJugee: Double (facultatif)",
+    "arousalJugee: Double (facultatif)",
+    "motif: ironie, citation, procédure mal classée, traduction, autre"
+   ],
+   "rules": [
+    "Create object correctionHumaine (typeCorrection = score), lié au discours et à la version du score affiché"
+   ],
+   "submissionCriteria": [
+    "utilisateur dans le groupe prospectivistes",
+    "valeurs jugées entre 0 et 1"
+   ],
+   "writes": [
+    "correctionHumaine"
+   ],
+   "functionalRequirement": "Boucle ML",
+   "sideEffects": [],
+   "actionLog": true
+  },
+  {
+   "apiName": "promouvoirVersion",
+   "displayName": "Promouvoir une version du modèle",
+   "whoCanRun": "responsable du modèle (data scientist), validé par le chef du centre",
+   "parameters": [
+    "version: objet versionDeModele",
+    "environnement: staging ou production",
+    "noteDeRelease: String"
+   ],
+   "rules": [
+    "Function rule : statut de la version cible ; ancienne version de production passe à retirée ; règle Schedule : relance le build des prédictions, cellules et tendances"
+   ],
+   "submissionCriteria": [
+    "utilisateur dans le groupe responsables_modele",
+    "pour production : R² de la version >= seuilProduction dans chaque chambre (jeu par_chambre) et erreur sur le jeu corrections_analystes inférieure ou égale à la version en production",
+    "pour production : la version est en staging"
+   ],
+   "writes": [
+    "versionDeModele.statut"
+   ],
+   "functionalRequirement": "Boucle ML",
+   "sideEffects": [
+    "build planifié des jeux aval",
+    "notification aux prospectivistes"
+   ],
+   "actionLog": true
+  }
+ ],
+ "functions": [
+  {
+   "apiName": "themesQuiMontent",
+   "kind": "function (lecture)",
+   "inputs": "fenetre, indicateur (colère ou attention), minChambres (2 par défaut)",
+   "output": "liste de thèmes avec les chambres où la tendance monte (q < 0,05), hors tendances écartées",
+   "why": "dépend des statuts écrits par action : calcul à la lecture (structural guidance, dynamically derived)",
+   "fr": "FR1"
+  },
+  {
+   "apiName": "trajectoiresComparees",
+   "kind": "function (lecture)",
+   "inputs": "chambres, thème, années",
+   "output": "séries de CelluleDeTension en points de colère, ruptures et effets datés à superposer",
+   "why": "même échelle : la colère est déjà en points dans toutes les chambres",
+   "fr": "FR2"
+  },
+  {
+   "apiName": "effetDuScenario",
+   "kind": "function (lecture)",
+   "inputs": "scénario",
+   "output": "borne basse, centrale, haute à partir des effets liés (estimation plus ou moins ic95)",
+   "why": "dépend des effets choisis par l'utilisateur",
+   "fr": "FR3"
+  },
+  {
+   "apiName": "verifierNote",
+   "kind": "function (validation)",
+   "inputs": "note",
+   "output": "liste des violations : constat sans phrase source, chiffre sans marge, nom d'élu détecté dans un texte, chiffre calculé par une version retirée",
+   "why": "les critères de soumission ne lisent pas les liens multiples ; la fonction est appelée par l'action soumettreNote",
+   "fr": "FR4"
+  },
+  {
+   "apiName": "predireTension",
+   "kind": "function on model (déploiement live)",
+   "inputs": "discours (objet)",
+   "output": "valence, arousal, incertitude, versionId",
+   "why": "score d'un discours nouveau ou corrigé sans attendre le build ; même adaptateur que le batch",
+   "fr": "Boucle ML"
+  },
+  {
+   "apiName": "colereLexicale",
+   "kind": "pipeline (pré-calcul)",
+   "inputs": "ctx_negative_high_arousal_fraction",
+   "output": "Discours.colereLexicale = 100 x fraction",
+   "why": "ne dépend que de colonnes source (Golden Hammer : pas de fonction)",
+   "fr": "FR1 à FR4"
+  },
+  {
+   "apiName": "agregatsDeTension",
+   "kind": "pipeline (pré-calcul)",
+   "inputs": "Discours de fond",
+   "output": "CelluleDeTension : moyenne, ic95 = 1,96 x écart type / racine(n), n, versions",
+   "why": "agrégation batch (Golden Hammer)",
+   "fr": "FR1, FR2"
+  },
+  {
+   "apiName": "inferenceBatch",
+   "kind": "déploiement batch du modèle",
+   "inputs": "propriétés d'entrée de Discours (familles A, D, F, G)",
+   "output": "Prediction et Discours.scoreTension, version épinglée",
+   "why": "Models in the Ontology : « Ontology Objects can also be backed with datasets that leverage a model for batch inference »",
+   "fr": "Boucle ML"
+  },
+  {
+   "apiName": "reentrainement",
+   "kind": "pipeline planifié",
+   "inputs": "JeuEntrainement précédent, CorrectionHumaine",
+   "output": "nouvelle VersionDeModele candidate, Evaluation sur les jeux fixes",
+   "why": "pas une action : aucun jugement humain dans le calcul ; le jugement est dans promouvoirVersion",
+   "fr": "Boucle ML"
+  }
+ ],
+ "derivedProperties": [
+  "chambre.nbDiscours (count)",
+  "theme.nbDiscours (count)",
+  "tendance.nbRuptures (count)",
+  "versionDeModele.nbCorrections (count)",
+  "noteAuMinistre.nbConstats (count)",
+  "constat.nbPhrasesSources (count)"
+ ],
+ "aipLogic": [
+  {
+   "apiName": "redacteurDeConstat",
+   "kind": "AIP Logic, écritures mises en attente pour relecture",
+   "inputs": "mesures choisies, discours sources",
+   "output": "proposition de texte de constat ; l'humain l'applique par ajouterConstat"
+  },
+  {
+   "apiName": "controleurDeNote",
+   "kind": "AIP Logic, lecture seule",
+   "inputs": "note",
+   "output": "liste des phrases sans source, des noms d'élus, des chiffres sans marge"
+  }
+ ],
+ "automations": [
+  {
+   "apiName": "alerteCorrections",
+   "trigger": "nouvelle correctionHumaine",
+   "effect": "si 50 corrections depuis la dernière version : notifier le responsable du modèle et lancer reentrainement"
+  }
+ ],
+ "counts": {
+  "objectTypes": 25,
+  "linkTypes": 45,
+  "actionTypes": 10,
+  "functions": 9,
+  "interfaces": 1
+ }
+}
